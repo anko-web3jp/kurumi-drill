@@ -5369,10 +5369,23 @@ var KJ_BANK = kjWithSeed(20261207, function () {
 });
 var KJ_KEY = "kuuchan-kanji-yomi-v1";
 function emptyKj() { return { solved: {}, missed: {} }; }
+/* ページの置き場所が変わり、前の場所の端末内記録が引き継がれない端末向けの初期値。
+   漢字の読みは100問クリア済み（100円獲得済み）が既知の状態なので、
+   記録がまだ無い端末では全問正解済みとして初期化し、そのまま保存する。
+   すでに記録がある端末では、その記録を上書きしない。 */
+function seededKj() {
+  var e = emptyKj();
+  for (var i = 0; i < KJ_BANK.length; i++) e.solved[i] = true;
+  return e;
+}
 function loadKj() {
   try {
     var raw = localStorage.getItem(KJ_KEY);
-    if (!raw) return emptyKj();
+    if (!raw) {
+      var seeded = seededKj();
+      try { localStorage.setItem(KJ_KEY, JSON.stringify(seeded)); } catch (e2) { /* 保存できない環境では、その場限りで初期値を表示する */ }
+      return seeded;
+    }
     var s = JSON.parse(raw), e = emptyKj();
     if (s && s.solved && typeof s.solved === "object") e.solved = s.solved;
     if (s && s.missed && typeof s.missed === "object") e.missed = s.missed;
