@@ -422,6 +422,7 @@
 
         <div class="card card-mock" id="mock-card">
           <span class="corner-label label-mock">本番模試</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">振り返り全問正解50円／満点100円</p>
           <div id="mock-list"></div>
           <p class="mock-earned" id="mock-earned"></p>
         </div>
@@ -689,7 +690,7 @@
           </div>
           <p class="note" id="e-firstbest" style="font-size:14.5px;color:var(--ink)"></p>
           <div class="reward-box hidden" id="e-reward">
-            <span class="reward-label">満点！</span>
+            <span class="reward-label" id="e-reward-label">満点！</span>
             <p class="reward-msg" id="e-reward-msg"></p>
             <p class="reward-sub" id="e-reward-sub"></p>
           </div>
@@ -5001,7 +5002,7 @@ core.bonus = { cleared: bc, attempts: ba, earned: bonusEarned() };
 core.kanjiSolved = kanjiSolvedCount();
 var mk = {};
 if (typeof MOCK_SUBJECTS !== "undefined" && typeof mockRec !== "undefined") {
-MOCK_SUBJECTS.forEach(function (s) { var r = mockRec[s] || {}; mk[s] = { first: (typeof r.first === "number" ? r.first : null), best: r.best || 0, earned: !!r.earned, attempts: r.attempts || 0 }; });
+MOCK_SUBJECTS.forEach(function (s) { var r = mockRec[s] || {}; mk[s] = { first: (typeof r.first === "number" ? r.first : null), best: r.best || 0, earnedYen: r.earnedYen || 0, earned: (r.earnedYen || 0) > 0, attempts: r.attempts || 0 }; });
 }
 core.mock = mk;
 core.mockEarned = (typeof mockTotalEarned === "function") ? mockTotalEarned() : 0;
@@ -5959,8 +5960,8 @@ else start(state.list.slice(), false);
 ・公民（政治／経済）から、資料読み取りを中心に構成。
 5教科それぞれ独立、制限時間50分、合計100点満点。
 本番中はヒント・正誤表示なし。前後の問題へ移動可。提出または時間切れで採点。
-満点で1教科100円（1教科1回まで、最大500円）。間違えた問題だけのふり返りで
-全問正解した場合も満点扱い。ふり返りは1問ずつ「解説を見る→隠して解く」のサイクル。
+振り返りなしの満点で1教科100円、ふり返り全問正解で50円（差額方式、最大500円）。
+ふり返りは1問ずつ「解説を見る→隠して解く」のサイクル。
 記録（初回・ベスト・獲得済み）と途中経過は、毎日の20問・既存お小遣いコーナーとは
 別のキーで保存し、既存の記録には触れない。 */
 function MQ(s, f, q, ans, wrongs, good, base, p, script, pts, sec) {
@@ -6583,7 +6584,7 @@ var MOCK_SUBJECTS = ["en", "ja", "ma", "sc", "so"];
 var MOCK_KEY = "kuuchan-mock-v1";
 var MOCK_SESSION_KEY = "kuuchan-mock-session-v1";
 var mockRec = {};
-MOCK_SUBJECTS.forEach(function (s) { mockRec[s] = { first: null, best: 0, earned: false, attempts: 0 }; });
+MOCK_SUBJECTS.forEach(function (s) { mockRec[s] = { first: null, best: 0, earnedYen: 0, attempts: 0 }; });
 function saveMockRec() {
   try { localStorage.setItem(MOCK_KEY, JSON.stringify(mockRec)); } catch (e) { /* 保存できない環境では、その場限りで動作する */ }
 }
@@ -6594,14 +6595,14 @@ function loadMockRec() {
     var d = JSON.parse(raw);
     if (!d) return;
     MOCK_SUBJECTS.forEach(function (s) {
-      if (d[s]) mockRec[s] = { first: (typeof d[s].first === "number" ? d[s].first : null), best: d[s].best || 0, earned: !!d[s].earned, attempts: d[s].attempts || 0 };
+      if (d[s]) mockRec[s] = { first: (typeof d[s].first === "number" ? d[s].first : null), best: d[s].best || 0, earnedYen: (typeof d[s].earnedYen === "number" ? d[s].earnedYen : (d[s].earned ? 100 : 0)), attempts: d[s].attempts || 0 };
     });
   } catch (e) { /* 壊れた保存データは無視する */ }
 }
 loadMockRec();
 function mockTotalEarned() {
   var n = 0;
-  MOCK_SUBJECTS.forEach(function (s) { if (mockRec[s].earned) n += 100; });
+  MOCK_SUBJECTS.forEach(function (s) { n += (mockRec[s].earnedYen || 0); });
   return n;
 }
 /* ---------- 模試の途中経過の保存 ---------- */
@@ -6670,13 +6671,13 @@ function refreshMock() {
     nm.style.color = "var(--" + SUBJECTS[s].cls + ")";
     var pr = document.createElement("span");
     pr.className = "mock-price";
-    pr.textContent = "100円";
+    pr.textContent = "50円／100円";
     var mt = document.createElement("span");
     mt.className = "mock-meta";
     mt.textContent = "50分・全" + MOCK[s].length + "問・100点";
     var st = document.createElement("span");
-    st.className = "mock-status" + (rec.earned ? " earned" : "");
-    st.textContent = rec.earned ? "100円獲得済み" : (rec.attempts > 0 ? "挑戦中（" + rec.attempts + "回）" : "未受験");
+    st.className = "mock-status" + ((rec.earnedYen || 0) > 0 ? " earned" : "");
+    st.textContent = (rec.earnedYen || 0) >= 100 ? "100円獲得済み" : ((rec.earnedYen || 0) >= 50 ? "50円獲得済み" : (rec.attempts > 0 ? "挑戦中（" + rec.attempts + "回）" : "未受験"));
     head.appendChild(nm); head.appendChild(pr); head.appendChild(mt); head.appendChild(st);
     row.appendChild(head);
     if (rec.attempts > 0) {
@@ -6872,12 +6873,15 @@ function finishExam(timedOut) {
   rec.attempts++;
   if (rec.first === null) rec.first = score;
   if (score > rec.best) rec.best = score;
-  var newlyEarned = false;
-  if (score >= 100 && !rec.earned) { rec.earned = true; newlyEarned = true; }
+  var earnedDelta = 0;
+  if (score >= 100) {
+    var prevYen = rec.earnedYen || 0;
+    if (prevYen < 100) { rec.earnedYen = 100; earnedDelta = 100 - prevYen; }
+  }
   saveMockRec();
   lastExamSubj = subj;
   lastExamWrongs = wrongs;
-  renderExamResult({ subj: subj, score: score, wrongs: wrongs, viaCycle: false, newlyEarned: newlyEarned, timedOut: !!timedOut });
+  renderExamResult({ subj: subj, score: score, wrongs: wrongs, viaCycle: false, earnedDelta: earnedDelta, timedOut: !!timedOut });
 }
 /* ---------- 結果画面 ---------- */
 function renderExamResult(opts) {
@@ -6892,7 +6896,7 @@ function renderExamResult(opts) {
   $("e-date").textContent = now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() + "日（" + wdays[now.getDay()] + "）";
   $("e-score").textContent = opts.score;
   var msg;
-  if (opts.viaCycle) msg = "ふり返りで間違えた問題を全部正解できました。満点扱いです！";
+  if (opts.viaCycle) msg = "ふり返りで間違えた問題を全部正解できました！";
   else if (opts.score >= 100) msg = "満点！ すばらしい。本番でもこの調子で。";
   else if (opts.score >= 80) msg = "よくできました。間違えた問題をふり返ろう。";
   else if (opts.score >= 60) msg = "あと少し。解説を読んでふり返ろう。";
@@ -6902,12 +6906,19 @@ function renderExamResult(opts) {
   $("e-msg").textContent = msg;
   $("e-firstbest").textContent = "初回 " + (rec.first === null ? "―" : rec.first + "点") + " ／ ベスト " + rec.best + "点 ／ 模試のごほうび合計 " + mockTotalEarned() + "円（最大500円）";
   var rbox = $("e-reward");
-  if (rec.earned) {
+  var earnedYenNow = rec.earnedYen || 0;
+  var deltaNow = opts.earnedDelta || 0;
+  if (earnedYenNow > 0 && (opts.viaCycle || opts.score >= 100)) {
     rbox.classList.remove("hidden");
-    $("e-reward-msg").textContent = SUBJECTS[subj].name + " 満点！ 100円ゲット";
-    $("e-reward-sub").textContent = opts.newlyEarned
-      ? "この教科のごほうび100円が確定しました（1教科につき1回まで）。模試のごほうび合計は " + mockTotalEarned() + "円です。"
-      : "この教科の100円は獲得済みです。模試のごほうび合計は " + mockTotalEarned() + "円です。";
+    $("e-reward-label").textContent = opts.viaCycle ? "振り返り全問正解！" : "満点！";
+    if (deltaNow === 50 && earnedYenNow >= 100 && !opts.viaCycle) {
+      $("e-reward-msg").textContent = SUBJECTS[subj].name + " 満点！ +50円（合計100円）";
+    } else if (deltaNow > 0) {
+      $("e-reward-msg").textContent = SUBJECTS[subj].name + " " + earnedYenNow + "円ゲット";
+    } else {
+      $("e-reward-msg").textContent = SUBJECTS[subj].name + " " + earnedYenNow + "円獲得済み";
+    }
+    $("e-reward-sub").textContent = "模試のごほうび合計は " + mockTotalEarned() + "円です。";
   } else {
     rbox.classList.add("hidden");
   }
@@ -6990,11 +7001,12 @@ function finishSingle() {
       cyc = null;
       clearMockSession();
       var rec = mockRec[subj];
-      var newlyEarned = false;
+      var earnedDelta = 0;
       if (rec.best < 100) rec.best = 100;
-      if (!rec.earned) { rec.earned = true; newlyEarned = true; }
+      var prevYen2 = rec.earnedYen || 0;
+      if (prevYen2 < 50) { rec.earnedYen = 50; earnedDelta = 50 - prevYen2; }
       saveMockRec();
-      renderExamResult({ subj: subj, score: 100, wrongs: [], viaCycle: true, newlyEarned: newlyEarned });
+      renderExamResult({ subj: subj, score: 100, wrongs: [], viaCycle: true, earnedDelta: earnedDelta });
       return;
     }
     showCycleReview(false);
