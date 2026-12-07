@@ -396,10 +396,10 @@
           <span class="corner-label label-daily">今日の20問</span>
           <button class="btn btn-primary" id="btn-start-mix">今日の20問をはじめる</button>
           <div class="reward-rules">
-            <span class="reward-rules-title">ごほうび</span>
-            <span>10問 <strong>10円</strong></span>
-            <span>15問 <strong>20円</strong></span>
-            <span>20問 <strong>30円</strong></span>
+            <span class="reward-rules-title">ごほうび（1問2円）</span>
+            <span>10問 <strong>20円</strong></span>
+            <span>15問 <strong>30円</strong></span>
+            <span>20問 <strong>40円</strong></span>
           </div>
         </div>
 
@@ -4257,11 +4257,12 @@ var LETTERS = ["ア", "イ", "ウ", "エ"];
 var state = { list: [], idx: 0, answered: false, results: [], sessionDaily: false, sessionDate: null, bonusCat: null, bonusScript: null, playsUsed: 0 };
 var officialResults = null; // その日の初回（20問）の正式記録。やり直しでは上書きしない
 var bestCorrect = -1;       // その日のベスト正答数（今日のセットの20問のみ対象）
-var missCleared = false;    // 間違えた問題だけのふり返りを全問正解したら、その日のごほうびは上限30円
+var missCleared = false;    // 間違えた問題だけのふり返りを全問正解したら、その日のごほうびは上限40円
 var missFixed = {};         // ふり返りで正解できた問題（初回で間違えた問題）の記録。キーは qkey()
 function qkey(q) { return q.s + "|" + q.q; }
-// その日のごほうび金額。ふり返り全問正解ならベスト結果によらず上限30円
-function todayYen() { return missCleared ? 30 : yenFor(bestCorrect); }
+// その日のごほうび金額。2026-12-08からは正解1問につき2円（最大40円）。
+// ふり返り全問正解ならベスト結果によらず上限40円
+function todayYen() { return missCleared ? 40 : yenFor(bestCorrect); }
 var lastDispResults = null; // 結果画面・結果カードに表示中の集計対象
 /* ---- その日のセット・初回結果・ベストの保存（localStorage、日付に紐付け） ---- */
 var LS_KEY = "kuuchan-drill-daily-v1";
@@ -4419,7 +4420,9 @@ function sessionLabel(d) {
   return "れんしゅう問題";
 }
 
-function yenFor(c) { return c >= 20 ? 30 : c >= 15 ? 20 : c >= 10 ? 10 : 0; }
+// 毎日のご褒美の単価：正解1問につき2円（最大40円）。2026-12-08から適用。
+// それまでの累計は台帳の土台30円として別に保持され、ここでは扱わない。
+function yenFor(c) { return c <= 0 ? 0 : Math.min(c, 20) * 2; }
 
 function $(id) { return document.getElementById(id);}
 function shuffle(arr) {
@@ -4619,7 +4622,7 @@ if (!officialResults) officialResults = state.results;
 saveDaily();
 }
 // 間違えた問題だけのふり返りも報酬対象：初回で間違えた問題をふり返りで正解できたら記録し、
-// 全部正解できたら missCleared が立ち、その日のごほうびは上限30円になる（何回でも挑戦可）
+// 全部正解できたら missCleared が立ち、その日のごほうびは上限40円になる（何回でも挑戦可）
 var isMissRetry = !!(state.missRetry && officialResults && state.sessionDate === todayStr());
 if (isMissRetry) {
 var offMissKeys = {};
@@ -4662,7 +4665,7 @@ else if (pctVal >= 20) papaMsg = "なにやってるんですか！勉強して�
 else if (pctVal >= 10) papaMsg = "べ、べ、べ、勉強してください！！";
 else papaMsg = "嘘やろ！？";
 $("r-papa").textContent = papaMsg;
-// ごほうび（その日のベスト結果で金額が決まる。間違えた問題だけのふり返りを全問正解しても上限30円になる）
+// ごほうび（その日のベスト結果で金額が決まる。1問2円。間違えた問題だけのふり返りを全問正解しても上限40円になる）
 var rbox = $("r-reward");
 if (isDaily || isMissRetry) {
 rbox.classList.remove("hidden");
@@ -4670,16 +4673,16 @@ $("r-reward-msg").textContent = "今日のごほうび " + todayYen() + "円";
 var rsub;
 if (isDaily) {
 rsub = "今回 " + curCorrect + "問正解（" + yenFor(curCorrect) + "円）／ 今日のベスト " + bestCorrect + "問正解。";
-if (missCleared && bestCorrect < 20) rsub += "間違えた問題のふり返りを全問正解したので、上限の30円です！";
+if (missCleared && bestCorrect < 20) rsub += "間違えた問題のふり返りを全問正解したので、上限の40円です！";
 else if (bestCorrect >= 20) rsub += "全問正解です！";
-else rsub += "やり直してベストを上げるか、間違えた問題だけのふり返りを全問正解すれば、ごほうびは上限30円になります。";
+else rsub += "やり直してベストを上げるか、間違えた問題だけのふり返りを全問正解すれば、ごほうびは上限40円になります。";
 if (disp !== state.results) rsub += "上の結果カードは初回の記録です。";
 } else {
 rsub = "ふり返りは今回 " + curCorrect + " / " + curTotal + " 問正解。今日のベストは " + bestCorrect + "問正解（" + yenFor(bestCorrect) + "円）です。";
-if (missCleared) rsub += "間違えた問題を全部正解できたので、今日のごほうびは上限の30円です！";
+if (missCleared) rsub += "間違えた問題を全部正解できたので、今日のごほうびは上限の40円です！";
 else {
 var remainCnt = officialResults.filter(function (r) { return !r.ok && !missFixed[qkey(r.q)]; }).length;
-rsub += "ふり返りであと " + remainCnt + " 問正解すれば、今日のごほうびは上限の30円になります。何回でも挑戦できます。";
+rsub += "ふり返りであと " + remainCnt + " 問正解すれば、今日のごほうびは上限の40円になります。何回でも挑戦できます。";
 }
 rsub += "初回の記録（得点・まちがえた問題）はそのまま残っていて、ホームの「今日の結果カードを見る」から見られます。";
 }
@@ -4896,8 +4899,9 @@ data: "表・グラフ・年表・実験記録などを読み取る30問。全�
 listening: "英文の台本3つ（各5問）を聞いて、合計15問に答えます。音声は何回でも聞けます。全問正解でクリア。"
 };
 /* ---------- 毎日のご褒美の累計（日付ごとの台帳方式。二重計上しない） ----------
-   2026-12-07 までの累計30円（12/6に10円、12/7に20円）は土台として持つ。
-   それ以降は、その日の金額（ベスト結果またはふり返り全問正解で30円）を
+   2026-12-07 までの累計30円（12/6に10円、12/7に20円）は土台として持つ（変更しない）。
+   2026-12-08 からは単価が変わり、その日の金額は正解1問につき2円（最大40円、
+   ベスト結果基準／ふり返り全問正解で40円）を
    日付キーで保存し直すので、同じ日に何回やり直してもその日の分は1回だけ数える。 */
 var DAILY_LEDGER_KEY = "kuuchan-daily-ledger-v1";
 var DAILY_LEDGER_BASE = 30;
