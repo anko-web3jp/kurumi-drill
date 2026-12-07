@@ -344,6 +344,10 @@
       .card-oni { background: var(--oni-bg); }
       .card-practice { background: var(--practice-bg); }
       .card-resume { background: var(--resume-bg); }
+      .daily-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 14px; }
+      .daily-head .corner-label { margin-bottom: 0; }
+      .daily-yen { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 21px; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .daily-yen-unit { font-family: "Zen Kaku Gothic New", sans-serif; font-size: 13px; font-weight: 700; color: var(--ink-soft); margin-left: 8px; }
       #screen-home .btn { min-height: 58px; font-size: 18px; }
       #bonus-card .btn, #mock-card .btn, #oni-card .btn { min-height: 54px; font-size: 16.5px; }
       #bonus-card .btn-primary { background: var(--good); }
@@ -393,12 +397,11 @@
         </div>
 
         <div class="card card-daily">
-          <span class="corner-label label-daily">今日の20問</span>
-          <button class="btn btn-primary" id="btn-start-mix">今日の20問をはじめる</button>
-          <div class="reward-rules">
-            <span class="reward-rules-title">ごほうび</span>
-            <span>1問2円　最大40円</span>
+          <div class="daily-head">
+            <span class="corner-label label-daily">今日の20問</span>
+            <span class="daily-yen"><span id="daily-yen">0円／40円</span><span class="daily-yen-unit">1問2円</span></span>
           </div>
+          <button class="btn btn-primary" id="btn-start-mix">今日の20問をはじめる</button>
         </div>
 
         <div class="card card-daily hidden" id="today-card">
@@ -5698,6 +5701,8 @@ $("btn-kjs-back").addEventListener("click", function () { show("screen-kanji"); 
 /* ---------- ホームの「今日の記録」 ---------- */
 function refreshHomeToday() {
 ensureToday();
+var yenEl = $("daily-yen");
+if (yenEl) yenEl.textContent = todayYen() + "円／40円";
 var card = $("today-card");
 if (!card) return;
 if (!dailySet) { card.classList.add("hidden"); return; }
