@@ -372,6 +372,10 @@
       .sync-code-row label { font-size: 13px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
       .sync-code-input { flex: 1; min-width: 0; font-family: inherit; font-size: 14px; padding: 8px 10px; min-height: 40px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
       .sync-code-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .sync-send-btn { flex: none; font-family: inherit; font-size: 14px; font-weight: 700; padding: 8px 18px; min-height: 40px; border: none; border-radius: 8px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+      .sync-send-btn:active { transform: scale(0.98); }
+      .sync-sent { font-size: 13px; font-weight: 700; color: var(--good); margin: 6px 2px 0; }
+      .sync-done { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin: 18px 2px 0; }
       @media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
     </style>
   </head>
@@ -431,10 +435,13 @@
           <div class="subject-grid" id="subject-grid" style="margin-top:0"></div>
         </div>
 
-        <div class="sync-code-row">
+        <div class="sync-code-row" id="sync-code-row">
           <label for="sync-code">コード</label>
           <input class="sync-code-input" id="sync-code" type="text" placeholder="コード" autocomplete="off" autocapitalize="none" spellcheck="false" />
+          <button class="sync-send-btn" id="sync-send" type="button">送信</button>
         </div>
+        <p class="sync-done hidden" id="sync-done">コード入力済み</p>
+        <p class="sync-sent hidden" id="sync-sent">送信しました</p>
       </section>
 
       <!-- クイズ -->
@@ -5027,8 +5034,15 @@ saveLastReportTotal(total);
 function initSyncCode() {
 var inp = $("sync-code");
 if (!inp) return;
+var row = $("sync-code-row");
+var done = $("sync-done");
+var sent = $("sync-sent");
+function showDone() {
+if (row) row.classList.add("hidden");
+if (done) done.classList.remove("hidden");
+}
 var saved = getSyncCode();
-if (saved) inp.value = saved;
+if (saved) { inp.value = saved; showDone(); }
 inp.addEventListener("change", function () {
 var v = (inp.value || "").trim();
 inp.value = v;
@@ -5037,6 +5051,17 @@ if (v) localStorage.setItem(SYNC_CODE_KEY, v);
 else localStorage.removeItem(SYNC_CODE_KEY);
 } catch (e) {}
 if (v) trySync();
+});
+var btn = $("sync-send");
+if (btn) btn.addEventListener("click", function () {
+var v = (inp.value || "").trim();
+inp.value = v;
+if (!v) { inp.focus(); return; }
+try { localStorage.setItem(SYNC_CODE_KEY, v); } catch (e) {}
+try { localStorage.removeItem(SYNC_LAST_KEY); } catch (e) {}
+trySync();
+showDone();
+if (sent) sent.classList.remove("hidden");
 });
 }
 function refreshBonus() {
