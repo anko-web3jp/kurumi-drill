@@ -380,6 +380,21 @@
       .sync-send-btn:active { transform: scale(0.98); }
       .sync-sent { font-size: 13px; font-weight: 700; color: var(--good); margin: 6px 2px 0; }
       .sync-done { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin: 18px 2px 0; }
+      /* ---------- 過去問2026チャレンジ ---------- */
+      :root { --past-bg: #eef3e6; }
+      @media (prefers-color-scheme: dark) { :root { --past-bg: #26331c; } }
+      .label-past { background: var(--sc); }
+      .card-past { background: var(--past-bg); }
+      #past-card .btn-primary { background: var(--sc); }
+      .pdf-box { border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; margin-top: 12px; }
+      .pdf-nav { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface-2); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+      .pdf-nav .btn { flex: 1; min-height: 44px; font-size: 14.5px; padding: 8px 6px; }
+      .pdf-page { font-weight: 900; font-size: 14.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .pdf-frame { width: 100%; height: 62vh; min-height: 340px; border: 0; display: block; background: #fff; }
+      .pdf-open { display: block; text-align: center; font-weight: 700; font-size: 14.5px; padding: 10px; color: var(--en); text-decoration: underline; }
+      .past-audio { width: 100%; margin-top: 8px; }
+      .past-qlabel { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 19px; margin: 16px 0 2px; line-height: 1.5; }
+      .past-qpts { font-size: 14px; font-weight: 700; color: var(--ink-soft); }
       @media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
     </style>
   </head>
@@ -426,6 +441,13 @@
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">振り返り全問正解50円／満点100円</p>
           <div id="mock-list"></div>
           <p class="mock-earned" id="mock-earned"></p>
+        </div>
+
+        <div class="card card-past" id="past-card">
+          <span class="corner-label label-past">過去問2026</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">振り返り全問正解50円／満点100円</p>
+          <div id="past-list"></div>
+          <p class="mock-earned" id="past-earned"></p>
         </div>
 
         <div class="card card-oni" id="oni-card">
@@ -791,6 +813,101 @@
         </div>
         <div class="btn-stack">
           <button class="btn btn-ghost" id="btn-kjs-back">結果画面にもどる</button>
+        </div>
+      </section>
+      <!-- 過去問2026チャレンジ：受験画面 -->
+      <section id="screen-past" class="hidden">
+        <div class="quiz-head">
+          <span class="badge" id="p-badge">英語</span>
+          <span class="qcount" id="p-count">1 / 20</span>
+          <span class="exam-timer" id="p-timer">50:00</span>
+        </div>
+        <div class="bar"><div id="p-bar"></div></div>
+        <p class="note" id="p-answered" style="margin-top:6px"></p>
+        <div class="pdf-box">
+          <div class="pdf-nav">
+            <button class="btn btn-ghost" id="btn-p-pdfprev" type="button">前のページ</button>
+            <span class="pdf-page" id="p-pdfpage"></span>
+            <button class="btn btn-ghost" id="btn-p-pdfnext" type="button">次のページ</button>
+          </div>
+          <iframe class="pdf-frame" id="p-pdf" title="公式の検査問題PDF" loading="lazy"></iframe>
+          <a class="pdf-open" id="p-pdfopen" href="#" target="_blank" rel="noopener">公式PDFを大きく開く（表示できないときはこちら）</a>
+        </div>
+        <div class="listen-box hidden" id="p-listen">
+          <p class="note" style="margin:0 0 4px;font-weight:700;color:var(--ink)">リスニング（公式音源）</p>
+          <audio class="past-audio" id="p-audio" controls preload="none"></audio>
+          <button class="btn btn-ghost btn-small" id="btn-p-tts" type="button" style="margin-top:10px">読み上げで聞く（公式音源が再生できないとき）</button>
+          <p class="note">公式音源は何回でも聞けます。台本は提出後の結果画面から確認できます。</p>
+        </div>
+        <p class="past-qlabel" id="p-qlabel"></p>
+        <p class="past-qpts" id="p-qpts"></p>
+        <div class="choices" id="p-choices" style="margin-top:12px"></div>
+        <div class="exam-nums" id="p-nums"></div>
+        <div class="exam-nav">
+          <button class="btn btn-ghost" id="btn-p-prev" type="button">前の問題へ</button>
+          <button class="btn btn-ghost" id="btn-p-next" type="button">次の問題へ</button>
+        </div>
+        <div style="margin-top:12px">
+          <button class="btn btn-primary" id="btn-p-submit" type="button">提出して採点する</button>
+          <p class="note hidden" id="p-submit-note" style="text-align:center"></p>
+        </div>
+        <div style="margin-top:14px">
+          <button class="btn btn-ghost" id="btn-p-home" type="button">ホームに戻る（途中経過は保存されます）</button>
+        </div>
+      </section>
+
+      <!-- 過去問2026チャレンジ：間違えた問題の振り返り -->
+      <section id="screen-past-review" class="hidden">
+        <div class="quiz-head">
+          <span class="badge" id="pr-badge">英語</span>
+          <span class="qcount" id="pr-count">ふり返り 1 / 3問</span>
+          <span class="qfield" id="pr-field"></span>
+        </div>
+        <p class="note hidden" id="pr-again" style="color:var(--bad);font-weight:700"></p>
+        <p class="note">まず公式の正答表で正解を確認してください。確認したら、下のボタンで自分の力で解き直します。正解できたら次の問題へ進みます。</p>
+        <p class="past-qlabel" id="pr-qlabel"></p>
+        <div class="exp" id="pr-exp"></div>
+        <div class="btn-stack">
+          <button class="btn btn-primary" id="btn-pr-solve" type="button">この問題を解き直す</button>
+          <button class="btn btn-ghost" id="btn-pr-home" type="button">ホームに戻る（ふり返りの途中経過は保存されます）</button>
+        </div>
+      </section>
+
+      <!-- 過去問2026チャレンジ：結果 -->
+      <section id="screen-past-result" class="hidden">
+        <div class="card sum-card">
+          <div class="sum-top">
+            <span class="sum-label" id="pe-title">過去問の結果</span>
+            <span class="sum-date" id="pe-date"></span>
+          </div>
+          <div class="sum-score">
+            <span class="sum-num"><span id="pe-score">0</span><small> / 100点</small></span>
+            <span class="sum-side">
+              <span class="score-msg" id="pe-msg"></span>
+            </span>
+          </div>
+          <p class="note" id="pe-firstbest" style="font-size:14.5px;color:var(--ink)"></p>
+          <div class="reward-box hidden" id="pe-reward">
+            <span class="reward-label" id="pe-reward-label">満点！</span>
+            <p class="reward-msg" id="pe-reward-msg"></p>
+            <p class="reward-sub" id="pe-reward-sub"></p>
+          </div>
+          <div class="sum-miss">
+            <h3>まちがえた問題<span class="sum-miss-count" id="pe-miss-count"></span></h3>
+            <ul class="miss-brief" id="pe-miss-brief"></ul>
+          </div>
+        </div>
+        <div class="card hidden" id="pe-links-wrap">
+          <h2>公式資料</h2>
+          <div style="display:grid;gap:10px">
+            <a class="btn btn-ghost" id="pe-link-sei" href="#" target="_blank" rel="noopener">公式の正答表を開く</a>
+            <a class="btn btn-ghost hidden" id="pe-link-daihon" href="#" target="_blank" rel="noopener">公式のリスニング台本を開く</a>
+          </div>
+        </div>
+        <div class="btn-stack">
+          <button class="btn btn-ghost hidden" id="btn-past-cycle">間違えた問題をふり返る（1問ずつ確認→解く）</button>
+          <button class="btn btn-ghost" id="btn-past-retake">最初からもう一度受ける</button>
+          <button class="btn btn-ghost" id="btn-past-home">ホームにもどる</button>
         </div>
       </section>
     </main>
@@ -4658,7 +4775,7 @@ return a;
 }
 function bySubject(s) { return BANK.filter(function (q) { return q.s === s;});}
 function show(id) {
-["screen-home", "screen-quiz", "screen-result", "screen-bonus-result", "screen-kanji", "screen-kanji-shot", "screen-exam", "screen-exam-result", "screen-exam-review", "screen-oni", "screen-oni-result"].forEach(function (x) {
+["screen-home", "screen-quiz", "screen-result", "screen-bonus-result", "screen-kanji", "screen-kanji-shot", "screen-exam", "screen-exam-result", "screen-exam-review", "screen-oni", "screen-oni-result", "screen-past", "screen-past-result", "screen-past-review"].forEach(function (x) {
 $(x).classList.toggle("hidden", x!== id);
 });
 if (id !== "screen-quiz") stopSpeech();
@@ -5175,7 +5292,7 @@ Object.keys(dailyLedger.days).forEach(function (k) { sum += dailyLedger.days[k] 
 return sum;
 }
 /* ---------- ホーム最上部の累計お小遣い（毎日のご褒美累計＋お小遣い稼ぎ＋本番模試） ---------- */
-function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned(); }
+function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned(); }
 function refreshTotal() {
 var el = $("total-yen");
 if (!el) return;
@@ -5217,6 +5334,10 @@ MOCK_SUBJECTS.forEach(function (s) { var r = mockRec[s]; mp.push(SUBJECTS[s].nam
 lines.push("鬼連チャン：" + (oniCleared ? "クリア済み（1,000円）" : "未クリア（最高 " + oniBest + " 問連続正解）"));
 lines.push("本番模試のご褒美：" + mockTotalEarned() + "円");
 lines.push("本番模試：" + mp.join("、"));
+var pp = [];
+MOCK_SUBJECTS.forEach(function (s) { var r = pastRec[s]; pp.push(SUBJECTS[s].name + (r.attempts ? " ベスト" + r.best + "点" : " 未受験")); });
+lines.push("過去問2026のご褒美：" + pastTotalEarned() + "円");
+lines.push("過去問2026：" + pp.join("、"));
 return lines.join("\n");
 }
 /* ---------- コード式の進捗同期（Googleフォームへ自動送信） ----------
@@ -5234,7 +5355,7 @@ function buildSyncSnapshotCore() {
 var core = { total: 0, breakdown: {}, daily20: null, bonus: {}, kanjiSolved: 0, mock: {}, oni: {} };
 try {
 core.total = currentTotalYen();
-core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned() };
+core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0 };
 if (officialResults) {
 core.daily20 = { date: todayStr(), correct: officialResults.filter(function (r) { return r.ok; }).length, total: officialResults.length, best: bestCorrect, yen: todayYen(), missCleared: !!missCleared };
 } else {
@@ -5250,6 +5371,12 @@ MOCK_SUBJECTS.forEach(function (s) { var r = mockRec[s] || {}; mk[s] = { first: 
 }
 core.mock = mk;
 core.mockEarned = (typeof mockTotalEarned === "function") ? mockTotalEarned() : 0;
+var pk2 = {};
+if (typeof pastRec !== "undefined") {
+MOCK_SUBJECTS.forEach(function (s) { var r = pastRec[s] || {}; pk2[s] = { first: (typeof r.first === "number" ? r.first : null), best: r.best || 0, earnedYen: r.earnedYen || 0, earned: (r.earnedYen || 0) > 0, attempts: r.attempts || 0, reviewDone: !!r.reviewDone }; });
+}
+core.past = pk2;
+core.pastEarned = (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0;
 core.review = (typeof reviewSummary === "function") ? reviewSummary() : { pending: 0, due: 0, fields: {} };
 core.oni = { cleared: !!oniCleared, best: oniBest || 0, earned: oniEarned() };
 } catch (e) {}
@@ -5537,6 +5664,7 @@ function oniGoHome() {
   refreshResume();
   refreshMock();
   refreshOni();
+  if (typeof refreshPast === "function") refreshPast();
 }
 $("btn-o-next").addEventListener("click", oniNext);
 $("btn-o-quit").addEventListener("click", oniGoHome);
@@ -7306,6 +7434,7 @@ function examGoHome() {
   refreshBonus();
   refreshResume();
   refreshMock();
+  if (typeof refreshPast === "function") refreshPast();
 }
 $("btn-x-listen").addEventListener("click", examSpeak);
 $("btn-x-prev").addEventListener("click", function () {
@@ -7345,6 +7474,622 @@ $("btn-exam-cycle").addEventListener("click", startCycle);
 $("btn-exam-retake").addEventListener("click", function () { if (lastExamSubj) startExam(lastExamSubj); });
 $("btn-exam-home").addEventListener("click", examGoHome);
 window.addEventListener("pagehide", function () { saveMockSession(); });
+
+/* ================= 過去問2026チャレンジ =================
+   神奈川県公立高校入試 令和8年度（2026年2月17日実施・全日制）の本物の過去問。
+   問題文・図・資料はページ内に複写せず、公式の検査問題PDFを画面内に埋め込んで
+   表示し（ページ指定つき）、見ながら番号・選択肢で解答する。
+   正解と配点は公式の正答表どおりで、各教科100点満点になるよう検証済み。
+   本来は記述・短答の設問は、公式の正答（例）をもとに選択式へ変換して自動採点する。
+   リスニングは公式MP3を直接再生し（複写・再配布しない）、再生できない場合は
+   公式リスニング台本と同じ文章を読み上げ音声で読む。
+   報酬は本番模試と同じ：振り返りなし満点100円／振り返り全問正解50円（差額のみ加算）。
+   記録は既存の本番模試・毎日20問などとは別のキーで保存する。 */
+var PAST_BASE = "https://www.pref.kanagawa.jp/documents/131902/";
+var PAST_URLS = {
+  en: { mon: PAST_BASE + "1_r8eigo_zen_mon.pdf", sei: PAST_BASE + "1_r8eigo_zen_sei.pdf", daihon: PAST_BASE + "1_r8eigo_daihon.pdf", mp3: PAST_BASE + "1_r8eigo_ongen.mp3", pages: 16 },
+  ja: { mon: PAST_BASE + "2_r8kokugo_zen_mon.pdf", sei: PAST_BASE + "2_r8kokugo_zen_sei.pdf", pages: 16 },
+  ma: { mon: PAST_BASE + "3_r8suugaku_zen_mon.pdf", sei: PAST_BASE + "3_r8suugaku_zen_sei.pdf", pages: 12 },
+  sc: { mon: PAST_BASE + "4_r8rika_zen_mon.pdf", sei: PAST_BASE + "4_r8rika_zen_sei.pdf", pages: 16 },
+  so: { mon: PAST_BASE + "5_r8shakai_zen_mon.pdf", sei: PAST_BASE + "5_r8shakai_zen_sei.pdf", pages: 16 }
+};
+/* PN: 番号を選ぶ設問（label, PDFページ, 配点, 選択肢の数, 正解の番号）
+   PT: 選択肢の文そのものから選ぶ設問（label, PDFページ, 配点, 選択肢の配列, 正解の位置） */
+function PN(label, page, pts, n, a) { return { label: label, page: page, pts: pts, n: n, a: a - 1 }; }
+function PT(label, page, pts, choices, a) { return { label: label, page: page, pts: pts, choices: choices, a: a - 1 }; }
+function pastChoices(it) {
+  if (it.choices) return it.choices;
+  var out = [];
+  for (var i = 0; i < (it.n || 4); i++) out.push(String(i + 1));
+  return out;
+}
+/* 英語リスニング：公式台本と同じ文章（読み上げ用） */
+var PAST_TTS_A1 = "Sam: Do you have any plans for summer vacation, Mako?  Mako: Yes. I'm going to stay in Sapporo with my family for a week.  Sam: Sounds nice! Have you ever been to Sapporo?";
+var PAST_TTS_A2 = "Sam: Mako, these pictures are nice. Where did you take them?  Mako: I took them at Lake Biwa. My family often goes to lakes and takes pictures there.  Sam: I see! Where will you go next?";
+var PAST_TTS_A3 = "Sam: Hi, Mako. Yesterday was your birthday. Did you get anything from your parents?  Mako: Yes. They bought me popular basketball shoes. The shoes look really cool!  Sam: Great! What color are they?";
+var PAST_TTS_B1 = "Alice: Hi, Taro. The party at your house will be this weekend. What should I bring?  Taro: I've already bought some snacks and chicken. So, could you bring some salad?  Alice: OK. I can also bring some drinks.  Taro: Oh, you don't have to. There are a lot of drinks in my house.  Alice: All right. Then, I'll bring some fruit.  Taro: Thank you! I love fruit.";
+var PAST_TTS_B2 = "Alice: Good morning, Taro. We need to choose our presentation topic. Do you have time after school today?  Taro: Sorry, I don't. I will practice soccer. How about tomorrow?  Alice: Tomorrow? I will have a piano lesson. How about the next day?  Taro: This Friday? OK. I don't have anything to do on that day. So, when and where will we meet?  Alice: Let's meet in the school library at 4 p.m. on that day. We can find useful books there, right?  Taro: I agree!";
+var PAST_TTS_C = "Hi, Jeff and Ben. This is the home economics room. Our Home Economics Club often uses this room for cooking. There are three rules I want you to remember. First, students must not use the room before their time starts or after their time ends. So, our club members should meet in front of the room five minutes before we start using it. Second, students must not take the food they cook in this room back to their homes. So, we should eat all the food in the room. Third, students must clean the room before they leave. We always bring plastic bags from our homes to take all of our garbage back to our homes. We should also return the chairs and tables to their original places. Please remember these three rules to keep everyone safe and keep the room ready and clean for the next students.";
+var PAST = { en: [
+  PN("問1（ア）No.1", 2, 3, 4, 3), PN("問1（ア）No.2", 2, 3, 4, 2), PN("問1（ア）No.3", 2, 3, 4, 1),
+  PN("問1（イ）No.1", 2, 3, 4, 4), PN("問1（イ）No.2", 2, 3, 4, 3),
+  PN("問1（ウ）No.1", 3, 3, 4, 4), PN("問1（ウ）No.2", 3, 3, 4, 3),
+  PN("問2（ア）", 4, 2, 4, 2), PN("問2（イ）", 4, 2, 4, 1), PN("問2（ウ）", 4, 2, 4, 2),
+  PN("問3（ア）", 5, 2, 4, 3), PN("問3（イ）", 5, 2, 4, 1), PN("問3（ウ）", 5, 2, 4, 4), PN("問3（エ）", 5, 2, 4, 3), PN("問3（オ）", 5, 2, 4, 3), PN("問3（カ）", 5, 2, 4, 2),
+  PT("問4（ア）並べかえ", 5, 3, ["3番目＝6、5番目＝3", "3番目＝3、5番目＝6", "3番目＝6、5番目＝4", "3番目＝5、5番目＝3"], 1),
+  PT("問4（イ）並べかえ", 5, 3, ["3番目＝5、5番目＝2", "3番目＝2、5番目＝4", "3番目＝5、5番目＝4", "3番目＝4、5番目＝5"], 3),
+  PT("問4（ウ）並べかえ", 5, 3, ["3番目＝2、5番目＝5", "3番目＝2、5番目＝6", "3番目＝6、5番目＝2", "3番目＝5、5番目＝6"], 2),
+  PT("問4（エ）並べかえ", 5, 3, ["3番目＝1、5番目＝4", "3番目＝4、5番目＝3", "3番目＝3、5番目＝1", "3番目＝4、5番目＝1"], 4),
+  PT("問4（オ）並べかえ", 5, 3, ["3番目＝2、5番目＝3", "3番目＝3、5番目＝2", "3番目＝2、5番目＝5", "3番目＝5、5番目＝3"], 1),
+  PT("問5 英作文", 6, 5, ["How long does he live in Japan?", "How long has he lived in Japan?", "How many years is he living in Japan?", "How long he has lived in Japan?"], 2),
+  PN("問6（ア）", 7, 5, 4, 4), PN("問6（イ）No.1", 8, 5, 4, 2), PN("問6（イ）No.2", 9, 5, 4, 2),
+  PN("問7（ア）", 10, 5, 5, 5), PN("問7（イ）", 11, 5, 5, 4),
+  PN("問8（ア）組み合わせ", 14, 5, 9, 6), PN("問8（イ）", 15, 5, 4, 1), PN("問8（ウ）", 15, 3, 4, 4), PN("問8（エ）", 15, 3, 4, 4)
+], ja: [
+  PT("問一（ア）a「委嘱」の読み", 2, 2, ["いきょく", "いぞく", "いよく", "いしょく"], 4),
+  PT("問一（ア）b「媒介」の読み", 2, 2, ["ぼうかい", "ばいかい", "しょうかい", "ちゅうかい"], 2),
+  PT("問一（ア）c「草履」の読み", 2, 2, ["ぞうり", "げた", "はきもの", "わらじ"], 1),
+  PT("問一（ア）d「戒める」の読み", 2, 2, ["こらし", "ひきし", "いまし", "おとし"], 3),
+  PT("問一（イ）a「カンマツ」と同じ漢字", 2, 2, ["明け方に届いたチョウカンを読む。", "山頂から見た景色がアッカンだった。", "胃は食物の消化を行うキカンだ。", "参加者数が想定よりもジャッカン多い。"], 2),
+  PT("問一（イ）b「キギョウ」と同じ漢字", 2, 2, ["大通りからブンキした道を進む。", "仲間たちのフンキを促す。", "機関車がキテキを鳴らして走る。", "案をキジョウの空論で終わらせずに実現する。"], 2),
+  PT("問一（イ）c「センレイ」と同じ漢字", 2, 2, ["服の着こなしがセンレンされている。", "植物からとったセンリョウで色をつける。", "旅行先でオンセンに入る。", "試合に勝つためのサクセンを立てる。"], 1),
+  PT("問一（イ）d「クバる」と同じ漢字", 2, 2, ["バイリンを散策して花を楽しむ。", "短歌とハイクに興味を持つ。", "数年間で収益がバイゾウした。", "薬剤をハイゴウする。"], 4),
+  PN("問一（ウ）短歌", 2, 4, 4, 3),
+  PN("問二（ア）", 6, 4, 4, 1), PN("問二（イ）", 6, 4, 4, 2), PN("問二（ウ）", 6, 4, 4, 4), PN("問二（エ）", 7, 4, 4, 3), PN("問二（オ）", 7, 4, 4, 1), PN("問二（カ）", 7, 4, 4, 4),
+  PN("問三（ア）", 10, 2, 4, 3), PN("問三（イ）", 10, 2, 4, 1), PN("問三（ウ）", 10, 2, 4, 2), PN("問三（エ）", 10, 4, 4, 4), PN("問三（オ）", 11, 4, 4, 2), PN("問三（カ）", 11, 4, 4, 1), PN("問三（キ）", 11, 4, 4, 2), PN("問三（ク）", 11, 4, 4, 3), PN("問三（ケ）", 11, 4, 4, 3),
+  PN("問四（ア）", 13, 4, 4, 2), PN("問四（イ）", 13, 4, 4, 3), PN("問四（ウ）", 13, 4, 4, 1), PN("問四（エ）", 13, 4, 4, 4),
+  PN("問五（ア）メモの組み合わせ", 15, 4, 4, 4),
+  PT("問五（イ）まとめの一文", 15, 6, ["自分の関心の枠にとどまりつつ、尊敬する人の作品を表面的な具体の見た目まで真似る", "自分の関心の枠を広げつつ、尊敬する人の作品を表面的な具体の裏にある思想まで真似る", "自分の関心の枠を狭めつつ、尊敬する人の作品を表面的な具体の裏にある思想まで真似る", "自分の関心の枠を広げつつ、尊敬する人の作品を表面的な具体の形だけを真似る"], 2)
+], ma: [
+  PN("問1（ア）", 3, 3, 4, 1), PN("問1（イ）", 3, 3, 4, 3), PN("問1（ウ）", 3, 3, 4, 4), PN("問1（エ）", 3, 3, 4, 1), PN("問1（オ）", 3, 3, 4, 2),
+  PN("問2（ア）", 4, 4, 4, 4), PN("問2（イ）", 4, 4, 4, 1), PN("問2（ウ）", 4, 4, 4, 2), PN("問2（エ）", 4, 4, 4, 3), PN("問2（オ）", 4, 4, 4, 4), PN("問2（カ）", 4, 4, 4, 2),
+  PT("問3（ア）(i) a の値", 5, 2, ["1", "2", "3", "4"], 3),
+  PT("問3（ア）(i) b の値", 5, 2, ["2", "3", "4", "5"], 3),
+  PT("問3（ア）(ii) 証明の空欄", 5, 6, ["あい＝11、う＝5、え＝4", "あい＝11、う＝5、え＝5", "あい＝10、う＝5、え＝5", "あい＝11、う＝4、え＝5"], 2),
+  PN("問3（イ）資料の読み取り", 6, 5, 4, 3),
+  PT("問3（ウ）面積", 7, 5, ["おか＝9/14 cm²", "おか＝14/9 cm²", "おか＝14/7 cm²", "おか＝7/9 cm²"], 2),
+  PT("問3（エ）", 7, 5, ["5", "6", "7", "8"], 3),
+  PN("問4（ア）a の値", 8, 4, 6, 2),
+  PT("問4（イ）直線EFの式", 8, 5, ["m＝5/14、n＝4/5", "m＝3/10、n＝5/6", "m＝5/12、n＝3/4", "m＝11/12、n＝4/3"], 3),
+  PT("問4（ウ）点Gのx座標", 8, 6, ["5/12", "7/5", "12/7", "12/5"], 4),
+  PT("問5（ア）確率", 9, 5, ["1/6", "2/9", "1/9", "1/12"], 3),
+  PT("問5（イ）確率", 9, 6, ["5/18", "7/18", "7/36", "1/3"], 2),
+  PN("問6（ア）表面積", 10, 4, 6, 6),
+  PT("問6（イ）三角形の面積", 10, 6, ["8.51 cm²", "5.18 cm²", "8.15 cm²", "1.85 cm²"], 3)
+], sc: [
+  PN("問1（ア）", 2, 3, 4, 2), PN("問1（イ）", 2, 3, 4, 1), PN("問1（ウ）", 3, 3, 4, 4),
+  PN("問2（ア）", 3, 2, 6, 5), PN("問2（イ）あ〜うの組み合わせ", 3, 2, 4, 4),
+  PT("問2（イ）え 密度の比較", 3, 2, ["より大きい", "と等しい", "より小さい"], 3),
+  PN("問2（ウ）", 4, 3, 6, 2),
+  PN("問3（ア）", 4, 3, 4, 1), PN("問3（イ）", 5, 3, 4, 4), PN("問3（ウ）", 5, 3, 4, 4),
+  PN("問4（ア）", 6, 3, 4, 3), PN("問4（イ）", 7, 3, 4, 3), PN("問4（ウ）", 7, 3, 4, 1),
+  PN("問5（ア）", 8, 4, 4, 1), PN("問5（イ）(i)", 9, 2, 4, 3), PN("問5（イ）(ii)", 9, 2, 4, 2), PN("問5（ウ）(i)", 9, 2, 4, 3), PN("問5（ウ）(ii)", 9, 2, 4, 2), PN("問5（エ）", 9, 4, 4, 4),
+  PN("問6（ア）", 11, 4, 4, 2), PN("問6（イ）", 11, 4, 8, 7), PN("問6（ウ）", 11, 4, 4, 3), PN("問6（エ）組み合わせ", 11, 4, 4, 3),
+  PN("問7（ア）X", 12, 2, 5, 3), PN("問7（ア）Y", 12, 2, 4, 1), PN("問7（イ）", 13, 4, 4, 2), PN("問7（ウ）あ", 13, 4, 4, 4),
+  PT("問7（ウ）い・う", 13, 4, ["い＝1、う＝1", "い＝2、う＝1", "い＝2、う＝3", "い＝1、う＝2"], 2),
+  PN("問8（ア）", 14, 4, 4, 3), PN("問8（イ）", 14, 4, 4, 2), PN("問8（ウ）", 15, 4, 4, 4), PN("問8（エ）X", 15, 2, 4, 4), PN("問8（エ）Y", 15, 2, 4, 1)
+], so: [
+  PN("問1（ア）", 2, 2, 4, 2), PN("問1（イ）", 2, 3, 4, 3), PN("問1（ウ）", 3, 3, 4, 3), PN("問1（エ）", 3, 3, 4, 1), PN("問1（オ）", 3, 3, 4, 2),
+  PN("問2（ア）", 4, 3, 4, 4), PN("問2（イ）(i)", 5, 3, 4, 1), PN("問2（イ）(ii)", 5, 4, 6, 6), PN("問2（ウ）", 5, 3, 4, 1), PN("問2（エ）", 5, 2, 4, 2),
+  PN("問3（ア）", 6, 2, 4, 1), PN("問3（イ）", 6, 3, 4, 4), PN("問3（ウ）", 7, 3, 4, 3), PN("問3（エ）", 7, 3, 4, 1), PN("問3（オ）", 7, 4, 7, 7),
+  PN("問4（ア）", 9, 3, 5, 5), PN("問4（イ）", 9, 3, 4, 2), PN("問4（ウ）", 9, 3, 4, 2), PN("問4（エ）", 9, 3, 4, 3), PN("問4（オ）", 9, 3, 4, 1),
+  PN("問5（ア）", 10, 3, 4, 4), PN("問5（イ）", 10, 3, 4, 2), PN("問5（ウ）", 10, 3, 4, 4), PN("問5（エ）(i)", 11, 3, 4, 3), PN("問5（エ）(ii)", 11, 2, 4, 4),
+  PN("問6（ア）", 12, 3, 5, 5), PN("問6（イ）", 12, 3, 4, 3), PN("問6（ウ）", 12, 2, 4, 1), PN("問6（エ）", 13, 3, 8, 8), PN("問6（オ）", 13, 4, 4, 2),
+  PN("問7（ア）", 14, 3, 4, 2), PN("問7（イ）", 14, 3, 6, 6), PN("問7（ウ）", 15, 3, 5, 5), PN("問7（エ）", 15, 3, 4, 4)
+] };
+PAST.en[0].tts = PAST_TTS_A1; PAST.en[1].tts = PAST_TTS_A2; PAST.en[2].tts = PAST_TTS_A3;
+PAST.en[3].tts = PAST_TTS_B1; PAST.en[4].tts = PAST_TTS_B2;
+PAST.en[5].tts = PAST_TTS_C; PAST.en[6].tts = PAST_TTS_C;
+/* ---------- 過去問2026の記録（初回・ベスト・獲得済み） ---------- */
+var PAST_KEY = "kuuchan-past-v1";
+var PAST_SESSION_KEY = "kuuchan-past-session-v1";
+var pastRec = {};
+MOCK_SUBJECTS.forEach(function (s) { pastRec[s] = { first: null, best: 0, earnedYen: 0, attempts: 0, reviewDone: false }; });
+function savePastRec() {
+  try { localStorage.setItem(PAST_KEY, JSON.stringify(pastRec)); } catch (e) { /* 保存できない環境では、その場限りで動作する */ }
+}
+function loadPastRec() {
+  try {
+    var raw = localStorage.getItem(PAST_KEY);
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    if (!d) return;
+    MOCK_SUBJECTS.forEach(function (s) {
+      if (d[s]) pastRec[s] = { first: (typeof d[s].first === "number" ? d[s].first : null), best: d[s].best || 0, earnedYen: d[s].earnedYen || 0, attempts: d[s].attempts || 0, reviewDone: !!d[s].reviewDone };
+    });
+  } catch (e) { /* 壊れた保存データは無視する */ }
+}
+loadPastRec();
+function pastTotalEarned() {
+  var n = 0;
+  MOCK_SUBJECTS.forEach(function (s) { n += (pastRec[s].earnedYen || 0); });
+  return n;
+}
+/* ---------- 過去問2026の途中経過の保存 ---------- */
+var px = null;   // 受験中：{ mode:"full"|"single", subj, idx, answers, remain, timer, confirm, viewPage, pdfSrc }
+var pcyc = null; // ふり返り：{ subj, queue:[itemIndex...], total }
+var lastPastSubj = null;
+var lastPastWrongs = [];
+function savePastSession() {
+  try {
+    if (px && px.mode === "full") {
+      localStorage.setItem(PAST_SESSION_KEY, JSON.stringify({ kind: "full", subj: px.subj, idx: px.idx, answers: px.answers, remain: px.remain, viewPage: px.viewPage }));
+      return;
+    }
+    if (pcyc && pcyc.queue && pcyc.queue.length) {
+      localStorage.setItem(PAST_SESSION_KEY, JSON.stringify({ kind: "cycle", subj: pcyc.subj, queue: pcyc.queue, total: pcyc.total }));
+      return;
+    }
+    localStorage.removeItem(PAST_SESSION_KEY);
+  } catch (e) { /* 保存できない環境では、その場限りで動作する */ }
+}
+function clearPastSession() {
+  try { localStorage.removeItem(PAST_SESSION_KEY); } catch (e) {}
+}
+function peekPastSession() {
+  var d = null;
+  try {
+    var raw = localStorage.getItem(PAST_SESSION_KEY);
+    if (!raw) return null;
+    d = JSON.parse(raw);
+  } catch (e) { return null; }
+  if (!d || MOCK_SUBJECTS.indexOf(d.subj) < 0 || !PAST[d.subj]) return null;
+  if (d.kind === "full") {
+    if (!Array.isArray(d.answers) || d.answers.length !== PAST[d.subj].length) return null;
+    if (typeof d.idx !== "number" || d.idx < 0 || d.idx >= PAST[d.subj].length) return null;
+    return d;
+  }
+  if (d.kind === "cycle") {
+    if (!Array.isArray(d.queue) || !d.queue.length) return null;
+    for (var j = 0; j < d.queue.length; j++) {
+      if (typeof d.queue[j] !== "number" || d.queue[j] < 0 || d.queue[j] >= PAST[d.subj].length) return null;
+    }
+    return d;
+  }
+  return null;
+}
+/* ---------- ホームの過去問カード ---------- */
+function refreshPast() {
+  var list = $("past-list");
+  if (!list) return;
+  list.innerHTML = "";
+  var sess = peekPastSession();
+  MOCK_SUBJECTS.forEach(function (s) {
+    var rec = pastRec[s];
+    var row = document.createElement("div");
+    row.className = "mock-row";
+    var head = document.createElement("div");
+    head.className = "mock-row-head";
+    var nm = document.createElement("span");
+    nm.className = "mock-name";
+    nm.textContent = SUBJECTS[s].name;
+    nm.style.color = "var(--" + SUBJECTS[s].cls + ")";
+    var pr = document.createElement("span");
+    pr.className = "mock-price";
+    pr.textContent = (rec.earnedYen || 0) + "円／100円";
+    var mt = document.createElement("span");
+    mt.className = "mock-meta";
+    mt.textContent = "50分・全" + PAST[s].length + "問・100点";
+    var st = document.createElement("span");
+    st.className = "mock-status" + ((rec.earnedYen || 0) > 0 ? " earned" : "");
+    st.textContent = (rec.earnedYen || 0) >= 100 ? "100円獲得済み" : ((rec.earnedYen || 0) >= 50 ? "50円獲得済み" : (rec.attempts > 0 ? "挑戦中（" + rec.attempts + "回）" : "未受験"));
+    head.appendChild(nm); head.appendChild(pr); head.appendChild(mt); head.appendChild(st);
+    row.appendChild(head);
+    if (rec.attempts > 0) {
+      var sc = document.createElement("p");
+      sc.className = "mock-scores";
+      sc.textContent = "初回 " + rec.first + "点 ／ ベスト " + rec.best + "点" + (rec.reviewDone ? " ／ ふり返り完了" : "");
+      row.appendChild(sc);
+    }
+    var btns = document.createElement("div");
+    btns.style.display = "grid";
+    btns.style.gap = "10px";
+    if (sess && sess.subj === s) {
+      var rb = document.createElement("button");
+      rb.className = "btn btn-primary btn-small";
+      rb.textContent = sess.kind === "full"
+        ? "続きから再開する（" + (sess.idx + 1) + "問目／全" + PAST[s].length + "問）"
+        : "ふり返りの続きから再開する（残り" + sess.queue.length + "問）";
+      rb.addEventListener("click", function () { resumePast(sess); });
+      btns.appendChild(rb);
+      var fb = document.createElement("button");
+      fb.className = "btn btn-ghost btn-small";
+      fb.textContent = "最初から受け直す";
+      fb.addEventListener("click", function () { startPast(s); });
+      btns.appendChild(fb);
+    } else {
+      var b = document.createElement("button");
+      b.className = "btn btn-primary btn-small";
+      b.textContent = rec.attempts > 0 ? "もう一度受ける" : "受ける";
+      b.addEventListener("click", function () { startPast(s); });
+      btns.appendChild(b);
+    }
+    row.appendChild(btns);
+    list.appendChild(row);
+  });
+  $("past-earned").textContent = "過去問のごほうび：合計 " + pastTotalEarned() + "円（最大500円）";
+  refreshTotal();
+}
+/* ---------- 受験 ---------- */
+function startPast(subj) {
+  stopPastTimer();
+  pcyc = null;
+  var answers = [];
+  for (var i = 0; i < PAST[subj].length; i++) answers.push(-1);
+  px = { mode: "full", subj: subj, idx: 0, answers: answers, remain: 50 * 60, timer: null, confirm: false, viewPage: PAST[subj][0].page, pdfSrc: "" };
+  show("screen-past");
+  renderPastQ();
+  startPastTimer();
+  savePastSession();
+}
+function resumePast(d) {
+  stopPastTimer();
+  if (d.kind === "full") {
+    pcyc = null;
+    px = { mode: "full", subj: d.subj, idx: d.idx, answers: d.answers.slice(), remain: (typeof d.remain === "number" ? d.remain : 50 * 60), timer: null, confirm: false, viewPage: (typeof d.viewPage === "number" ? d.viewPage : PAST[d.subj][d.idx].page), pdfSrc: "" };
+    show("screen-past");
+    renderPastQ();
+    startPastTimer();
+    savePastSession();
+  } else {
+    px = null;
+    pcyc = { subj: d.subj, queue: d.queue.slice(), total: d.total || d.queue.length };
+    showPastReview(false);
+    savePastSession();
+  }
+}
+function startPastTimer() {
+  stopPastTimer();
+  if (!px || px.mode !== "full") return;
+  px.timer = setInterval(function () {
+    if (!px || px.mode !== "full") { stopPastTimer(); return; }
+    px.remain--;
+    if (px.remain <= 0) {
+      px.remain = 0;
+      updatePastTimer();
+      finishPast(true);
+      return;
+    }
+    updatePastTimer();
+    if (px.remain % 10 === 0) savePastSession();
+  }, 1000);
+}
+function stopPastTimer() {
+  if (px && px.timer) { clearInterval(px.timer); px.timer = null; }
+  var au = $("p-audio");
+  if (au) { try { au.pause(); } catch (e) {} }
+}
+function updatePastTimer() {
+  var t = $("p-timer");
+  if (!t || !px) return;
+  if (px.mode === "single") { t.textContent = "ふり返り"; t.classList.remove("low"); return; }
+  var m = Math.floor(px.remain / 60), sec = px.remain % 60;
+  t.textContent = m + ":" + ("0" + sec).slice(-2);
+  t.classList.toggle("low", px.remain <= 300);
+}
+function pastItem() { return PAST[px.subj][px.mode === "single" ? pcyc.queue[0] : px.idx]; }
+function renderPastQ() {
+  var it = pastItem();
+  var badge = $("p-badge");
+  badge.textContent = SUBJECTS[px.subj].name + (px.mode === "single" ? "・ふり返り" : "・過去問2026");
+  badge.className = "badge " + SUBJECTS[px.subj].cls;
+  $("p-count").textContent = px.mode === "single" ? "ふり返り" : ((px.idx + 1) + " / " + PAST[px.subj].length);
+  updatePastTimer();
+  var total = PAST[px.subj].length;
+  $("p-bar").style.width = (px.mode === "single" ? 100 : (px.answers.filter(function (v) { return v >= 0; }).length / total * 100)) + "%";
+  $("p-answered").textContent = px.mode === "single"
+    ? "解説は隠れています。自分の力で解いてください。"
+    : "解答済み " + px.answers.filter(function (v) { return v >= 0; }).length + " / " + total + "問　本番中は正誤は表示されません。答えは後から変えられます。";
+  /* 公式PDFビューア：設問の該当ページを表示する */
+  if (px.mode === "full" && px.viewPage !== it.page && px.lastItem !== px.idx) { px.viewPage = it.page; }
+  px.lastItem = px.idx;
+  var urls = PAST_URLS[px.subj];
+  var src = urls.mon + "#page=" + px.viewPage + "&zoom=page-width";
+  if (px.pdfSrc !== src) {
+    px.pdfSrc = src;
+    $("p-pdf").src = src;
+  }
+  $("p-pdfpage").textContent = "問題 " + px.viewPage + "ページ";
+  $("p-pdfopen").href = urls.mon + "#page=" + px.viewPage;
+  $("btn-p-pdfprev").disabled = px.viewPage <= 1;
+  $("btn-p-pdfnext").disabled = px.viewPage >= urls.pages;
+  /* リスニング（英語・問1のみ） */
+  var lb = $("p-listen");
+  if (it.tts) {
+    lb.classList.remove("hidden");
+    var au = $("p-audio");
+    if (au.getAttribute("src") !== urls.mp3) au.src = urls.mp3;
+    $("btn-p-tts").disabled = !("speechSynthesis" in window);
+  } else lb.classList.add("hidden");
+  $("p-qlabel").textContent = it.label;
+  $("p-qpts").textContent = "公式問題PDFの " + it.page + " ページを見て答えなさい（" + it.pts + "点）";
+  var box = $("p-choices");
+  box.innerHTML = "";
+  var cur = px.mode === "single" ? px.answers[0] : px.answers[px.idx];
+  pastChoices(it).forEach(function (text, i) {
+    var b = document.createElement("button");
+    b.className = "choice" + (cur === i ? " selected" : "");
+    b.type = "button";
+    var mark = document.createElement("span");
+    mark.className = "mark"; mark.textContent = LETTERS[i] || String(i + 1);
+    var span = document.createElement("span");
+    span.textContent = text;
+    b.appendChild(mark); b.appendChild(span);
+    b.addEventListener("click", function () {
+      if (px.mode === "single") px.answers[0] = i;
+      else px.answers[px.idx] = i;
+      px.confirm = false;
+      $("p-submit-note").classList.add("hidden");
+      renderPastQ();
+      savePastSession();
+    });
+    box.appendChild(b);
+  });
+  var nums = $("p-nums");
+  nums.innerHTML = "";
+  if (px.mode === "full") {
+    PAST[px.subj].forEach(function (qq, i) {
+      var nb = document.createElement("button");
+      nb.className = "exam-num" + (px.answers[i] >= 0 ? " done" : "") + (i === px.idx ? " now" : "");
+      nb.textContent = i + 1;
+      nb.addEventListener("click", function () { px.idx = i; px.confirm = false; $("p-submit-note").classList.add("hidden"); renderPastQ(); savePastSession(); });
+      nums.appendChild(nb);
+    });
+  }
+  $("btn-p-prev").classList.toggle("hidden", px.mode !== "full");
+  $("btn-p-next").classList.toggle("hidden", px.mode !== "full");
+  $("btn-p-prev").disabled = px.idx <= 0;
+  $("btn-p-next").disabled = px.idx >= total - 1;
+  $("btn-p-submit").textContent = px.mode === "single" ? "この問題を提出する" : "提出して採点する";
+  if (!px.confirm) $("p-submit-note").classList.add("hidden");
+}
+function pastSpeak() {
+  var it = px && pastItem();
+  if (!it || !it.tts || !("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(it.tts);
+    u.lang = "en-US";
+    u.rate = 0.92;
+    speechSynthesis.speak(u);
+  } catch (e) { /* 音声が使えない環境では何もしない */ }
+}
+function finishPast(timedOut) {
+  stopPastTimer();
+  stopSpeech();
+  var subj = px.subj;
+  var answers = px.answers;
+  var score = 0;
+  var wrongs = [];
+  PAST[subj].forEach(function (it, i) {
+    if (answers[i] === it.a) score += it.pts;
+    else wrongs.push(i);
+  });
+  px = null;
+  clearPastSession();
+  var rec = pastRec[subj];
+  rec.attempts++;
+  if (rec.first === null) rec.first = score;
+  if (score > rec.best) rec.best = score;
+  var earnedDelta = 0;
+  if (score >= 100) {
+    var prevYen = rec.earnedYen || 0;
+    if (prevYen < 100) { rec.earnedYen = 100; earnedDelta = 100 - prevYen; }
+  }
+  savePastRec();
+  lastPastSubj = subj;
+  lastPastWrongs = wrongs;
+  renderPastResult({ subj: subj, score: score, wrongs: wrongs, viaCycle: false, earnedDelta: earnedDelta, timedOut: !!timedOut });
+}
+/* ---------- 結果画面 ---------- */
+function renderPastResult(opts) {
+  show("screen-past-result");
+  var subj = opts.subj;
+  var rec = pastRec[subj];
+  lastPastSubj = subj;
+  lastPastWrongs = opts.wrongs || [];
+  $("pe-title").textContent = "過去問2026の結果：" + SUBJECTS[subj].name;
+  var now = new Date();
+  var wdays = ["日", "月", "火", "水", "木", "金", "土"];
+  $("pe-date").textContent = now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() + "日（" + wdays[now.getDay()] + "）";
+  $("pe-score").textContent = opts.score;
+  var msg;
+  if (opts.viaCycle) msg = "ふり返りで間違えた問題を全部正解できました！";
+  else if (opts.score >= 100) msg = "満点！ 本物の過去問で満点はすごい。";
+  else if (opts.score >= 80) msg = "よくできました。間違えた問題をふり返ろう。";
+  else if (opts.score >= 60) msg = "あと少し。公式の正答表で確認してふり返ろう。";
+  else if (opts.score >= 40) msg = "間違えた問題こそ伸びしろです。1問ずつふり返ろう。";
+  else msg = "本物の入試問題は難しい。1問ずつふり返って力をつけよう。";
+  if (opts.timedOut) msg += "（時間切れで提出されました）";
+  $("pe-msg").textContent = msg;
+  $("pe-firstbest").textContent = "初回 " + (rec.first === null ? "―" : rec.first + "点") + " ／ ベスト " + rec.best + "点 ／ 過去問のごほうび合計 " + pastTotalEarned() + "円（最大500円）";
+  var rbox = $("pe-reward");
+  var earnedYenNow = rec.earnedYen || 0;
+  var deltaNow = opts.earnedDelta || 0;
+  if (earnedYenNow > 0 && (opts.viaCycle || opts.score >= 100)) {
+    rbox.classList.remove("hidden");
+    $("pe-reward-label").textContent = opts.viaCycle ? "振り返り全問正解！" : "満点！";
+    if (deltaNow === 50 && earnedYenNow >= 100 && !opts.viaCycle) {
+      $("pe-reward-msg").textContent = SUBJECTS[subj].name + " 満点！ +50円（合計100円）";
+    } else if (deltaNow > 0) {
+      $("pe-reward-msg").textContent = SUBJECTS[subj].name + " " + earnedYenNow + "円ゲット";
+    } else {
+      $("pe-reward-msg").textContent = SUBJECTS[subj].name + " " + earnedYenNow + "円獲得済み";
+    }
+    $("pe-reward-sub").textContent = "過去問のごほうび合計は " + pastTotalEarned() + "円です。";
+  } else {
+    rbox.classList.add("hidden");
+  }
+  var wrongs = opts.wrongs || [];
+  var brief = $("pe-miss-brief");
+  brief.innerHTML = "";
+  $("pe-miss-count").textContent = wrongs.length ? wrongs.length + "問" : "";
+  if (wrongs.length) {
+    wrongs.forEach(function (wi, n) {
+      var it = PAST[subj][wi];
+      var li = document.createElement("li");
+      var num = document.createElement("span");
+      num.className = "n"; num.textContent = (n + 1) + ".";
+      var fd = document.createElement("span");
+      fd.textContent = it.label + "（" + it.pts + "点）";
+      li.appendChild(num); li.appendChild(fd);
+      brief.appendChild(li);
+    });
+  } else {
+    var liOk = document.createElement("li");
+    liOk.className = "none"; liOk.textContent = "なし（全問正解！）";
+    brief.appendChild(liOk);
+  }
+  $("pe-link-sei").href = PAST_URLS[subj].sei;
+  var dh = $("pe-link-daihon");
+  if (subj === "en" && PAST_URLS.en.daihon) {
+    dh.href = PAST_URLS.en.daihon;
+    dh.classList.remove("hidden");
+  } else dh.classList.add("hidden");
+  $("pe-links-wrap").classList.remove("hidden");
+  $("btn-past-cycle").classList.toggle("hidden", !wrongs.length);
+  refreshPast();
+  try { trySync(); } catch (e) {}
+}
+/* ---------- ふり返り（1問ずつ：正答表で確認→解き直す） ---------- */
+function startPastCycle() {
+  if (!lastPastSubj || !lastPastWrongs.length) return;
+  stopPastTimer();
+  px = null;
+  pcyc = { subj: lastPastSubj, queue: lastPastWrongs.slice(), total: lastPastWrongs.length };
+  showPastReview(false);
+  savePastSession();
+}
+function showPastReview(again) {
+  if (!pcyc || !pcyc.queue.length) return;
+  var it = PAST[pcyc.subj][pcyc.queue[0]];
+  var badge = $("pr-badge");
+  badge.textContent = SUBJECTS[pcyc.subj].name;
+  badge.className = "badge " + SUBJECTS[pcyc.subj].cls;
+  $("pr-count").textContent = "ふり返り " + (pcyc.total - pcyc.queue.length + 1) + " / " + pcyc.total + "問";
+  $("pr-field").textContent = it.pts + "点";
+  var ag = $("pr-again");
+  if (again) { ag.textContent = "さっきは間違えてしまいました。もう一度、公式の正答表と問題を確認してから解き直してください。"; ag.classList.remove("hidden"); }
+  else ag.classList.add("hidden");
+  $("pr-qlabel").textContent = it.label;
+  var exp = $("pr-exp");
+  exp.innerHTML = "";
+  var ap = document.createElement("p");
+  ap.className = "ans";
+  ap.textContent = "正解は " + (LETTERS[it.a] || String(it.a + 1)) + "：" + pastChoices(it)[it.a];
+  exp.appendChild(ap);
+  var bp = document.createElement("p");
+  bp.textContent = "公式問題PDFの " + it.page + " ページと、公式の正答表で確認しましょう。";
+  exp.appendChild(bp);
+  var links = document.createElement("div");
+  links.style.display = "grid";
+  links.style.gap = "10px";
+  links.style.marginTop = "10px";
+  var a1 = document.createElement("a");
+  a1.className = "btn btn-ghost btn-small";
+  a1.href = PAST_URLS[pcyc.subj].mon + "#page=" + it.page;
+  a1.target = "_blank"; a1.rel = "noopener";
+  a1.textContent = "公式問題PDFの該当ページを開く";
+  var a2 = document.createElement("a");
+  a2.className = "btn btn-ghost btn-small";
+  a2.href = PAST_URLS[pcyc.subj].sei;
+  a2.target = "_blank"; a2.rel = "noopener";
+  a2.textContent = "公式の正答表を開く";
+  links.appendChild(a1); links.appendChild(a2);
+  exp.appendChild(links);
+  show("screen-past-review");
+}
+function startPastSingle() {
+  if (!pcyc || !pcyc.queue.length) return;
+  px = { mode: "single", subj: pcyc.subj, idx: pcyc.queue[0], answers: [-1], remain: 0, timer: null, confirm: false, viewPage: PAST[pcyc.subj][pcyc.queue[0]].page, pdfSrc: "" };
+  show("screen-past");
+  renderPastQ();
+}
+function finishPastSingle() {
+  var it = PAST[pcyc.subj][pcyc.queue[0]];
+  var ok = px.answers[0] === it.a;
+  px = null;
+  if (ok) {
+    pcyc.queue.shift();
+    if (!pcyc.queue.length) {
+      var subj = pcyc.subj;
+      pcyc = null;
+      clearPastSession();
+      var rec = pastRec[subj];
+      var earnedDelta = 0;
+      rec.reviewDone = true;
+      var prevYen2 = rec.earnedYen || 0;
+      if (prevYen2 < 50) { rec.earnedYen = 50; earnedDelta = 50 - prevYen2; }
+      savePastRec();
+      renderPastResult({ subj: subj, score: 100, wrongs: [], viaCycle: true, earnedDelta: earnedDelta });
+      return;
+    }
+    showPastReview(false);
+    savePastSession();
+  } else {
+    showPastReview(true);
+    savePastSession();
+  }
+}
+function pastGoHome() {
+  stopPastTimer();
+  stopSpeech();
+  savePastSession();
+  px = null;
+  show("screen-home");
+  refreshHomeToday();
+  refreshBonus();
+  refreshResume();
+  refreshMock();
+  refreshPast();
+}
+$("btn-p-tts").addEventListener("click", pastSpeak);
+$("btn-p-pdfprev").addEventListener("click", function () {
+  if (!px || px.viewPage <= 1) return;
+  px.viewPage--; px.pdfSrc = ""; renderPastQ(); savePastSession();
+});
+$("btn-p-pdfnext").addEventListener("click", function () {
+  if (!px || px.viewPage >= PAST_URLS[px.subj].pages) return;
+  px.viewPage++; px.pdfSrc = ""; renderPastQ(); savePastSession();
+});
+$("btn-p-prev").addEventListener("click", function () {
+  if (!px || px.idx <= 0) return;
+  px.idx--; px.confirm = false; renderPastQ(); savePastSession();
+});
+$("btn-p-next").addEventListener("click", function () {
+  if (!px || px.idx >= PAST[px.subj].length - 1) return;
+  px.idx++; px.confirm = false; renderPastQ(); savePastSession();
+});
+$("btn-p-submit").addEventListener("click", function () {
+  if (!px) return;
+  if (px.mode === "single") {
+    if (px.answers[0] < 0) {
+      var n1 = $("p-submit-note");
+      n1.textContent = "答えを選んでから提出してください。";
+      n1.classList.remove("hidden");
+      return;
+    }
+    finishPastSingle();
+    return;
+  }
+  if (!px.confirm) {
+    px.confirm = true;
+    var un = px.answers.filter(function (v) { return v < 0; }).length;
+    var note = $("p-submit-note");
+    note.textContent = (un > 0 ? "未解答が " + un + "問あります。" : "") + "提出すると採点されます。よければ、もう一度「提出して採点する」を押してください。";
+    note.classList.remove("hidden");
+    return;
+  }
+  finishPast(false);
+});
+$("btn-p-home").addEventListener("click", pastGoHome);
+$("btn-pr-solve").addEventListener("click", startPastSingle);
+$("btn-pr-home").addEventListener("click", pastGoHome);
+$("btn-past-cycle").addEventListener("click", startPastCycle);
+$("btn-past-retake").addEventListener("click", function () { if (lastPastSubj) startPast(lastPastSubj); });
+$("btn-past-home").addEventListener("click", pastGoHome);
+window.addEventListener("pagehide", function () { savePastSession(); });
+refreshPast();
 initSyncCode();
 refreshMock();
 
