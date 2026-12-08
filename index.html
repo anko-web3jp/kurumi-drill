@@ -6671,7 +6671,7 @@ function refreshMock() {
     nm.style.color = "var(--" + SUBJECTS[s].cls + ")";
     var pr = document.createElement("span");
     pr.className = "mock-price";
-    pr.textContent = "50円／100円";
+    pr.textContent = (rec.earnedYen || 0) + "円／100円";
     var mt = document.createElement("span");
     mt.className = "mock-meta";
     mt.textContent = "50分・全" + MOCK[s].length + "問・100点";
