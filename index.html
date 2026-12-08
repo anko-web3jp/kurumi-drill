@@ -6692,7 +6692,8 @@ var STAGE_THEMES = [
   { name: "ロボ弾幕", top: "#232c3d", mid: "#3a4a66", bot: "#546a8f", ground: "#1f2735", accent: "#ffc46a" },
   { name: "ハートの国", top: "#2e0a1e", mid: "#5c1233", bot: "#8a2547", ground: "#33091d", accent: "#ff7d9c" },
   { name: "もんだいゲート", top: "#101a2e", mid: "#1d3355", bot: "#2a4a73", ground: "#0d1626", accent: "#ffd76a" },
-  { name: "タイピング", top: "#0b2036", mid: "#123a5e", bot: "#1d5c8a", ground: "#0a1a2c", accent: "#7dd8f0" }
+  { name: "タイピング", top: "#0b2036", mid: "#123a5e", bot: "#1d5c8a", ground: "#0a1a2c", accent: "#7dd8f0" },
+  { name: "リズム", top: "#1d0b36", mid: "#3a125e", bot: "#5c1d8a", ground: "#180a2c", accent: "#ff7dd8" }
 ];
 function stageTheme(n) { return STAGE_THEMES[(n - 1) % STAGE_THEMES.length]; }
 function stageQuota(n) { return 50 + n * 10; }
@@ -6713,6 +6714,7 @@ var THEME_FAVORED = [
   [],
   ["card", "card", "card", "card", "card", "card"],
   [],
+  [],
   []
 ];
 /* テトリスステージは時間耐久：この秒数だけ生き残ればボス戦へ（繰り返すほど少し長くなる） */
@@ -6724,11 +6726,12 @@ function stageQuotaFor(n) {
   if (ti === 2) return Math.ceil(q * 0.55); // 地形ステージは敵が少ないぶんノルマも少なめ
   if (ti === 3) return 26; // ブロック崩し：氷ブロックを壊した数が進み具合
   if (ti === 5) return tetrisSurviveSec(n); // テトリス：ノルマではなく「耐久する秒数」
-  if (ti === 6) return 100 + Math.max(0, Math.floor((n - 7) / 14)) * 40; // ブロックの壁：分厚い壁を何枚も撃ち崩す。アイテムで火力を上げないとギリギリ（敵・ボスなし）
+  if (ti === 6) return 120 + Math.max(0, Math.floor((n - 7) / 14)) * 40; // ブロックの壁：ずっと流れてくるブロックを撃ち崩して進む（鉄ブロックは壊せない・敵・ボスなし）
   if (ti === 10) return 80 + Math.max(0, Math.floor((n - 11) / 14)) * 30; // ロボ弾幕：撃破ノルマ
   if (ti === 8) return chaseSurviveSec(n); // ロボ大追跡：逃げきる秒数
   if (ti === 12) return 8; // もんだいゲート：問題8問に正しい方へ進めばゴール
   if (ti === 13) return 10; // タイピング：流れてくる英文10本を打ち込んで壊せばクリア
+  if (ti === 14) return 16; // リズム：ノーツを16個ジャストで叩けばクリア
   return q;
 }
 function stageWarnText(ti, stage) {
@@ -6739,14 +6742,15 @@ function stageWarnText(ti, stage) {
     "ブロック崩しステージ！ 氷ブロックをこわしまくれ！",
     "火山ステージ！ 溶岩が飛んでくる！",
     "テトリスステージ！ " + tetrisSurviveSec(stage || 6) + "秒間 生き残れ！ 積み上がるブロックに押しつぶされるな！",
-    "敵はいない！ でも分厚いブロックの壁が通せんぼ！ アイテムで火力を上げて撃ち崩せ！",
+    "敵はいない！ でもずっとブロックが流れ続ける！ 鉄ブロックは玉が弾かれて壊せないから、穴に合わせて上下に動いて、壊せるブロックを撃ち崩して進め！",
     "ブロック崩しステージ！ パドルでボールを打ち返して、全部のブロックを崩せ！ ブロックからアイテムが落ちるぞ（玉が増える・バーが伸びる・貫通・形が変わる）！",
     "巨大ロボが後ろから迫ってくる！ ビーム・ミサイル・頭上からの足に気をつけて " + chaseSurviveSec(stage || 9) + "秒間 逃げきれ！",
     "からだの中ステージ！ 白血球やバイキンが流れてくる！",
-    "巨大ロボの弾幕ステージ！ ロボを動かして、弾幕で敵の大群を蹴散らせ！ 15体倒すごとに火力アップ！",
+    "巨大ロボの弾幕ステージ！ 敵の大群を弾幕とホーミングミサイルで蹴散らせ！ 建物も撃って壊せるし、ロボで踏みつぶせる！ 12体倒すごとに火力アップ！",
     "ハートの国ステージ！ トランプ兵がお出迎え。ボスは…お楽しみに！",
     "",
-    "右から流れてくる英文を打ち込め！ 全部打てば壊れる。左端に届くと1機減る！"
+    "右から流れてくる英文を打ち込め！ 全部打てば壊れる。左端に届くと1機減る！",
+    "リズムステージ！ ノーツが左の輪に重なった瞬間にタップ（またはスペース）！ 16個決めればクリア。外しすぎると1機減る！"
   ][ti] || "";
 }
 /* 環境ハザード（テーマごとの飛来物）。撃ち落とせるが、当たるとダメージ */
@@ -6770,29 +6774,39 @@ function spawnPillar(g) {
 }
 /* ブロック崩しステージの氷ブロックの壁 */
 function spawnBlockWall(g) {
-  var rows = 4, cols = 4;
+  var rows = 5, cols = 6;
   var y0 = g.h * 0.5 - (rows * 34) / 2 + 17;
   for (var c = 0; c < cols; c++) for (var r2 = 0; r2 < rows; r2++) {
-    if ((c + r2) % 5 === 4) continue; // ところどころ穴あき
+    if ((c + r2) % 7 === 6) continue; // ところどころ穴あき
+    if ((c * 5 + r2 * 3) % 11 === 5) { spawnEnemy(g, "wallblock", g.w + 70 + c * 48, y0 + r2 * 34); continue; } // たまに鉄ブロック（壊せない）
     var e = spawnEnemy(g, "block", g.w + 70 + c * 48, y0 + r2 * 34);
     var hpv = 1 + ((c + r2) % 3);
     e.hp = hpv; e.maxHp = hpv;
   }
 }
-/* ブロックの壁ステージ：天井から地面までびっしりの分厚い（3列）ブロックの壁。
-   通路のように塞いでくるので、アイテムで火力を上げながら撃ち崩さないとギリギリ通れない */
-function spawnBlockBarrier(g) {
+/* ブロックの壁ステージ：ブロックの列がずっと流れ続ける。
+   各列には2行分の「通り穴」があり、穴の位置は少しずつ上下に動く。
+   穴に隣接する行は必ず壊せるブロック、それ以外は壊せない鉄ブロックが混ざるので、
+   穴に合わせて上下に動きながら、壊せるブロックを撃ち広げて進む面 */
+function spawnBlockColumn(g, x) {
   var top = CEIL_H + 15, bot = g.h - GROUND_H - 15;
-  var rows = Math.max(4, Math.floor((bot - top) / 30));
-  for (var c = 0; c < 3; c++) {
-    for (var r2 = 0; r2 < rows; r2++) {
-      var e = spawnEnemy(g, "block", g.w + 50 + c * 46, top + r2 * 30 + 15);
-      var hpv = ((c + r2) % 4 === 0) ? 3 : 2;
-      e.hp = hpv; e.maxHp = hpv;
-      e.spd = 54;
-    }
+  var rows = Math.max(5, Math.floor((bot - top) / 30));
+  if (g.blockGapRow == null) g.blockGapRow = Math.floor(rows / 2) - 1;
+  if (Math.random() < 0.55) g.blockGapRow += Math.random() < 0.5 ? -1 : 1;
+  g.blockGapRow = Math.max(0, Math.min(rows - 2, g.blockGapRow));
+  for (var r2 = 0; r2 < rows; r2++) {
+    if (r2 === g.blockGapRow || r2 === g.blockGapRow + 1) continue; // 通り穴（2行分）
+    var y = top + r2 * 30 + 15;
+    var nearGap = Math.abs(r2 - g.blockGapRow) <= 1 || Math.abs(r2 - (g.blockGapRow + 1)) <= 1;
+    var isIron = !nearGap && Math.random() < 0.38;
+    var e = spawnEnemy(g, isIron ? "wallblock" : "block", x, y);
+    if (!isIron) { var hpv = ((r2 * 3 + (x | 0)) % 4 === 0) ? 3 : 2; e.hp = hpv; e.maxHp = hpv; }
+    e.spd = 58;
   }
-  gameFlash(g, "ブロックの壁が来た！ 撃ち崩して通れ！");
+}
+function spawnBlockBarrier(g) {
+  for (var c = 0; c < 3; c++) spawnBlockColumn(g, g.w + 50 + c * 47);
+  gameFlash(g, "ブロックの流れが来た！ 鉄は壊せない、穴に合わせて上下に動け！");
 }
 /* テトリスステージの落ちてくるブロック（4つの四角の塊） */
 var TETRA_SHAPES = [
@@ -6830,7 +6844,7 @@ function newGameState(w, h) {
     w: w, h: h, t: 0, last: 0, raf: 0, running: false, ending: false, slowT: 0, paused: false,
     stage: stage, theme: stageTheme(stage), quota: stageQuotaFor(stage), bossStage: isBossStage(stage),
     isSurvive: ti === 5 || ti === 8, surviveTotal: ti === 5 ? tetrisSurviveSec(stage) : ti === 8 ? chaseSurviveSec(stage) : 0, surviveLeft: ti === 5 ? tetrisSurviveSec(stage) : ti === 8 ? chaseSurviveSec(stage) : 0, survSecShown: -1,
-    themeIdx: ti, mode: ti === 7 ? "breakout" : ti === 10 ? "robot" : ti === 12 ? "quizgate" : ti === 13 ? "typing" : "shoot",
+    themeIdx: ti, mode: ti === 7 ? "breakout" : ti === 10 ? "robot" : ti === 12 ? "quizgate" : ti === 13 ? "typing" : ti === 14 ? "rhythm" : "shoot",
     hazards: [], hazardT: 3, blockT: 0, tetraT: 1.4, pillarT: 1.6, wallT: 1.4,
     chaseX: -200, chaseLungeT: 6, chaseLunge: 0, chaseBeamT: 4.5, chaseBeam: null, chaseMissileT: 3, chaseMissiles: [], chaseStepT: 0, chaseFootT: 11, chaseFoot: null, chaseVanish: 0, bo: null, rb: null, tp: null,
     phase: "play", bossSpawned: false, bossRef: null, clearT: 0, introT: 2.2, scrollX: 0,
@@ -6850,6 +6864,7 @@ function newGameState(w, h) {
   if (st.mode === "robot") setupRobot(st);
   if (st.mode === "quizgate") setupQuizGate(st);
   if (st.mode === "typing") setupTyping(st);
+  if (st.mode === "rhythm") setupRhythm(st);
   return st;
 }
 function burst(g, x, y, n, color) {
@@ -6927,6 +6942,11 @@ function bossLineSet(e) {
   };
 }
 function bossSay(g, e, when) {
+  if (e.kind === "midboss") return; // 中ボスは喋らない
+  if (when !== "start") return; // 大ボス系は登場時の1回だけ喋る（怒り・悲鳴はなし）
+  if (e.saidOnce || g.bossSpoke) return;
+  e.saidOnce = true;
+  g.bossSpoke = true;
   var set = bossLineSet(e);
   var line;
   if (when === "enrage") line = set.enrage;
@@ -6969,6 +6989,7 @@ function bossSay(g, e, when) {
   else if (kind === "magma") { e.r = 14; e.hp = 3; e.maxHp = 3; e.spd = 26 * mul; e.ceil = false; e.y = g.h - GROUND_H - e.r + 2; e.baseY = e.y; e.shootT = 3 + Math.random() * 1.2; }
   else if (kind === "ghost") { e.r = 15; e.hp = 2; e.maxHp = 2; e.spd = 40 * mul; }
   else if (kind === "block") { e.r = 20; e.hp = 1; e.maxHp = 1; e.spd = 24; }
+  else if (kind === "wallblock") { e.r = 20; e.hp = 9999; e.maxHp = 9999; e.spd = 24; e.hintT = 0; e.kinT = 0; } // 鉄ブロック：玉が当たるとキンと弾かれる。壊せない
   else if (kind === "tetra") { e.r = 12; e.hp = 1; e.maxHp = 1; e.spd = 0; e.vy = 50 + g.stage * 2; e.landed = false; e.color = "#f2c230"; }
   else if (kind === "pillar") { e.r = 20; e.hp = 9999; e.maxHp = 9999; e.spd = 125; e.ph = 120; e.fromCeil = false; }
   else if (kind === "wbc") { e.r = 23; e.hp = 6; e.maxHp = 6; e.spd = 24 * mul; } // 白血球：大きくてゆっくり自機に寄ってくる
@@ -7469,8 +7490,8 @@ function useBomb() {
       bossSeqDamage(g, e, 6);
       burst(g, e.x, e.y, 26, "#ffd76a");
       if (e.hp <= 0) killEnemy(g, i);
-    } else if (e.kind === "spiky") {
-      burst(g, e.x, e.y, 8, "#9aa3b2"); // トゲトゲは必殺技でも倒せない
+    } else if (e.kind === "spiky" || e.kind === "wallblock") {
+      burst(g, e.x, e.y, 8, "#9aa3b2"); // トゲトゲと鉄ブロックは必殺技でも倒せない
     } else {
       g.enemies.splice(i, 1);
       g.kills++; killed++;
@@ -7572,6 +7593,7 @@ function stepGame(g, dt) {
   if (g.mode === "robot") { stepRobot(g, dt); return; }
   if (g.mode === "quizgate") { stepQuizGate(g, dt); return; }
   if (g.mode === "typing") { stepTyping(g, dt); return; }
+  if (g.mode === "rhythm") { stepRhythm(g, dt); return; }
   // ---- 移動（ドラッグ追随＋キー） ----
   var kdx = (g.keys.right ? 1 : 0) - (g.keys.left ? 1 : 0);
   var kdy = (g.keys.down ? 1 : 0) - (g.keys.up ? 1 : 0);
@@ -7851,21 +7873,24 @@ function stepGame(g, dt) {
       g.pillarT -= dtF;
       if (g.pillarT <= 0) { g.pillarT = 2.7 + Math.random() * 0.9; spawnPillar(g); }
     }
-    if (g.themeIdx === 3) { // ブロック崩し：氷ブロックの壁
+    if (g.themeIdx === 3) { // ブロック崩し：氷ブロックの壁が次々に来る（鉄ブロック混じり）
       g.blockT -= dt;
-      var hasBlock = false;
-      for (var bq = 0; bq < g.enemies.length; bq++) if (g.enemies[bq].kind === "block") { hasBlock = true; break; }
-      if (!hasBlock && g.blockT <= 0) { spawnBlockWall(g); g.blockT = 5; gameFlash(g, "氷ブロックの壁が来た！撃ちこわせ！"); }
+      var blockCount3 = 0;
+      for (var bq = 0; bq < g.enemies.length; bq++) if (g.enemies[bq].kind === "block" || g.enemies[bq].kind === "wallblock") blockCount3++;
+      if (g.blockT <= 0 && blockCount3 < 26) { spawnBlockWall(g); g.blockT = 2.6; }
     }
     if (g.themeIdx === 5) { // テトリス：ブロックの塊が落ちてくる
       g.tetraT -= dtF;
       if (g.tetraT <= 0) { g.tetraT = 2.3; spawnTetra(g); }
     }
-    if (g.themeIdx === 6) { // ブロックの壁：全面の壁が流れてくる（撃ち崩さないと通れない）
+    if (g.themeIdx === 6) { // ブロックの壁：ずっとブロックが流れ続ける（鉄ブロックは壊せない）
+      if (!g.blockFieldInit) {
+        g.blockFieldInit = true;
+        for (var bfi = 0; bfi < 5; bfi++) spawnBlockColumn(g, g.w * 0.55 + bfi * 47);
+        gameFlash(g, "ずっとブロックだ！ 鉄は壊せない、穴に合わせて上下に動け！");
+      }
       g.wallT -= dtF;
-      var wallNear = false;
-      for (var wq = 0; wq < g.enemies.length; wq++) if (g.enemies[wq].kind === "block" && g.enemies[wq].x > g.w - 320) { wallNear = true; break; }
-      if (g.wallT <= 0 && !wallNear) { spawnBlockBarrier(g); g.wallT = 3.4; }
+      if (g.wallT <= 0) { spawnBlockColumn(g, g.w + 40); g.wallT = 0.8; }
     }
     if (g.themeIdx === 8) { // ロボ大追跡：よける障害物の柱が流れてくる
       g.pillarT -= dtF;
@@ -8107,7 +8132,17 @@ function stepGame(g, dt) {
       var rr = e.r + (b.r || 5.5) + (b.laser ? 6 : 0);
       var bx = b.laser ? b.x + (b.len || 0) / 2 : b.x;
       if (Math.abs(bx - e.x) < rr + (b.laser ? (b.len || 0) / 2 : 0) && Math.abs(b.y - e.y) < rr) {
-        if (e.kind === "spiky") {
+        if (e.kind === "wallblock") {
+          // 鉄ブロック：壊せない。玉が当たるとキンッと弾かれて火花が出る
+          burst(g, b.x, b.y, 3, "#ffe9a8");
+          if (!(e.kinT > 0)) {
+            e.kinT = 0.09;
+            gameBeep(2093, 0.07, "square", 0.026);
+            gameBeep(3136, 0.05, "square", 0.016, 0.012);
+          }
+          e.hintT -= 1;
+          if (e.hintT <= 0) { e.hintT = 320; gameFlash(g, "鉄ブロックは壊せない！ 穴に合わせて上下に動け！"); }
+        } else if (e.kind === "spiky") {
           // トゲトゲは硬くて倒せない：火花だけ出る（レーザーは貫通する）
           burst(g, b.x, b.y, 2, "#9aa3b2");
           e.hintT -= 1;
@@ -8131,7 +8166,7 @@ function stepGame(g, dt) {
     var tgt = null, bestD = 1e12;
     for (var mj = 0; mj < g.enemies.length; mj++) {
       var me = g.enemies[mj];
-      if (me.kind === "spiky") continue; // トゲトゲは倒せないので狙わない
+      if (me.kind === "spiky" || me.kind === "wallblock") continue; // 倒せないものは狙わない
       var mdx = me.x - ms.x, mdy = me.y - ms.y, md = mdx * mdx + mdy * mdy;
       if (md < bestD) { bestD = md; tgt = me; }
     }
@@ -8195,18 +8230,12 @@ function stepGame(g, dt) {
     if (en.coreHitT > 0) en.coreHitT -= dt;
     if (en.sayT > 0) en.sayT -= dt;
     if (frozen) continue; // 時間停止中：敵は一切動かない（接触判定もなし）
-    // ボスのセリフ（出現時と、戦闘中にときどき。HPが残り少ないと悲鳴）
-    if ((en.kind === "boss" || en.kind === "giantboss" || en.kind === "midboss" || en.kind === "queenboss") && en.talkT != null) {
+    // ボスのセリフ：大ボス系は登場時に1回だけ。中ボスは喋らない
+    if ((en.kind === "boss" || en.kind === "giantboss" || en.kind === "queenboss") && en.talkT != null) {
       en.talkT -= dt;
-      if (!en.pinched && en.hp <= en.maxHp * 0.25) {
-        en.pinched = true;
-        bossSay(g, en, "pinch");
-        en.talkT = Math.max(en.talkT, 7);
-      } else if (en.talkT <= 0) {
-        if (!en.talked) { en.talked = true; bossSay(g, en, "start"); en.talkT = 12 + Math.random() * 5; }
-        else { bossSay(g, en, "taunt"); en.talkT = 12 + Math.random() * 6; }
-      }
+      if (en.talkT <= 0 && !en.talked) { en.talked = true; bossSay(g, en, "start"); }
     }
+    if (en.kinT > 0) en.kinT -= dt;
     if (en.kind === "boss") {
       var homeX = en.homeX != null ? en.homeX : g.w - 96;
       if (!en.entered) {
@@ -8627,7 +8656,7 @@ function stepGame(g, dt) {
       if (en.x < -50) { g.enemies.splice(k, 1); continue; }
     }
     // 無敵スター中：触れた敵はそのまま死ぬ（マリオのスター方式）。地形系（柱・テトリス・トゲトゲ）は対象外
-    if (g.starT > 0 && en.kind !== "spiky" && en.kind !== "pillar" && en.kind !== "tetra") {
+    if (g.starT > 0 && en.kind !== "spiky" && en.kind !== "pillar" && en.kind !== "tetra" && en.kind !== "wallblock") {
       var sdx9 = en.x - g.px, sdy9 = en.y - (g.py - 8), srad9 = en.r + 17 + g.sizeLv * 3;
       if (sdx9 * sdx9 + sdy9 * sdy9 < srad9 * srad9) {
         if (en.kind === "boss" || en.kind === "midboss" || en.kind === "giantboss" || en.kind === "queenboss") {
@@ -8648,7 +8677,7 @@ function stepGame(g, dt) {
     }
     if (en.starHitT > 0) en.starHitT -= dt;
     // 周回コアの接触ダメージ（少し間隔をあけて連続ヒット）
-    if (g.wpn.core > 0 && en.kind !== "spiky" && en.kind !== "pillar" && en.kind !== "tetra") {
+    if (g.wpn.core > 0 && en.kind !== "spiky" && en.kind !== "pillar" && en.kind !== "tetra" && en.kind !== "wallblock") {
       if (en.coreCd > 0) en.coreCd -= dt;
       else {
         var cps9 = corePositions(g), coreKilled = false;
@@ -8696,7 +8725,7 @@ function stepGame(g, dt) {
       var pdx = en.x - g.px, pdy = en.y - (g.py - 8);
       var prad = en.r + 5 + g.sizeLv * 3;
       if (hitBossBody || (en.kind !== "boss" && en.kind !== "giantboss" && en.kind !== "queenboss" && en.kind !== "pillar" && pdx * pdx + pdy * pdy < prad * prad)) {
-        if (en.kind !== "boss" && en.kind !== "giantboss" && en.kind !== "queenboss" && en.kind !== "spiky") { killEnemySilent(g, k); }
+        if (en.kind !== "boss" && en.kind !== "giantboss" && en.kind !== "queenboss" && en.kind !== "spiky" && en.kind !== "wallblock") { killEnemySilent(g, k); }
         damagePlayer(g);
         if (!game) return;
         continue;
@@ -9408,6 +9437,22 @@ function drawEnemy(ctx, e, t) {
       ctx.beginPath(); ctx.moveTo(-12, -14); ctx.lineTo(-2, -2); ctx.lineTo(-10, 8); ctx.lineTo(0, 14); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(14, -14); ctx.lineTo(6, 0); ctx.lineTo(13, 10); ctx.stroke();
     }
+    ctx.restore();
+    return;
+  }
+  if (e.kind === "wallblock") {
+    // 鉄ブロック：壊せない。暗い鉄板＋リベット＋斜めのツヤ
+    ctx.fillStyle = "#3a4152";
+    ctx.strokeStyle = "#14161f"; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-21, -14, 42, 28, 4); else ctx.rect(-21, -14, 42, 28);
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(200,214,235,0.5)"; ctx.lineWidth = 1.4;
+    ctx.strokeRect(-16.5, -9.5, 33, 19);
+    ctx.fillStyle = "#c8d6eb";
+    [[-16, -9], [16, -9], [-16, 9], [16, 9]].forEach(function (rp) { ctx.beginPath(); ctx.arc(rp[0], rp[1], 2.2, 0, 6.29); ctx.fill(); });
+    ctx.fillStyle = "rgba(255,255,255,0.28)";
+    ctx.beginPath(); ctx.moveTo(-21, 6); ctx.lineTo(-4, -14); ctx.lineTo(6, -14); ctx.lineTo(-11, 6); ctx.closePath(); ctx.fill();
     ctx.restore();
     return;
   }
@@ -10522,11 +10567,186 @@ function drawTyping(g, ctx) {
   ctx.restore();
   drawIntroBanner(g, ctx);
 }
+/* ===== リズムモード（ノーツが左の輪に重なる瞬間にタップする面） ===== */
+function rhythmLanes(g) {
+  var gy = g.h - GROUND_H, top = CEIL_H, mid = (top + gy) / 2, span = (gy - top) * 0.21;
+  return [mid - span, mid, mid + span];
+}
+function setupRhythm(g) {
+  var beat = 60 / 116;
+  g.rh = { total: g.quota || 16, beat: beat, beatT: 0, beatCount: 0, notes: [], combo: 0, maxCombo: 0, misses: 0, judge: "", judgeT: 0, judgeColor: "#ffffff", ringX: Math.max(96, g.w * 0.17), speed: 0 };
+  g.rh.speed = (g.w + 50 - g.rh.ringX) / (beat * 4);
+  g.px = g.rh.ringX; g.tx = g.px;
+  g.py = g.h / 2; g.ty = g.py;
+}
+function rhythmTap(g) {
+  if (!g || !g.rh || g.ending) return;
+  var rh = g.rh, lanes = rhythmLanes(g);
+  var best = null, bestD = 1e9;
+  rh.notes.forEach(function (n) { var d = Math.abs(n.x - rh.ringX); if (d < bestD) { bestD = d; best = n; } });
+  if (best && bestD <= 56) {
+    rh.notes.splice(rh.notes.indexOf(best), 1);
+    var perfect = bestD <= 26;
+    rh.combo++;
+    rh.maxCombo = Math.max(rh.maxCombo, rh.combo);
+    rh.judge = perfect ? "PERFECT!" : "GOOD";
+    rh.judgeColor = perfect ? "#ffd76a" : "#7be495";
+    rh.judgeT = 0.7;
+    g.kills++;
+    g.score += (perfect ? 300 : 150) + rh.combo * 5;
+    burst(g, rh.ringX, lanes[best.lane], perfect ? 22 : 13, perfect ? "#ffd76a" : "#7be495");
+    gameBeep(perfect ? 1320 : 880, 0.09, "square", 0.045);
+    gameBeep(perfect ? 1760 : 1174, 0.1, "square", 0.03, 0.05);
+    updateGameHUD();
+    if (g.kills >= rh.total) winGame();
+  } else {
+    rh.judge = "空振り…";
+    rh.judgeColor = "rgba(255,255,255,0.65)";
+    rh.judgeT = 0.45;
+    gameBeep(160, 0.06, "sawtooth", 0.02);
+  }
+}
+function stepRhythm(g, dt) {
+  var rh = g.rh;
+  g.scrollX += 90 * dt;
+  rh.beatT += dt;
+  if (rh.beatT >= rh.beat) {
+    rh.beatT -= rh.beat;
+    rh.beatCount++;
+    gameBeep(rh.beatCount % 4 === 0 ? 196 : 130, 0.05, "sine", 0.05);
+    if (Math.random() > 0.16) rh.notes.push({ x: g.w + 50, lane: Math.floor(Math.random() * 3) });
+  }
+  if (rh.judgeT > 0) rh.judgeT -= dt;
+  var lanes = rhythmLanes(g);
+  for (var i = rh.notes.length - 1; i >= 0; i--) {
+    var n = rh.notes[i];
+    n.x -= rh.speed * dt;
+    if (n.x < rh.ringX - 62) {
+      rh.notes.splice(i, 1);
+      rh.combo = 0;
+      rh.misses++;
+      rh.judge = "MISS"; rh.judgeColor = "#f08a7d"; rh.judgeT = 0.6;
+      burst(g, rh.ringX - 20, lanes[n.lane], 8, "#8a8f9e");
+      gameBeep(110, 0.12, "sawtooth", 0.04);
+      if (rh.misses >= 6) {
+        rh.misses = 0;
+        gameFlash(g, "ミスが続いた！ 1機減った…リズムに乗れ！");
+        damagePlayer(g);
+        if (!game) return;
+      }
+    }
+  }
+  g.px = rh.ringX;
+  g.py = g.h / 2 - Math.abs(Math.sin(g.t * 3.1416 / rh.beat)) * 9;
+  updateParticles(g, dt);
+}
+function drawRhythm(g, ctx) {
+  var w = g.w, h = g.h, th = g.theme, gy = h - GROUND_H, rh = g.rh, lanes = rhythmLanes(g);
+  ctx.save();
+  if (g.shakeT > 0) ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
+  var grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, th.top); grad.addColorStop(0.62, th.mid); grad.addColorStop(1, th.bot);
+  ctx.fillStyle = grad; ctx.fillRect(-10, -10, w + 20, h + 20);
+  var layerSpd = [0.18, 0.45, 0.9];
+  if (g.starsBg) g.starsBg.forEach(function (s) {
+    var sx = s.x - (g.scrollX * layerSpd[s.layer]) % w;
+    if (sx < 0) sx += w;
+    ctx.globalAlpha = s.a; ctx.fillStyle = "#ffffff";
+    ctx.fillRect(sx, s.y, s.sz, s.sz);
+  });
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = th.ground;
+  ctx.fillRect(0, gy, w, GROUND_H);
+  ctx.fillRect(0, 0, w, CEIL_H);
+  ctx.fillStyle = th.accent;
+  ctx.fillRect(0, gy, w, 2); ctx.fillRect(0, CEIL_H - 2, w, 2);
+  // レーン
+  lanes.forEach(function (ly, li) {
+    ctx.strokeStyle = li === 1 ? "rgba(255,125,216,0.55)" : "rgba(255,255,255,0.3)";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(w, ly); ctx.stroke();
+  });
+  // 判定リング（ビートで脈打つ）
+  var pulse = 1 - (rh.beatT / rh.beat);
+  lanes.forEach(function (ly) {
+    ctx.strokeStyle = th.accent; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.arc(rh.ringX, ly, 25 + pulse * 4, 0, 6.29); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(rh.ringX, ly, 35, 0, 6.29); ctx.stroke();
+  });
+  // ノーツ
+  rh.notes.forEach(function (n) {
+    var ly = lanes[n.lane];
+    var near = Math.abs(n.x - rh.ringX) <= 56;
+    ctx.fillStyle = near ? "#ffd76a" : "#ff7dd8";
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(n.x, ly, 16, 0, 6.29); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#5c1d8a";
+    ctx.font = "900 15px 'Zen Maru Gothic', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("♪", n.x, ly + 1);
+    ctx.textBaseline = "alphabetic";
+  });
+  // あんこ（リングの左でビートに合わせて踊る）
+  if (!(g.ending && g.hp <= 0)) drawPlayer(ctx, g.px - 56, lanes[1], 0.62, Math.sin(g.t * 6) * 0.08, g.t, 1);
+  // 判定表示
+  if (rh.judgeT > 0) {
+    ctx.globalAlpha = Math.min(1, rh.judgeT / 0.3);
+    ctx.fillStyle = rh.judgeColor;
+    ctx.font = "900 32px 'Zen Maru Gothic', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(rh.judge, w / 2, CEIL_H + 54);
+    ctx.globalAlpha = 1;
+  }
+  // 進み具合とコンボ
+  ctx.fillStyle = "rgba(0,0,0,0.4)";
+  ctx.fillRect(w * 0.2, gy - 34, w * 0.6, 9);
+  ctx.fillStyle = th.accent;
+  ctx.fillRect(w * 0.2, gy - 34, w * 0.6 * Math.min(1, g.kills / rh.total), 9);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 14px 'Zen Maru Gothic', sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("あと " + Math.max(0, rh.total - g.kills) + "ノーツ" + (rh.combo >= 2 ? "　コンボ " + rh.combo + "！" : ""), w / 2, gy - 42);
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  ctx.font = "700 12px sans-serif";
+  ctx.fillText("ノーツが輪に重なった瞬間にタップ！（スペースでもOK）", w / 2, h - 6);
+  g.parts.forEach(function (p) {
+    ctx.globalAlpha = Math.max(0, p.life / p.max);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  drawIntroBanner(g, ctx);
+}
 /* ===== ロボ弾幕モード（巨大ロボが弾幕を撃ちまくり、右から来る敵の大群を蹴散らす面） ===== */
 function setupRobot(g) {
-  g.rb = { goal: g.quota || 80, spawnT: 0.5, enemies: [], shots: [], eshots: [], power: 1, fireT: 0, x: g.w * 0.22, y: g.h * 0.42, legPh: 0 };
+  g.rb = { goal: g.quota || 80, spawnT: 0.5, enemies: [], shots: [], eshots: [], missiles: [], buildings: [], bSpawnT: 0.3, missileT: 0.4, power: 1, fireT: 0, x: g.w * 0.22, y: g.h * 0.42, legPh: 0 };
   g.px = g.rb.x; g.tx = g.rb.x;
   g.py = g.rb.y + 90; g.ty = g.py;
+}
+/* ロボ面の建物：撃つと壊れる（踏みつぶしても壊れる）。壊すとボーナス点 */
+function damageBuilding(g, rb, idx, dmg) {
+  var b = rb.buildings[idx];
+  if (!b) return;
+  var gy = g.h - GROUND_H;
+  b.hp -= dmg;
+  if (b.hp <= 0) {
+    rb.buildings.splice(idx, 1);
+    g.score += 200;
+    burst(g, b.x, gy - b.h / 2, 30, "#ffb84d");
+    burst(g, b.x, gy - b.h / 2, 16, "#8a7a5c");
+    gameBeep(90, 0.22, "sawtooth", 0.05);
+    g.shakeT = Math.max(g.shakeT || 0, 0.16);
+    updateGameHUD();
+  } else {
+    burst(g, b.x + (Math.random() - 0.5) * b.w, gy - Math.random() * b.h, 4, "#ffd76a");
+  }
+}
+function robotKillReward(g, rb, en2) {
+  g.kills++;
+  g.score += en2.kind === "tank" ? 300 : en2.kind === "fighter" ? 150 : 100;
+  burst(g, en2.x, en2.y, en2.kind === "tank" ? 26 : 14, "#ff9a5c");
+  gameBeep(340, 0.07, "square", 0.03);
+  if (g.kills % 12 === 0 && rb.power < 5) { rb.power++; gameFlash(g, "ロボの火力アップ！ Lv" + rb.power + " 弾幕とミサイルが増えた！"); }
+  updateGameHUD();
 }
 function stepRobot(g, dt) {
   var rb = g.rb, gy = g.h - GROUND_H;
@@ -10540,31 +10760,116 @@ function stepRobot(g, dt) {
   // 弾幕：自動で撃ち続ける。倒すほど火力が上がって弾が増える
   rb.fireT -= dt;
   if (rb.fireT <= 0) {
-    rb.fireT = 0.16;
+    rb.fireT = rb.power >= 4 ? 0.11 : 0.15;
     var my = rb.y + 66;
-    var fan = rb.power >= 3 ? [-0.42, -0.21, 0, 0.21, 0.42] : rb.power === 2 ? [-0.26, 0, 0.26] : [0];
+    var fan = rb.power >= 4 ? [-0.5, -0.33, -0.17, 0, 0.17, 0.33, 0.5] : rb.power === 3 ? [-0.42, -0.21, 0, 0.21, 0.42] : rb.power === 2 ? [-0.26, 0, 0.26] : [0];
     fan.forEach(function (da) {
-      rb.shots.push({ x: rb.x + 60, y: my, vx: Math.cos(da) * 640, vy: Math.sin(da) * 640 });
+      rb.shots.push({ x: rb.x + 60, y: my, vx: Math.cos(da) * 660, vy: Math.sin(da) * 660 });
     });
     if (rb.power >= 3) rb.shots.push({ x: rb.x + 30, y: rb.y + 22, vx: 580, vy: -130 });
+    if (rb.power >= 5) rb.shots.push({ x: rb.x + 30, y: rb.y + 150, vx: 580, vy: 130 });
     gameBeep(200 + Math.random() * 60, 0.03, "square", 0.011);
   }
-  // 敵の出現：右から大群が来る
+  // ホーミングミサイル出しまくり：短い間隔で2発ずつ発射し、一番近い敵（いなければ建物）を追いかける
+  rb.missileT -= dt;
+  if (rb.missileT <= 0) {
+    rb.missileT = rb.power >= 4 ? 0.3 : rb.power >= 2 ? 0.42 : 0.55;
+    for (var msi = 0; msi < 2; msi++) rb.missiles.push({ x: rb.x + 20 + msi * 16, y: rb.y + 26 + msi * 110, vx: 180, vy: msi ? 130 : -130, t: 0 });
+    gameBeep(300, 0.05, "sawtooth", 0.015);
+  }
+  for (var mi2 = rb.missiles.length - 1; mi2 >= 0; mi2--) {
+    var ms2 = rb.missiles[mi2];
+    ms2.t += dt;
+    var tgt2 = null, bd2 = 1e12, tgtIsBld = false;
+    rb.enemies.forEach(function (o) { var dx = o.x - ms2.x, dy = o.y - ms2.y, d = dx * dx + dy * dy; if (d < bd2) { bd2 = d; tgt2 = o; tgtIsBld = false; } });
+    if (!tgt2) rb.buildings.forEach(function (o) { var tx2 = o.x, ty2 = (g.h - GROUND_H) - o.h / 2; var dx = tx2 - ms2.x, dy = ty2 - ms2.y, d = dx * dx + dy * dy; if (d < bd2) { bd2 = d; tgt2 = o; tgtIsBld = true; } });
+    if (tgt2) {
+      var tX = tgtIsBld ? tgt2.x : tgt2.x, tY = tgtIsBld ? (g.h - GROUND_H) - tgt2.h / 2 : tgt2.y;
+      var want2 = Math.atan2(tY - ms2.y, tX - ms2.x);
+      var cur2 = Math.atan2(ms2.vy, ms2.vx);
+      var diff2 = want2 - cur2;
+      while (diff2 > Math.PI) diff2 -= 6.283; while (diff2 < -Math.PI) diff2 += 6.283;
+      cur2 += Math.max(-5.4 * dt, Math.min(5.4 * dt, diff2));
+      ms2.vx = Math.cos(cur2) * 430; ms2.vy = Math.sin(cur2) * 430;
+    }
+    ms2.x += ms2.vx * dt; ms2.y += ms2.vy * dt;
+    if (Math.random() < 0.7) g.parts.push({ x: ms2.x - 8, y: ms2.y, vx: -26, vy: 0, life: 0.24, max: 0.24, r: 2.2, color: "#ffb84d" });
+    var mDone = false;
+    if (ms2.x > g.w + 30 || ms2.x < -30 || ms2.y < -30 || ms2.y > g.h + 30 || ms2.t > 4) { rb.missiles.splice(mi2, 1); continue; }
+    for (var mei = rb.enemies.length - 1; mei >= 0; mei--) {
+      var men = rb.enemies[mei];
+      var mdx = ms2.x - men.x, mdy = ms2.y - men.y, mrr = men.r + 10;
+      if (mdx * mdx + mdy * mdy < mrr * mrr) {
+        rb.missiles.splice(mi2, 1); mDone = true;
+        men.hp -= 2;
+        burst(g, ms2.x, ms2.y, 10, "#ffb84d");
+        gameBeep(220, 0.09, "square", 0.032);
+        if (men.hp <= 0) { rb.enemies.splice(mei, 1); robotKillReward(g, rb, men); }
+        break;
+      }
+    }
+    if (mDone) continue;
+    for (var mbi = rb.buildings.length - 1; mbi >= 0; mbi--) {
+      var mb = rb.buildings[mbi], mgy = g.h - GROUND_H;
+      if (ms2.x > mb.x - mb.w / 2 - 6 && ms2.x < mb.x + mb.w / 2 + 6 && ms2.y > mgy - mb.h - 6 && ms2.y < mgy + 4) {
+        rb.missiles.splice(mi2, 1);
+        burst(g, ms2.x, ms2.y, 10, "#ffb84d");
+        gameBeep(220, 0.09, "square", 0.032);
+        damageBuilding(g, rb, mbi, 2);
+        break;
+      }
+    }
+  }
+  // 建物：大量に流れてくる。撃って壊すか、ロボで踏みつぶす
+  rb.bSpawnT -= dt;
+  if (rb.bSpawnT <= 0) {
+    rb.bSpawnT = 0.85 + Math.random() * 0.65;
+    if (rb.buildings.length < 14) {
+      var bw9 = 34 + Math.random() * 28, bh9 = 48 + Math.random() * 92;
+      rb.buildings.push({ x: g.w + 60, w: bw9, h: bh9, hp: 3 + Math.floor(bh9 / 32), maxHp: 3 + Math.floor(bh9 / 32), seed: Math.random() * 10 });
+    }
+  }
+  for (var bgi = rb.buildings.length - 1; bgi >= 0; bgi--) {
+    var bg9 = rb.buildings[bgi];
+    bg9.x -= 122 * dt;
+    if (bg9.x < -70) { rb.buildings.splice(bgi, 1); continue; }
+    // ロボと重なったら踏みつぶす（足元より高い建物だけ。上に乗っかっている間は対象外）
+    if (Math.abs(bg9.x - rb.x) < 52 + bg9.w / 2 && (gy - bg9.h) < rb.y + 182) {
+      damageBuilding(g, rb, bgi, 99);
+      gameFlash(g, "建物を踏みつぶした！");
+    }
+  }
+  // 敵の出現：右からわんさか大群が来る（1回に2〜4体）
   rb.spawnT -= dt;
   if (rb.spawnT <= 0) {
-    rb.spawnT = Math.max(0.5, 1.15 - g.stage * 0.02) * (0.7 + Math.random() * 0.6);
-    var rk2 = Math.random();
-    var ey = CEIL_H + 46 + Math.random() * Math.max(60, gy - CEIL_H - 200);
-    if (rk2 < 0.55) rb.enemies.push({ kind: "drone", x: g.w + 40, y: ey, vx: -(125 + Math.random() * 60), hp: 1, r: 15, t: Math.random() * 6 });
-    else if (rk2 < 0.85) rb.enemies.push({ kind: "fighter", x: g.w + 40, y: ey, vx: -88, hp: 3, r: 18, t: 0, shootT: 1.6 + Math.random() });
-    else rb.enemies.push({ kind: "tank", x: g.w + 50, y: gy - 18, vx: -56, hp: 9, r: 22, t: 0, shootT: 2.4 });
-    if (Math.random() < 0.3) rb.enemies.push({ kind: "drone", x: g.w + 95, y: CEIL_H + 46 + Math.random() * Math.max(60, gy - CEIL_H - 200), vx: -155, hp: 1, r: 15, t: 0 });
+    rb.spawnT = Math.max(0.34, 0.88 - g.stage * 0.02) * (0.65 + Math.random() * 0.5);
+    var batch = 2 + (Math.random() < 0.5 ? 1 : 0) + (Math.random() < 0.22 ? 1 : 0);
+    for (var bti = 0; bti < batch; bti++) {
+      var rk2 = Math.random();
+      var ey = CEIL_H + 46 + Math.random() * Math.max(60, gy - CEIL_H - 200);
+      var ex = g.w + 40 + bti * 54 + Math.random() * 20;
+      if (rk2 < 0.55) rb.enemies.push({ kind: "drone", x: ex, y: ey, vx: -(125 + Math.random() * 60), hp: 1, r: 15, t: Math.random() * 6 });
+      else if (rk2 < 0.85) rb.enemies.push({ kind: "fighter", x: ex, y: ey, vx: -88, hp: 3, r: 18, t: 0, shootT: 1.6 + Math.random() });
+      else rb.enemies.push({ kind: "tank", x: ex, y: gy - 18, vx: -56, hp: 9, r: 22, t: 0, shootT: 2.4 });
+    }
   }
   // 自機の弾幕
   for (var si2 = rb.shots.length - 1; si2 >= 0; si2--) {
     var s3 = rb.shots[si2];
     s3.x += s3.vx * dt; s3.y += s3.vy * dt;
     if (s3.x > g.w + 24 || s3.y < -16 || s3.y > g.h + 16) { rb.shots.splice(si2, 1); continue; }
+    // 建物への命中（敵より手前にある建物が先に受ける）
+    var bHit = false;
+    for (var bdi = rb.buildings.length - 1; bdi >= 0; bdi--) {
+      var bd9 = rb.buildings[bdi];
+      if (s3.x > bd9.x - bd9.w / 2 && s3.x < bd9.x + bd9.w / 2 && s3.y > gy - bd9.h && s3.y < gy) {
+        rb.shots.splice(si2, 1);
+        damageBuilding(g, rb, bdi, 1);
+        bHit = true;
+        break;
+      }
+    }
+    if (bHit) continue;
     for (var ei = rb.enemies.length - 1; ei >= 0; ei--) {
       var en2 = rb.enemies[ei];
       var ddx = s3.x - en2.x, ddy = s3.y - en2.y, drr = en2.r + 7;
@@ -10574,12 +10879,7 @@ function stepRobot(g, dt) {
         burst(g, s3.x, s3.y, 3, "#ffd76a");
         if (en2.hp <= 0) {
           rb.enemies.splice(ei, 1);
-          g.kills++;
-          g.score += en2.kind === "tank" ? 300 : en2.kind === "fighter" ? 150 : 100;
-          burst(g, en2.x, en2.y, en2.kind === "tank" ? 26 : 14, "#ff9a5c");
-          gameBeep(340, 0.07, "square", 0.03);
-          if (g.kills % 15 === 0 && rb.power < 3) { rb.power++; gameFlash(g, "ロボの火力アップ！ 弾幕が増えた！"); }
-          updateGameHUD();
+          robotKillReward(g, rb, en2);
         }
         break;
       }
@@ -10653,6 +10953,33 @@ function drawRobotMode(g, ctx) {
   ctx.fillStyle = "#ffd76a";
   for (var dx2 = -(g.scrollX % 44); dx2 < w; dx2 += 44) ctx.fillRect(dx2, gy + GROUND_H / 2 - 1, 22, 3);
   ctx.fillStyle = th.ground; ctx.fillRect(0, 0, w, CEIL_H);
+  // 建物（撃つと壊れる。傷つくとヒビと煙）
+  rb.buildings.forEach(function (b) {
+    var top = gy - b.h;
+    ctx.fillStyle = "#6b5844"; ctx.strokeStyle = "#33291d"; ctx.lineWidth = 2;
+    ctx.fillRect(b.x - b.w / 2, top, b.w, b.h); ctx.strokeRect(b.x - b.w / 2, top, b.w, b.h);
+    ctx.fillStyle = "#574636";
+    ctx.fillRect(b.x - b.w / 2, top, b.w, 7);
+    // 窓（あかり）
+    var cols = Math.max(2, Math.floor(b.w / 13)), rowsB = Math.max(2, Math.floor(b.h / 17));
+    for (var wy = 0; wy < rowsB; wy++) for (var wx = 0; wx < cols; wx++) {
+      var lit = Math.sin(b.seed * 20 + wx * 3.1 + wy * 7.7) > -0.2;
+      ctx.fillStyle = lit ? "#ffd76a" : "rgba(20,24,34,0.75)";
+      ctx.fillRect(b.x - b.w / 2 + 5 + wx * 13, top + 12 + wy * 17, 7, 9);
+    }
+    if (b.hp < b.maxHp) {
+      ctx.strokeStyle = "rgba(20,16,10,0.8)"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(b.x - b.w * 0.3, top + 4); ctx.lineTo(b.x - b.w * 0.05, top + b.h * 0.4); ctx.lineTo(b.x - b.w * 0.22, top + b.h * 0.7); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(b.x + b.w * 0.32, top + 10); ctx.lineTo(b.x + b.w * 0.1, top + b.h * 0.5); ctx.stroke();
+      if (b.hp <= b.maxHp / 2) {
+        ctx.fillStyle = "rgba(70,70,70,0.4)";
+        ctx.beginPath(); ctx.arc(b.x + Math.sin(g.t * 2 + b.seed) * 4, top - 6, 7 + Math.sin(g.t * 3 + b.seed) * 2, 0, 6.29); ctx.fill();
+      }
+      // 残りHP
+      ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillRect(b.x - b.w / 2, top - 9, b.w, 4);
+      ctx.fillStyle = "#ffb84d"; ctx.fillRect(b.x - b.w / 2, top - 9, b.w * Math.max(0, b.hp / b.maxHp), 4);
+    }
+  });
   // 敵
   rb.enemies.forEach(function (o) {
     ctx.save();
@@ -10697,6 +11024,19 @@ function drawRobotMode(g, ctx) {
     ctx.beginPath(); ctx.moveTo(s3.x - s3.vx * 0.022, s3.y - s3.vy * 0.022); ctx.lineTo(s3.x, s3.y); ctx.stroke();
     ctx.fillStyle = "#fff3c4";
     ctx.beginPath(); ctx.arc(s3.x, s3.y, 2.6, 0, 6.29); ctx.fill();
+  });
+  // ホーミングミサイル
+  rb.missiles.forEach(function (ms) {
+    ctx.save();
+    ctx.translate(ms.x, ms.y);
+    ctx.rotate(Math.atan2(ms.vy, ms.vx));
+    ctx.fillStyle = "#ff7a3c";
+    ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-19 - Math.random() * 5, -3.4); ctx.lineTo(-19 - Math.random() * 5, 3.4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#e8eaf2"; ctx.strokeStyle = "#7a8199"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-11, -4, 20, 8, 3.4); else ctx.rect(-11, -4, 20, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#c2452d";
+    ctx.beginPath(); ctx.moveTo(9, -4); ctx.lineTo(14, 0); ctx.lineTo(9, 4); ctx.closePath(); ctx.fill();
+    ctx.restore();
   });
   // 巨大ロボ（あんこが頭のコックピットに乗る）。足元は rb.y+186、腕キャノンから弾幕
   var rx = rb.x, feetY = rb.y + 186;
@@ -10753,7 +11093,7 @@ function drawRobotMode(g, ctx) {
   ctx.fillText("撃破 あと " + Math.max(0, rb.goal - g.kills) + "体　火力 Lv" + rb.power, w / 2, CEIL_H + 34);
   ctx.fillStyle = "rgba(255,255,255,0.85)";
   ctx.font = "700 12px sans-serif";
-  ctx.fillText("ドラッグでロボを動かせ！ 弾幕は自動で出る", w / 2, h - 6);
+  ctx.fillText("ドラッグでロボを動かせ！ 弾幕とミサイルは自動。建物は撃つか踏みつぶせ！", w / 2, h - 6);
   g.parts.forEach(function (p) {
     ctx.globalAlpha = Math.max(0, p.life / p.max);
     ctx.fillStyle = p.color;
@@ -10781,6 +11121,7 @@ function introSubText(g) {
   if (g.mode === "robot") return g.theme.name + "　敵を" + g.quota + "体 撃破せよ！";
   if (g.mode === "quizgate") return g.theme.name + "　問題" + g.quota + "問";
   if (g.mode === "typing") return g.theme.name + "　英文" + g.quota + "本 打ちこわせ！";
+  if (g.mode === "rhythm") return g.theme.name + "　ノーツ" + g.quota + "個 リズムで叩け！";
   if (g.themeIdx === 8) return g.theme.name + "　" + g.surviveTotal + "秒 逃げきれ！";
   if (g.themeIdx === 6) return g.theme.name + "　ブロックを" + g.quota + "個 崩して進め！";
   if (g.isSurvive) return g.theme.name + "　" + g.surviveTotal + "秒 生き残れ → ボス戦";
@@ -10848,6 +11189,7 @@ function drawGame(g) {
   if (g.mode === "robot") { drawRobotMode(g, ctx); return; }
   if (g.mode === "quizgate") { drawQuizGate(g, ctx); return; }
   if (g.mode === "typing") { drawTyping(g, ctx); return; }
+  if (g.mode === "rhythm") { drawRhythm(g, ctx); return; }
   DRAW_NECK = g.wpn.neck;
   ctx.save();
   if (g.shakeT > 0) ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
@@ -11310,7 +11652,7 @@ function updateGameHUD() {
   }
   var g = game;
   var isBoss = g.phase === "boss" && g.bossRef;
-  $("g-count").textContent = (isBoss ? ("STAGE " + g.stage + " ・ ボス戦") : (g.mode === "quizgate" || g.mode === "typing" ? ("STAGE " + g.stage + " ・ あと" + Math.max(0, g.quota - g.kills) + (g.mode === "typing" ? "本" : "問")) : (g.isSurvive && g.phase === "play" ? ("STAGE " + g.stage + " ・ あと" + Math.max(0, Math.ceil(g.surviveLeft)) + "秒") : ("STAGE " + g.stage)))) + (g.trial ? " ・ 試し" : "");
+  $("g-count").textContent = (isBoss ? ("STAGE " + g.stage + " ・ ボス戦") : (g.mode === "quizgate" || g.mode === "typing" || g.mode === "rhythm" ? ("STAGE " + g.stage + " ・ あと" + Math.max(0, g.quota - g.kills) + (g.mode === "typing" ? "本" : g.mode === "rhythm" ? "ノーツ" : "問")) : (g.isSurvive && g.phase === "play" ? ("STAGE " + g.stage + " ・ あと" + Math.max(0, Math.ceil(g.surviveLeft)) + "秒") : ("STAGE " + g.stage)))) + (g.trial ? " ・ 試し" : "");
   renderLives(Math.max(0, g.hp), g.barrierHp);
   renderPowerChips(g);
   if (stageEl) stageEl.classList.toggle("pinch", g.hp === 1 && !isBoss);
@@ -11948,6 +12290,7 @@ $("btn-g-bomb").addEventListener("click", useBomb);
       var tch = typingKeyAt(game, p.x, p.y);
       if (tch !== null) { typeLetter(game, tch); ev.preventDefault(); return; }
     }
+    if (game.mode === "rhythm" && game.rh) { rhythmTap(game); ev.preventDefault(); return; }
     dragId = ev.pointerId;
     dragStartX = p.x; dragStartY = p.y;
     dragBaseTx = game.tx; dragBaseTy = game.ty;
@@ -11975,6 +12318,7 @@ $("btn-g-bomb").addEventListener("click", useBomb);
   window.addEventListener("keydown", function (ev) {
     if (!document.body.classList.contains("game-on")) return;
     if (game && game.mode === "typing" && game.running && ev.key && ev.key.length === 1) { typeLetter(game, ev.key.toLowerCase()); ev.preventDefault(); return; }
+    if (game && game.mode === "rhythm" && game.running && ev.code === "Space") { rhythmTap(game); ev.preventDefault(); return; }
     if (KEYMAP[ev.code] && game) { game.keys[KEYMAP[ev.code]] = true; ev.preventDefault(); }
     if ((ev.code === "Space" || ev.code === "KeyB") && game && game.running) {
       useBomb(); ev.preventDefault();
