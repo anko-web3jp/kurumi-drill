@@ -408,12 +408,30 @@
       body.game-on #screen-game .game-stage { flex: 1; min-height: 0; margin-top: 6px; }
       body.game-on #screen-game .game-panel {
         position: absolute; left: 50%; transform: translateX(-50%);
-        top: 58px; bottom: 74px; width: min(600px, calc(100% - 24px));
-        overflow-y: auto; z-index: 6; background: rgba(18, 22, 40, 0.96); color: #eef1f3;
-        border-color: #4a5480;
+        top: 46px; bottom: 62px; width: min(600px, calc(100% - 20px));
+        overflow-y: auto; z-index: 6; background: rgba(18, 22, 40, 0.97); color: #eef1f3;
+        border-color: #4a5480; margin-top: 0; padding: 10px 14px 12px;
       }
       body.game-on #screen-game .game-panel .note { color: #a9b4bc; }
       body.game-on #screen-game .btn-ghost { background: #232946; color: #eef1f3; border-color: #4a5480; }
+      /* スタート説明：本文だけスクロールし、スタートボタンは常に画面内に見える */
+      body.game-on #g-panel-start { display: flex; flex-direction: column; overflow: hidden; }
+      body.game-on #g-panel-start.hidden { display: none !important; }
+      #g-panel-start .panel-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+      #g-panel-start .panel-scroll p { font-size: 13.5px; line-height: 1.6; margin: 4px 0; }
+      #g-panel-start h3 { font-size: 16px; margin: 0 0 4px; }
+      #g-panel-start .panel-foot { flex: none; padding-top: 8px; }
+      #btn-g-start { min-height: 56px; font-size: 19px; }
+      /* 全画面ボタン */
+      .g-fs-btn {
+        flex: none; font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer;
+        padding: 6px 12px; min-height: 36px; border-radius: 999px;
+        background: #232946; color: #eef1f3; border: 1.5px solid #4a5480;
+      }
+      .g-fs-btn:active { transform: scale(0.97); }
+      /* 本物の全画面表示中は余白をなくして画面いっぱいに広げる */
+      body.game-on #screen-game:fullscreen { width: 100%; height: 100%; padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+      body.game-on #screen-game:-webkit-full-screen { width: 100%; height: 100%; }
       /* 縦持ちのときはゲーム画面ごと90度回して表示し、縦持ちのまま横画面で遊べるようにする */
       @media (orientation: portrait) {
         body.game-on #screen-game {
@@ -1101,6 +1119,7 @@
           <span class="badge game">シューティング</span>
           <span class="qcount" id="g-count">STAGE 1 ・ ノルマ 60体</span>
           <span class="qfield" id="g-hearts">♥♥♥</span>
+          <button class="g-fs-btn" id="btn-g-fs" type="button" aria-label="全画面表示">⛶ 全画面</button>
         </div>
         <div class="bar"><div id="g-bar"></div></div>
         <p id="g-status"></p>
@@ -1119,11 +1138,14 @@
           <button id="btn-g-power" type="button">パワー<br />アップ</button>
         </div>
         <div class="game-panel" id="g-panel-start">
-          <h3>マッチョあんこ シューティング</h3>
-          <p>ドラッグでマッチョあんこを動かすと、自動で玉を打ちます。敵をたおしてステージのノルマを達成すればクリア。クリアごとに次のステージへ進み、<b>3面ごとにボス</b>が出ます。報酬 <b>10円</b>は<b>1日1クリアまで</b>。</p>
-          <p>オレンジの敵をたおすとカプセルが出ます。拾うたびに下のゲージが1つずつ光るので、光っている強化がほしい時に「パワーアップ」ボタンを押します（SPEED UP／誘導ミサイル／ダブル／レーザー／分身／バリア）。</p>
-          <p>モヤモヤや敵の弾に当たるとダメージ（バリアがあれば防げる）。HPが0になるとゲームオーバーです。</p>
-          <button class="btn btn-primary" id="btn-g-start" type="button" style="margin-top:10px">スタート</button>
+          <div class="panel-scroll">
+            <h3>マッチョあんこ シューティング</h3>
+            <p>ドラッグで移動、ショットは自動。ノルマ達成でクリア、<b>3面ごとにボス</b>。報酬<b>10円は1日1回</b>まで。</p>
+            <p>オレンジ敵のカプセルで下のゲージが点灯 →「パワーアップ」で強化。敵の弾に当たるとダメージ、HP0でゲームオーバー。</p>
+          </div>
+          <div class="panel-foot">
+            <button class="btn btn-primary" id="btn-g-start" type="button">▶ スタート</button>
+          </div>
         </div>
 
         <div class="game-panel hidden" id="g-panel-over">
@@ -6939,10 +6961,43 @@ function drawGameIdle() {
   ctx.fillStyle = dummy.theme.accent;
   ctx.fillText("シューティング", s.w / 2, s.h * 0.16 + 32);
 }
+function gameFullscreenEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+function enterGameFullscreen() {
+  try {
+    if (gameFullscreenEl()) return;
+    var el = $("screen-game");
+    if (!el) return;
+    var p = null;
+    if (el.requestFullscreen) {
+      try { p = el.requestFullscreen({ navigationUI: "hide" }); } catch (e) { p = el.requestFullscreen(); }
+    } else if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); }
+    if (p && p.then) {
+      p.then(function () {
+        try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {}); } catch (e) {}
+      }).catch(function () {});
+    }
+  } catch (e) {}
+}
+function exitGameFullscreen() {
+  try {
+    if (gameFullscreenEl() && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  } catch (e) {}
+}
+function toggleGameFullscreen() {
+  if (gameFullscreenEl()) exitGameFullscreen(); else enterGameFullscreen();
+}
+function syncFsBtn() {
+  var b = $("btn-g-fs");
+  if (b) b.textContent = gameFullscreenEl() ? "⛶ もどす" : "⛶ 全画面";
+}
+document.addEventListener("fullscreenchange", syncFsBtn);
+document.addEventListener("webkitfullscreenchange", syncFsBtn);
 function openGame() {
   document.body.classList.add("game-on");
   game = null;
   show("screen-game");
+  enterGameFullscreen();
   requestAnimationFrame(function () {
     sizeGameCanvas();
     drawGameIdle();
@@ -6953,6 +7008,7 @@ function openGame() {
   });
 }
 function startGame() {
+  enterGameFullscreen();
   if (gameRec.gate) { showGatePanel(null); return; }
   var s = sizeGameCanvas();
   if (!s) return;
@@ -7105,6 +7161,7 @@ function gateAnswer(i) {
 function gameGoHome() {
   stopGameLoop();
   game = null;
+  exitGameFullscreen();
   document.body.classList.remove("game-on");
   $("g-stage").classList.remove("pinch");
   show("screen-home");
@@ -7118,6 +7175,7 @@ function gameGoHome() {
   if (typeof refreshPastDaily === "function") refreshPastDaily();
 }
 $("btn-g-start").addEventListener("click", startGame);
+$("btn-g-fs").addEventListener("click", toggleGameFullscreen);
 $("btn-g-gate").addEventListener("click", startGate);
 $("btn-gq-retry-q").addEventListener("click", startGate);
 $("btn-gq-play").addEventListener("click", startGame);
