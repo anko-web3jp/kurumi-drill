@@ -403,6 +403,7 @@
       body.game-on { overflow: hidden !important; }
       body.game-on #screen-game {
         position: fixed; inset: 0; z-index: 85; background: #0b0e1d; color: #eef1f3;
+        width: 100vw; height: 100vh; width: 100dvw; height: 100dvh;
         display: flex; flex-direction: column; overflow: hidden;
         padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
       }
@@ -415,14 +416,7 @@
       }
       body.game-on #screen-game .game-panel .note { color: #a9b4bc; }
       body.game-on #screen-game .btn-ghost { background: #232946; color: #eef1f3; border-color: #4a5480; }
-      /* スタート説明：本文だけスクロールし、スタートボタンは常に画面内に見える */
-      body.game-on #g-panel-start { display: flex; flex-direction: column; overflow: hidden; }
-      body.game-on #g-panel-start.hidden { display: none !important; }
-      #g-panel-start .panel-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-      #g-panel-start .panel-scroll p { font-size: 16px; line-height: 1.75; margin: 6px 0; }
-      #g-panel-start h3 { font-size: 19px; margin: 0 0 6px; }
-      #g-panel-start .panel-foot { flex: none; padding-top: 8px; }
-      #btn-g-start { min-height: 56px; font-size: 19px; }
+      /* （スタート説明パネルは廃止：開いたら即ゲーム開始） */
       /* 全画面ボタン */
       .g-fs-btn {
         flex: none; font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer;
@@ -430,12 +424,14 @@
         background: #232946; color: #eef1f3; border: 1.5px solid #4a5480;
       }
       .g-fs-btn:active { transform: scale(0.97); }
-      /* 本物の全画面表示中は余白をなくして画面いっぱいに広げる */
-      body.game-on #screen-game:fullscreen { width: 100%; height: 100%; padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
-      body.game-on #screen-game:-webkit-full-screen { width: 100%; height: 100%; }
-      /* 縦持ちでもステージは必ず横長（横スクロール）にする。回転はしない */
+      /* 本物の全画面表示中もサイズ指定は上記（dvw/dvh・縦持ち時の回転）をそのまま使う */
+      /* 縦持ちのときはゲーム画面ごと90度回転させて、強制的に横向き全画面で遊ばせる */
       @media (orientation: portrait) {
-        body.game-on #screen-game .game-stage { flex: none; width: 100%; aspect-ratio: 16 / 10; }
+        body.game-on #screen-game {
+          inset: auto; left: 50%; top: 50%;
+          width: 100vh; height: 100vw; width: 100dvh; height: 100dvw;
+          transform: translate(-50%, -50%) rotate(90deg);
+        }
       }
       /* 装備表示と必殺技ボタンはゲーム画面（ステージ）の中に重ねて置く。操作パッドの表示はなし：
          画面のどこを触っても、触った位置からの相対ドラッグで自機が動く */
@@ -456,9 +452,8 @@
       #btn-g-bomb small { font-size: 11.5px; font-weight: 700; }
       #btn-g-bomb:active { transform: scale(0.97); }
       #btn-g-bomb:disabled { opacity: 0.4; }
-      /* 横持ち：ゲームを画面いっぱいに広げ、HUDはステージの上に重ねる */
-      @media (orientation: landscape) {
-        body.game-on #screen-game { padding: 0; }
+      /* ゲーム中は常に画面いっぱいに広げ、HUDはステージの上に重ねる（縦持ち時は上の回転で横向き化される） */
+      body.game-on #screen-game { padding: 0; }
         body.game-on #screen-game .game-stage {
           position: absolute; inset: 0; margin: 0; border: none; border-radius: 0; box-shadow: none;
         }
@@ -481,7 +476,6 @@
         body.game-on #g-quit-wrap .btn { min-height: 38px; font-size: 13.5px; padding: 6px 14px; width: auto; background: rgba(35, 41, 70, 0.88); }
         .g-powers { left: max(10px, env(safe-area-inset-left)); bottom: max(10px, env(safe-area-inset-bottom)); }
         #btn-g-bomb { right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); min-height: 58px; }
-      }
       .game-panel {
         margin-top: 14px; border: 1.5px solid var(--line); border-radius: 12px;
         padding: 14px 16px 16px; background: var(--surface);
@@ -1152,18 +1146,6 @@
           <div class="g-powers" id="g-powers"></div>
           <button id="btn-g-bomb" type="button">必殺技<br /><small>1回だけ</small></button>
         </div>
-        <div class="game-panel" id="g-panel-start">
-          <div class="panel-scroll">
-            <h3>マッチョあんこ シューティング</h3>
-            <p>宇宙船に乗ったあんこで進む横スクロール。スマホは<b>横向き</b>にして、操作は<b>画面のどこでも指でなぞるだけ</b>（なぞった方向へ動きます）。ショットは自動です。ノルマ達成でクリア、<b>3面ごとにボス</b>。報酬<b>10円は1日1回</b>まで。</p>
-            <p>オレンジの敵をたおすとアイテムが出ます。取ると<b>自動でパワーアップ</b>（銃が増える・子機が追従・ミサイル・レーザーなど）。敵の弾に当たるとダメージ、HP0でゲームオーバー。</p>
-            <p><b>必殺技</b>は1回だけ：画面内の敵を一掃します（ボスには少しダメージ）。</p>
-          </div>
-          <div class="panel-foot">
-            <button class="btn btn-primary" id="btn-g-start" type="button">▶ スタート</button>
-          </div>
-        </div>
-
         <div class="game-panel hidden" id="g-panel-over">
           <p class="verdict ng" id="g-over-title" style="margin-top:2px">やられた…</p>
           <p class="game-over-main" id="g-over-main"></p>
@@ -6246,7 +6228,7 @@ function refreshGame() {
   var st = document.createElement("span");
   var clearedToday = gameTodayCleared();
   st.className = "bonus-status" + (clearedToday ? " cleared" : "");
-  st.textContent = clearedToday ? "今日はクリア済み" : (gameRec.gate ? "カギが必要" : "ステージ" + (gameRec.stage || 1) + ((gameRec.stage || 1) % 3 === 0 ? "・ボス面" : ""));
+  st.textContent = clearedToday ? "今日はクリア済み" : (gameRec.gate ? "カギが必要" : "ステージ" + (gameRec.stage || 1) + "・ボス戦あり");
   head.appendChild(nm); head.appendChild(pr); head.appendChild(st);
   row.appendChild(head);
   var b = document.createElement("button");
@@ -6307,7 +6289,9 @@ var STAGE_THEMES = [
 ];
 function stageTheme(n) { return STAGE_THEMES[(n - 1) % STAGE_THEMES.length]; }
 function stageQuota(n) { return 50 + n * 10; }
-function isBossStage(n) { return n % 3 === 0; }
+function isBossStage(n) { return true; } // 毎ステージ、ノルマ達成後にボス戦
+/* 地形：地面と天井の帯の高さ（px）。当たるとダメージを受ける */
+var GROUND_H = 26, CEIL_H = 26;
 function makeStars(w, h) {
   var arr = [];
   for (var i = 0; i < 70; i++) arr.push({ x: Math.random() * w, y: Math.random() * h, sz: Math.random() < 0.8 ? 2 : 3, layer: i % 3, a: 0.25 + Math.random() * 0.65 });
@@ -6320,7 +6304,7 @@ function newGameState(w, h) {
     stage: stage, theme: stageTheme(stage), quota: stageQuota(stage), bossStage: isBossStage(stage),
     phase: "play", bossSpawned: false, bossRef: null, clearT: 0, introT: 2.2, scrollX: 0,
     px: 92, py: h / 2, tx: 92, ty: h / 2, tilt: 0, pointing: false, keys: {},
-    hp: 3, inv: 0, kills: 0, score: 0, bombUsed: false, bombT: 0, flashMsg: "", flashT: 0,
+    hp: 3, inv: 0, kills: 0, score: 0, bombUsed: false, bombT: 0, puT: 0, flashMsg: "", flashT: 0,
     wpn: { speed: 0, missile: 0, double: 0, laser: 0, option: 0 }, barrierHp: 0,
     bullets: [], missiles: [], enemies: [], shots: [], parts: [], items: [], trail: [],
     fireT: 0, missileT: 0, spawnT: 0.8, formT: 2.2, shakeT: 0
@@ -6342,25 +6326,52 @@ function updateParticles(g, dt) {
 }
 function gameFlash(g, msg) { g.flashMsg = msg; g.flashT = 2.0; updateGameHUD(); }
 function spdMul(g) { return Math.min(1.3, 1 + (g.stage - 1) * 0.04); }
+function enemyScore(kind) {
+  if (kind === "boss") return 5000;
+  if (kind === "spread") return 350;
+  if (kind === "shooter" || kind === "gunner" || kind === "sniper" || kind === "orbiter") return 300;
+  if (kind === "carrier" || kind === "turret") return 200;
+  if (kind === "weaver" || kind === "diver" || kind === "crawler" || kind === "mine") return 150;
+  return 100;
+}
+function enemyShoot(g, en, spd) {
+  var a = Math.atan2((g.py - 10) - en.y, g.px - en.x);
+  g.shots.push({ x: en.x - en.r, y: en.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd });
+}
 function spawnEnemy(g, kind, x, y) {
   var mul = spdMul(g);
-  var e = { x: x != null ? x : g.w + 42, y: y != null ? y : 36 + Math.random() * (g.h - 110), baseY: 0, t: Math.random() * 6.28, shootT: 1.6 + Math.random() * 1.6, kind: kind || "fan", r: 14, hp: 1, maxHp: 1, spd: 62 * mul };
+  var yMin = CEIL_H + 26, yMax = g.h - GROUND_H - 40;
+  var defY = yMin + Math.random() * Math.max(40, yMax - yMin);
+  var e = { x: x != null ? x : g.w + 42, y: y != null ? y : defY, baseY: 0, t: Math.random() * 6.28, shootT: 1.6 + Math.random() * 1.6, kind: kind || "fan", r: 14, hp: 1, maxHp: 1, spd: 62 * mul };
   e.baseY = e.y;
   if (kind === "sine") { e.r = 16; e.hp = 2; e.maxHp = 2; e.spd = 56 * mul; }
   else if (kind === "rush") { e.r = 11; e.spd = 128 * mul; }
   else if (kind === "shooter") { e.r = 17; e.hp = 3; e.maxHp = 3; e.spd = 44 * mul; }
   else if (kind === "carrier") { e.r = 16; e.hp = 2; e.maxHp = 2; e.spd = 52 * mul; }
-  else if (kind === "turret") { e.r = 15; e.hp = 2; e.maxHp = 2; e.spd = 0; e.y = g.h - 40; e.baseY = e.y; e.shootT = 2 + Math.random() * 1.4; }
+  else if (kind === "turret") { e.r = 15; e.hp = 2; e.maxHp = 2; e.spd = 0; e.y = g.h - GROUND_H - 14; e.baseY = e.y; e.shootT = 2 + Math.random() * 1.4; }
+  else if (kind === "weaver") { e.r = 15; e.hp = 2; e.maxHp = 2; e.spd = 76 * mul; }
+  else if (kind === "diver") { e.r = 13; e.spd = 36 * mul; e.mode = "enter"; e.diveT = 0.55 + Math.random() * 0.5; e.vx = 0; e.vy = 0; e.ang = 0; }
+  else if (kind === "orbiter") { e.r = 16; e.hp = 3; e.maxHp = 3; e.spd = 0; e.ax = e.x; e.ay = e.y; e.shootT = 2.2 + Math.random(); }
+  else if (kind === "gunner") { e.r = 16; e.hp = 3; e.maxHp = 3; e.spd = 40 * mul; e.burst = 0; e.burstT = 0; e.shootT = 1.4 + Math.random() * 0.8; }
+  else if (kind === "spread") { e.r = 19; e.hp = 4; e.maxHp = 4; e.spd = 30 * mul; e.shootT = 1.8 + Math.random() * 0.7; }
+  else if (kind === "sniper") { e.r = 15; e.hp = 2; e.maxHp = 2; e.spd = 54 * mul; e.shootT = 2.4 + Math.random() * 0.8; }
+  else if (kind === "crawler") {
+    e.r = 13; e.hp = 2; e.maxHp = 2; e.spd = 24 * mul;
+    e.ceil = Math.random() < 0.3;
+    e.y = e.ceil ? (CEIL_H + e.r - 2) : (g.h - GROUND_H - e.r + 2);
+    e.baseY = e.y; e.shootT = 2.6 + Math.random() * 1.4;
+  }
+  else if (kind === "mine") { e.r = 14; e.spd = 20 * mul; }
   else if (kind === "boss") {
-    e.r = 46; e.hp = 80 + g.stage * 14; e.maxHp = e.hp; e.spd = 65; e.x = g.w + 70;
+    e.r = 46; e.hp = 55 + g.stage * 11; e.maxHp = e.hp; e.spd = 65; e.x = g.w + 70;
     e.aimedT = 1.2; e.radialT = 2.4; e.minionT = 3.5; e.entered = false;
   }
   g.enemies.push(e);
   return e;
 }
 function spawnFormation(g) {
-  var pat = Math.floor(Math.random() * 6);
-  var cy = 60 + Math.random() * (g.h - 170);
+  var pat = Math.floor(Math.random() * 10);
+  var cy = 70 + Math.random() * Math.max(60, g.h - 200);
   var i, e;
   if (pat === 0) { // 横一列の編隊
     for (i = 0; i < 5; i++) spawnEnemy(g, "fan", g.w + 42 + i * 42, cy);
@@ -6370,20 +6381,32 @@ function spawnFormation(g) {
     var offs = [0, -36, -72, 36, 72];
     for (i = 0; i < 5; i++) spawnEnemy(g, "fan", g.w + 42 + Math.abs(offs[i]) * 0.7, cy + offs[i]);
   } else if (pat === 3) { // 地形沿い：地面すれすれを編隊で進み、地上砲台も出る
-    for (i = 0; i < 5; i++) spawnEnemy(g, "fan", g.w + 42 + i * 44, g.h - 64);
-    if (Math.random() < 0.6) spawnEnemy(g, "turret", g.w + 330, g.h - 40);
+    for (i = 0; i < 5; i++) spawnEnemy(g, "fan", g.w + 42 + i * 44, g.h - GROUND_H - 38);
+    if (Math.random() < 0.6) spawnEnemy(g, "turret", g.w + 330);
   } else if (pat === 4) { // 天井沿いから斜めに下りてくる編隊
-    for (i = 0; i < 5; i++) spawnEnemy(g, "fan", g.w + 42 + i * 42, 46 + i * 22);
-  } else { // 縦一列の編隊
+    for (i = 0; i < 5; i++) spawnEnemy(g, "fan", g.w + 42 + i * 42, CEIL_H + 24 + i * 22);
+  } else if (pat === 5) { // 縦一列の編隊
     for (i = 0; i < 4; i++) spawnEnemy(g, "fan", g.w + 60, cy - 62 + i * 42);
+  } else if (pat === 6) { // ジグザグ編隊
+    for (i = 0; i < 5; i++) { e = spawnEnemy(g, "weaver", g.w + 42 + i * 48, cy); e.t = i * 0.8; }
+  } else if (pat === 7) { // 上から急降下してくる3体
+    for (i = 0; i < 3; i++) { e = spawnEnemy(g, "diver", g.w * (0.55 + i * 0.16), CEIL_H + 16); e.diveT += i * 0.4; }
+  } else if (pat === 8) { // 回転する2体＋護衛
+    spawnEnemy(g, "orbiter", g.w + 60, cy - 30);
+    spawnEnemy(g, "orbiter", g.w + 150, cy + 40);
+    for (i = 0; i < 3; i++) spawnEnemy(g, "fan", g.w + 42 + i * 44, cy + 90);
+  } else { // 地面を這う敵の行進＋砲台
+    for (i = 0; i < 3; i++) { e = spawnEnemy(g, "crawler", g.w + 42 + i * 58); e.ceil = false; e.y = g.h - GROUND_H - e.r + 2; e.baseY = e.y; }
+    if (Math.random() < 0.7) spawnEnemy(g, "turret", g.w + 330);
+    if (Math.random() < 0.5) spawnEnemy(g, "spread", g.w + 200, cy);
   }
-  if (Math.random() < 0.5) spawnEnemy(g, "carrier", g.w + 120, 50 + Math.random() * (g.h - 140));
+  if (Math.random() < 0.5) spawnEnemy(g, "carrier", g.w + 120, CEIL_H + 40 + Math.random() * Math.max(40, g.h - GROUND_H - CEIL_H - 110));
 }
 function killEnemy(g, idx) {
   var e = g.enemies[idx];
   g.enemies.splice(idx, 1);
   g.kills++;
-  g.score += e.kind === "boss" ? 5000 : e.kind === "shooter" ? 300 : e.kind === "carrier" ? 200 : 100;
+  g.score += enemyScore(e.kind);
   burst(g, e.x, e.y, e.kind === "boss" ? 60 : 11, e.kind === "carrier" ? "#ffb84d" : e.kind === "boss" ? "#ffd76a" : "#b9a8e8");
   gameBeep(e.kind === "boss" ? 392 : 600 + Math.random() * 140, 0.07, "square", 0.03);
   if (e.kind === "carrier") g.items.push({ x: e.x, y: e.y, t: 0 });
@@ -6441,25 +6464,47 @@ var POWER_SEQ = [
   { key: "laser", max: 2, msg: "レーザー砲になった！" },
   { key: "speed", max: 3, msg: "スピードアップ！" }
 ];
+/* パワー合計とマッチョ段階：装備が育つほど、あんこがマッチョになり首が伸びる */
+function powerTotal(g) { return g.wpn.double + g.wpn.option + g.wpn.missile + g.wpn.laser + g.wpn.speed; }
+function muscleStage(g) {
+  var t = powerTotal(g);
+  return t >= 11 ? 4 : t >= 8 ? 3 : t >= 5 ? 2 : t >= 2 ? 1 : 0;
+}
+function neckLen(g) { return muscleStage(g) * 7; }
+function mouthPos(g) { return { x: g.px + 10, y: g.py - 19 - neckLen(g) }; }
+/* パワーアップ時のド派手演出：衝撃波リング＋閃光＋粒子。マッチョ段階が上がると専用メッセージ */
+function powerFx(g, before, msg) {
+  var after = muscleStage(g);
+  g.puT = 0.7;
+  g.shakeT = Math.max(g.shakeT || 0, 0.22);
+  burst(g, g.px, g.py - 8, 26, "#ffd76a");
+  burst(g, g.px, g.py - 8, 12, "#ffffff");
+  if (after > before) {
+    var msgs = ["", "首が伸びた！口からもショット！", "肩がたくましく！マッチョあんこ！", "超マッチョあんこ！オーラ全開！", "究極マッチョあんこ降臨！！"];
+    gameFlash(g, msgs[after]);
+  } else if (msg) {
+    gameFlash(g, "パワーアップ！ " + msg);
+  }
+  gameBeep(660, 0.08, "square", 0.045);
+  gameBeep(880, 0.08, "square", 0.045, 0.07);
+  gameBeep(1320, 0.14, "square", 0.05, 0.14);
+}
 function autoPowerUp(g) {
+  var before = muscleStage(g);
   for (var i = 0; i < POWER_SEQ.length; i++) {
     var p = POWER_SEQ[i];
     if (g.wpn[p.key] < p.max) {
       g.wpn[p.key]++;
-      gameFlash(g, "パワーアップ！ " + p.msg + "（Lv" + g.wpn[p.key] + "）");
-      gameBeep(660, 0.08, "square", 0.045);
-      gameBeep(880, 0.08, "square", 0.045, 0.07);
-      gameBeep(1320, 0.12, "square", 0.045, 0.14);
+      powerFx(g, before, p.msg + "（Lv" + g.wpn[p.key] + "）");
       return;
     }
   }
   if (g.barrierHp <= 0) {
     g.barrierHp = 4;
-    gameFlash(g, "パワーアップ！ バリア（4回まで守る）");
-    gameBeep(980, 0.12, "square", 0.045);
+    powerFx(g, before, "バリア（4回まで守る）");
   } else {
     g.score += 400;
-    gameFlash(g, "フル装備！ボーナス400点");
+    powerFx(g, before, "フル装備！ボーナス400点");
   }
 }
 /* 必殺技：1プレイ1回だけ。画面内の敵を一掃し、敵弾も消す。ボスは一掃せず通常攻撃6回分のダメージ */
@@ -6479,7 +6524,7 @@ function useBomb() {
     } else {
       g.enemies.splice(i, 1);
       g.kills++; killed++;
-      g.score += e.kind === "shooter" ? 300 : (e.kind === "carrier" || e.kind === "turret") ? 200 : 100;
+      g.score += enemyScore(e.kind);
       burst(g, e.x, e.y, 12, "#ffd76a");
       if (e.kind === "carrier") g.items.push({ x: e.x, y: e.y, t: 0 });
     }
@@ -6529,6 +6574,7 @@ function stepGame(g, dt) {
   if (g.inv > 0) g.inv -= dt;
   if (g.shakeT > 0) g.shakeT -= dt;
   if (g.bombT > 0) g.bombT -= dt;
+  if (g.puT > 0) g.puT -= dt;
   if (g.flashT > 0) { g.flashT -= dt; if (g.flashT <= 0) updateGameHUD(); }
   if (g.introT > 0) g.introT -= dt;
   if (g.ending) { updateParticles(g, dt); return; }
@@ -6537,12 +6583,33 @@ function stepGame(g, dt) {
   var kdy = (g.keys.down ? 1 : 0) - (g.keys.up ? 1 : 0);
   if (kdx || kdy) { g.tx = g.px + kdx * 680 * dt; g.ty = g.py + kdy * 680 * dt; }
   g.tx = Math.max(34, Math.min(g.w * 0.74, g.tx));
-  g.ty = Math.max(30, Math.min(g.h - 34, g.ty));
+  g.ty = Math.max(4, Math.min(g.h - 4, g.ty));
   var follow = Math.min(1, dt * (22 + g.wpn.speed * 3));
   var oldPy = g.py;
   g.px += (g.tx - g.px) * follow;
   g.py += (g.ty - g.py) * follow;
   g.tilt = Math.max(-0.16, Math.min(0.16, (g.py - oldPy) * 0.012));
+  // ---- 地形（地面・天井）との当たり判定：ぶつかるとダメージ。無敵時間中は押し戻すだけ ----
+  var groundY = g.h - GROUND_H, ceilY = CEIL_H;
+  if (g.py + 1 > groundY) {
+    g.py = groundY - 1;
+    g.ty = Math.min(g.ty, groundY - 1);
+    if (g.inv <= 0) {
+      burst(g, g.px, groundY, 9, "#c9b18a");
+      damagePlayer(g);
+      if (!game) return;
+      gameFlash(g, "地面にぶつかった！");
+    }
+  } else if (g.py - 17 < ceilY) {
+    g.py = ceilY + 17;
+    g.ty = Math.max(g.ty, ceilY + 17);
+    if (g.inv <= 0) {
+      burst(g, g.px, ceilY, 9, "#c9b18a");
+      damagePlayer(g);
+      if (!game) return;
+      gameFlash(g, "天井にぶつかった！");
+    }
+  }
   g.trail.unshift({ x: g.px, y: g.py });
   if (g.trail.length > 40) g.trail.length = 40;
   var opts = optionPositions(g);
@@ -6562,6 +6629,12 @@ function stepGame(g, dt) {
     if (!useLaser && g.wpn.double >= 2) { shot(g.px + 22, g.py - 8, 600, -175); shot(g.px + 22, g.py - 8, 600, 175); }
     if (!useLaser && g.wpn.double >= 3) { shot(g.px + 18, g.py - 8, 560, -320); shot(g.px + 18, g.py - 8, 560, 320); }
     for (var oi = 0; oi < opts.length; oi++) shot(opts[oi].x + 20, opts[oi].y - 6, 640, 0);
+    // マッチョ化で首が伸びると、口からも撃つ（究極マッチョ＋レーザー装備時は口からもレーザー）
+    if (muscleStage(g) >= 1) {
+      var mp = mouthPos(g);
+      if (useLaser && muscleStage(g) >= 4) shot(mp.x, mp.y, 780, 0, true);
+      else shot(mp.x, mp.y, 700, 0, false);
+    }
   }
   // 誘導ミサイル
   if (g.wpn.missile >= 1) {
@@ -6578,7 +6651,14 @@ function stepGame(g, dt) {
     if (g.spawnT <= 0) {
       g.spawnT = Math.max(0.5, 0.98 - g.stage * 0.02) * (0.75 + Math.random() * 0.6);
       var rk = Math.random();
-      spawnEnemy(g, rk < 0.12 ? "rush" : rk < 0.28 ? "sine" : rk < 0.38 ? "shooter" : rk < 0.45 ? "carrier" : rk < 0.51 ? "turret" : "fan");
+      var kind = rk < 0.13 ? "fan" : rk < 0.22 ? "rush" : rk < 0.33 ? "sine" : rk < 0.42 ? "weaver" : rk < 0.49 ? "diver" : rk < 0.58 ? "shooter" : rk < 0.69 ? "gunner" : rk < 0.76 ? "spread" : rk < 0.81 ? "sniper" : rk < 0.85 ? "orbiter" : rk < 0.90 ? "carrier" : rk < 0.95 ? "crawler" : rk < 0.98 ? "mine" : "turret";
+      if (g.stage < 2) { // ステージ1は射撃系を少し控えめに
+        if (kind === "gunner" || kind === "spread") kind = "shooter";
+        else if (kind === "sniper") kind = "fan";
+        else if (kind === "orbiter") kind = "sine";
+      }
+      if (kind === "diver") spawnEnemy(g, kind, g.w * (0.55 + Math.random() * 0.35), CEIL_H + 16);
+      else spawnEnemy(g, kind);
     }
     g.formT -= dt;
     if (g.formT <= 0) { g.formT = 5.4 + Math.random() * 2; spawnFormation(g); }
@@ -6658,7 +6738,7 @@ function stepGame(g, dt) {
         en.x -= en.spd * dt;
         if (en.x <= g.w - 118) { en.x = g.w - 118; en.entered = true; }
       } else {
-        en.y = g.h / 2 + Math.sin(g.t * 0.75) * (g.h * 0.27);
+        en.y = Math.max(CEIL_H + en.r + 2, Math.min(g.h - GROUND_H - en.r - 2, g.h / 2 + Math.sin(g.t * 0.75) * (g.h * 0.27)));
         en.x = g.w - 118 + Math.sin(g.t * 0.4) * 16;
         en.aimedT -= dt;
         if (en.aimedT <= 0) {
@@ -6682,8 +6762,19 @@ function stepGame(g, dt) {
           gameBeep(150, 0.14, "sawtooth", 0.04);
         }
         en.minionT -= dt;
-        if (en.minionT <= 0) { en.minionT = 4.2; if (g.enemies.length < 7) spawnEnemy(g, "fan", g.w + 40, en.y); }
+        if (en.minionT <= 0) {
+          en.minionT = 4.2;
+          if (g.enemies.length < 7) {
+            var mk = ["fan", "weaver", "rush", "crawler"][Math.floor(Math.random() * 4)];
+            if (mk === "crawler") spawnEnemy(g, mk, g.w + 40);
+            else spawnEnemy(g, mk, g.w + 40, en.y);
+          }
+        }
       }
+    } else if (en.kind === "diver" && en.mode === "dive") {
+      en.x += en.vx * dt;
+      en.y += en.vy * dt;
+      if (en.x < -50 || en.x > g.w + 90 || en.y < -70 || en.y > g.h + 70) { g.enemies.splice(k, 1); continue; }
     } else {
       en.x -= en.spd * dt;
       if (en.kind === "turret") {
@@ -6697,14 +6788,95 @@ function stepGame(g, dt) {
         }
       }
       if (en.kind === "sine") en.y = en.baseY + Math.sin(g.t * 3.1 + en.t) * 44;
+      if (en.kind === "weaver") {
+        var wph = (g.t * 2.1 + en.t) % 2;
+        var wtri = wph < 1 ? wph : 2 - wph;
+        en.y = Math.max(CEIL_H + 17, Math.min(g.h - GROUND_H - 17, en.baseY + (wtri - 0.5) * 112));
+      }
+      if (en.kind === "diver") {
+        // 上空から入り、タイミングを見て自機めがけて急降下する
+        en.y += 24 * dt;
+        en.diveT -= dt;
+        if (en.diveT <= 0) {
+          var da = Math.atan2((g.py - 8) - en.y, g.px - en.x);
+          en.vx = Math.cos(da) * 305; en.vy = Math.sin(da) * 305; en.ang = da; en.mode = "dive";
+          gameBeep(340, 0.08, "sawtooth", 0.025);
+        }
+      }
+      if (en.kind === "orbiter") {
+        en.ax -= 44 * dt;
+        en.x = en.ax + Math.cos(g.t * 2.6 + en.t) * 36;
+        en.y = en.ay + Math.sin(g.t * 2.6 + en.t) * 36;
+        en.shootT -= dt;
+        if (en.shootT <= 0 && en.x < g.w - 10 && en.x > g.px + 30) { en.shootT = 2.8 + Math.random(); enemyShoot(g, en, 140); }
+      }
       if (en.kind === "shooter") {
         if (en.x < g.w * 0.8) en.x += en.spd * 0.82 * dt;
         en.shootT -= dt;
         if (en.shootT <= 0 && en.x < g.w - 10) {
           en.shootT = 2.5 + Math.random() * 0.9;
-          var sa = Math.atan2((g.py - 10) - en.y, g.px - en.x);
-          var sv = 142 + g.stage * 4;
-          g.shots.push({ x: en.x - en.r, y: en.y, vx: Math.cos(sa) * sv, vy: Math.sin(sa) * sv });
+          enemyShoot(g, en, 142 + g.stage * 4);
+        }
+      }
+      if (en.kind === "gunner") {
+        // 3連射してくる敵
+        if (en.x < g.w * 0.82) en.x += en.spd * 0.8 * dt;
+        if (en.burst > 0) {
+          en.burstT -= dt;
+          if (en.burstT <= 0) { en.burstT = 0.15; en.burst--; enemyShoot(g, en, 178 + g.stage * 4); }
+        } else {
+          en.shootT -= dt;
+          if (en.shootT <= 0 && en.x < g.w - 10) { en.shootT = 2.3 + Math.random() * 0.8; en.burst = 3; en.burstT = 0; }
+        }
+      }
+      if (en.kind === "spread") {
+        // 3方向に玉をばらまく大型の敵
+        if (en.x < g.w * 0.78) en.x += en.spd * 0.7 * dt;
+        en.shootT -= dt;
+        if (en.shootT <= 0 && en.x < g.w - 10) {
+          en.shootT = 2.4 + Math.random() * 0.7;
+          var ba2 = Math.atan2((g.py - 10) - en.y, g.px - en.x);
+          [-0.3, 0, 0.3].forEach(function (dda) {
+            g.shots.push({ x: en.x - en.r, y: en.y, vx: Math.cos(ba2 + dda) * 155, vy: Math.sin(ba2 + dda) * 155 });
+          });
+          gameBeep(200, 0.08, "sawtooth", 0.025);
+        }
+      }
+      if (en.kind === "sniper") {
+        // 遠くから高速の狙撃弾を撃つ敵
+        if (en.x < g.w * 0.86) en.x += en.spd * 0.9 * dt;
+        en.shootT -= dt;
+        if (en.shootT <= 0 && en.x < g.w - 6) {
+          en.shootT = 2.7 + Math.random() * 0.7;
+          enemyShoot(g, en, 330);
+          gameBeep(320, 0.07, "sawtooth", 0.03);
+        }
+      }
+      if (en.kind === "crawler") {
+        // 地面（ときどき天井）を這う敵。地形の流れに乗り、ぴょんぴょん跳ねながら近づき、たまに撃つ
+        en.x -= 96 * dt;
+        var hopPh = (g.t * 0.9 + en.t) % 1.7;
+        var lift = hopPh < 0.45 ? Math.sin(hopPh / 0.45 * Math.PI) * 15 : 0;
+        en.y = en.ceil ? (CEIL_H + en.r - 2 + lift) : (g.h - GROUND_H - en.r + 2 - lift);
+        en.shootT -= dt;
+        if (en.shootT <= 0 && en.x < g.w - 10 && en.x > g.px + 10) {
+          en.shootT = 3.1 + Math.random() * 1.2;
+          enemyShoot(g, en, 138);
+        }
+      }
+      if (en.kind === "mine") {
+        // ゆっくり漂う機雷。自機が近づくと自爆して玉をばらまく
+        en.y = en.baseY + Math.sin(g.t * 2 + en.t) * 10;
+        var mdx = en.x - g.px, mdy = en.y - (g.py - 8);
+        if (mdx * mdx + mdy * mdy < 54 * 54) {
+          g.enemies.splice(k, 1);
+          burst(g, en.x, en.y, 16, "#ff9a5c");
+          for (var m2 = 0; m2 < 6; m2++) {
+            var ma2 = 6.283 * m2 / 6 + en.t;
+            g.shots.push({ x: en.x, y: en.y, vx: Math.cos(ma2) * 120, vy: Math.sin(ma2) * 120 });
+          }
+          gameBeep(140, 0.2, "sawtooth", 0.05);
+          continue;
         }
       }
       if (en.x < -50) { g.enemies.splice(k, 1); continue; }
@@ -6741,6 +6913,7 @@ function stepGame(g, dt) {
     it.t += dt;
     it.x -= 92 * dt;
     it.y += Math.sin(it.t * 4) * 12 * dt;
+    if (Math.random() < 0.35) g.parts.push({ x: it.x + (Math.random() * 16 - 8), y: it.y + (Math.random() * 12 - 6), vx: -20, vy: -12, life: 0.3, max: 0.3, r: 1.7, color: "#ffd76a" });
     if (it.x < -20) { g.items.splice(ci, 1); continue; }
     var idx = it.x - g.px, idy = it.y - (g.py - 8);
     if (idx * idx + idy * idy < 34 * 34) {
@@ -6789,6 +6962,35 @@ function drawPlayer(ctx, x, y, scale, tilt, t, alpha) {
   ctx.translate(x, y - 8 + Math.sin(t * 5) * 1.2);
   ctx.rotate((tilt || 0) * 0.7);
   var s = scale;
+  var pw = DRAW_PW || 0;
+  var neck = pw * 7 * s;
+  var mf = 0.65 + pw * 0.38;
+  // マッチョオーラ（段階2以上で金色に光る）
+  if (pw >= 2) {
+    var auraR = (46 + pw * 7 + Math.sin(t * 7) * 3) * s;
+    var ag = ctx.createRadialGradient(0, 0, 4, 0, 0, auraR);
+    ag.addColorStop(0, "rgba(255, 190, 60, 0.34)");
+    ag.addColorStop(1, "rgba(255, 120, 40, 0)");
+    ctx.fillStyle = ag;
+    ctx.beginPath(); ctx.arc(0, 0, auraR, 0, 6.29); ctx.fill();
+  }
+  // たくましい腕・肩・胸（段階1以上）：パワーが上がるほど太くなる
+  if (pw >= 1) {
+    ctx.fillStyle = "#f6cf9a"; ctx.strokeStyle = "#cf9455"; ctx.lineWidth = 1.8 * s;
+    if (pw >= 2) {
+      ctx.beginPath();
+      ctx.moveTo(-13 * s, 0); ctx.lineTo(13 * s, 0); ctx.lineTo(9 * s, 13 * s); ctx.lineTo(-9 * s, 13 * s);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(-19 * s, -9 * s, (5.5 + pw * 1.8) * s, 0, 6.29); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(19 * s, -9 * s, (5.5 + pw * 1.8) * s, 0, 6.29); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.translate(-27 * s, -5 * s); ctx.rotate(0.45);
+    ctx.beginPath(); ctx.ellipse(0, 0, 6 * mf * s, 11 * mf * s, 0, 0, 6.29); ctx.fill(); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.translate(27 * s, -5 * s); ctx.rotate(-0.45);
+    ctx.beginPath(); ctx.ellipse(0, 0, 6 * mf * s, 11 * mf * s, 0, 0, 6.29); ctx.fill(); ctx.stroke(); ctx.restore();
+    ctx.beginPath(); ctx.arc(-31 * s, -16 * s - neck * 0.2, 6 * mf * s, 0, 6.29); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(31 * s, -16 * s - neck * 0.2, 6 * mf * s, 0, 6.29); ctx.fill(); ctx.stroke();
+  }
   // エンジンの炎
   var flame = (9 + Math.random() * 6) * s;
   ctx.fillStyle = "#f59e0b";
@@ -6807,16 +7009,28 @@ function drawPlayer(ctx, x, y, scale, tilt, t, alpha) {
   ctx.beginPath();
   ctx.moveTo(-14 * s, 8 * s); ctx.lineTo(-28 * s, 19 * s); ctx.lineTo(-24 * s, 5 * s);
   ctx.closePath(); ctx.fill();
+  // 首（パワー段階に応じて伸びて太くなる。口の位置も一緒に上がる）
+  if (neck > 0) {
+    var nw = (5 + pw * 1.7) * s;
+    ctx.fillStyle = "#f6cf9a"; ctx.strokeStyle = "#cf9455"; ctx.lineWidth = 1.8 * s;
+    if (pw >= 2) {
+      ctx.beginPath();
+      ctx.moveTo(1 * s - nw * 1.8, -6 * s); ctx.lineTo(1 * s + nw * 1.8, -6 * s); ctx.lineTo(1 * s, -14 * s - neck * 0.5);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillRect(1 * s - nw / 2, -15 * s - neck, nw, neck + 7 * s);
+    ctx.strokeRect(1 * s - nw / 2, -15 * s - neck, nw, neck + 7 * s);
+  }
   // あんこ（画像の頭〜肩だけを切り抜いて乗せる。下半分は船体に隠れる＝乗っている見た目）
   if (ankoReady) {
     var iw = ankoImg.naturalWidth, ih = ankoImg.naturalHeight;
     var csw = iw * 0.52, csx = (iw - csw) / 2, csy = ih * 0.01;
     var dd = 27 * s;
-    ctx.drawImage(ankoImg, csx, csy, csw, csw, -dd / 2 + 1 * s, -29 * s, dd, dd);
+    ctx.drawImage(ankoImg, csx, csy, csw, csw, -dd / 2 + 1 * s, -29 * s - neck, dd, dd);
   } else {
     ctx.save();
     ctx.scale(0.34 * s, 0.34 * s);
-    ctx.translate(0, 6);
+    ctx.translate(0, 6 - pw * 20);
     drawAnko(ctx, 0, 0, 0, t);
     ctx.restore();
   }
@@ -6838,9 +7052,10 @@ function drawPlayer(ctx, x, y, scale, tilt, t, alpha) {
   ctx.restore();
 }
 function drawEnemy(ctx, e, t) {
-  var colors = { fan: "#6d6486", sine: "#86548f", rush: "#4d6f92", shooter: "#7a4a3a", carrier: "#c46a1b", boss: "#4c3a6e" };
+  var colors = { fan: "#6d6486", sine: "#86548f", rush: "#4d6f92", shooter: "#7a4a3a", carrier: "#c46a1b", boss: "#4c3a6e", weaver: "#3f8f66", diver: "#b03a4e", orbiter: "#2e6f8e", gunner: "#93355e", spread: "#7d6a24", sniper: "#3a4a8f", crawler: "#6b4a2f", mine: "#3c3f4a" };
   ctx.save();
   ctx.translate(e.x, e.y);
+  if (e.kind === "diver" && e.mode === "dive") ctx.rotate((e.ang || 0) + Math.PI);
   if (e.kind === "turret") {
     // 地上砲台：台座＋ドーム＋砲身
     ctx.fillStyle = "#5a4a3a";
@@ -6857,6 +7072,50 @@ function drawEnemy(ctx, e, t) {
     ctx.fillRect(e.x - e.r, e.y - e.r - 13, e.r * 2, 5);
     ctx.fillStyle = tpct > 0.45 ? "#7dd87d" : "#f08a7d";
     ctx.fillRect(e.x - e.r, e.y - e.r - 13, e.r * 2 * tpct, 5);
+    return;
+  }
+  if (e.kind === "crawler") {
+    // 地面・天井を這う敵：平たい体＋あし＋大きな目
+    var flip = e.ceil ? -1 : 1;
+    ctx.strokeStyle = "#3a2817"; ctx.lineWidth = 2.5;
+    for (var li = 0; li < 3; li++) {
+      var lx = -e.r * 0.7 + li * e.r * 0.7;
+      var lsw = Math.sin(t * 11 + li * 2.1 + e.t) * 3;
+      ctx.beginPath(); ctx.moveTo(lx, flip * e.r * 0.45); ctx.lineTo(lx + lsw, flip * (e.r + 4)); ctx.stroke();
+    }
+    ctx.fillStyle = colors.crawler;
+    ctx.strokeStyle = "rgba(10,10,25,0.4)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(0, 0, e.r * 1.25, e.r * 0.74, 0, 0, 6.29); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#8a6238";
+    ctx.beginPath(); ctx.ellipse(2, -flip * 2, e.r * 0.8, e.r * 0.4, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(-e.r * 0.45, -flip * e.r * 0.28, e.r * 0.3, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#221c33";
+    ctx.beginPath(); ctx.arc(-e.r * 0.55, -flip * e.r * 0.28, e.r * 0.15, 0, 6.29); ctx.fill();
+    ctx.restore();
+    var cpct = Math.max(0, e.hp / e.maxHp);
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.fillRect(e.x - e.r, e.y - e.r - 13, e.r * 2, 5);
+    ctx.fillStyle = cpct > 0.45 ? "#7dd87d" : "#f08a7d";
+    ctx.fillRect(e.x - e.r, e.y - e.r - 13, e.r * 2 * cpct, 5);
+    return;
+  }
+  if (e.kind === "mine") {
+    // トゲトゲの機雷。中心が点滅する
+    ctx.save();
+    ctx.rotate(t * 0.8 + e.t);
+    ctx.strokeStyle = "#22242e"; ctx.lineWidth = 3.5;
+    for (var si = 0; si < 8; si++) {
+      var sa2 = 6.283 * si / 8;
+      ctx.beginPath(); ctx.moveTo(Math.cos(sa2) * e.r * 0.6, Math.sin(sa2) * e.r * 0.6); ctx.lineTo(Math.cos(sa2) * (e.r + 5), Math.sin(sa2) * (e.r + 5)); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.fillStyle = colors.mine;
+    ctx.strokeStyle = "rgba(10,10,25,0.45)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, e.r * 0.88, 0, 6.29); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = Math.sin(t * 6 + e.t) > 0 ? "#ff5da2" : "#ffd76a";
+    ctx.beginPath(); ctx.arc(0, 0, 5, 0, 6.29); ctx.fill();
+    ctx.restore();
     return;
   }
   var wob = 1 + Math.sin(t * 5 + e.t) * 0.05;
@@ -6876,6 +7135,48 @@ function drawEnemy(ctx, e, t) {
     ctx.fillStyle = "#ffd76a";
     ctx.beginPath(); ctx.arc(-6, 0, e.r * 0.16, 0, 6.29); ctx.fill();
   }
+  if (e.kind === "rush") {
+    ctx.fillStyle = "#7fa8cc";
+    ctx.beginPath(); ctx.moveTo(-e.r * 0.7, -5); ctx.lineTo(-e.r - 9, 0); ctx.lineTo(-e.r * 0.7, 5); ctx.closePath(); ctx.fill();
+  }
+  if (e.kind === "weaver") {
+    ctx.fillStyle = "#2c6b47";
+    ctx.beginPath(); ctx.moveTo(-2, -e.r * 0.7); ctx.lineTo(7, -e.r - 7); ctx.lineTo(10, -e.r * 0.5); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-2, e.r * 0.7); ctx.lineTo(7, e.r + 7); ctx.lineTo(10, e.r * 0.5); ctx.closePath(); ctx.fill();
+  }
+  if (e.kind === "diver") {
+    ctx.fillStyle = "#7e2436";
+    ctx.beginPath(); ctx.moveTo(e.r * 0.5, 0); ctx.lineTo(e.r + 10, -6); ctx.lineTo(e.r + 10, 6); ctx.closePath(); ctx.fill();
+  }
+  if (e.kind === "orbiter") {
+    ctx.strokeStyle = "#9fd4e8"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, e.r + 7, 0, 6.29); ctx.stroke();
+    ctx.fillStyle = "#ffd76a";
+    ctx.beginPath(); ctx.arc(Math.cos(t * 2.6 + e.t) * (e.r + 7), Math.sin(t * 2.6 + e.t) * (e.r + 7), 3.5, 0, 6.29); ctx.fill();
+  }
+  if (e.kind === "gunner") {
+    ctx.strokeStyle = "#2c1420"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-e.r * 0.5, -5); ctx.lineTo(-e.r - 8, -5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-e.r * 0.5, 5); ctx.lineTo(-e.r - 8, 5); ctx.stroke();
+    ctx.fillStyle = "#ff5da2";
+    ctx.beginPath(); ctx.arc(0, 0, 4, 0, 6.29); ctx.fill();
+  }
+  if (e.kind === "spread") {
+    ctx.strokeStyle = "#241d08"; ctx.lineWidth = 4;
+    [-0.32, 0, 0.32].forEach(function (ba3) {
+      ctx.beginPath(); ctx.moveTo(-e.r * 0.4, 0); ctx.lineTo(-e.r * 0.4 - Math.cos(ba3) * 13, Math.sin(ba3) * 13); ctx.stroke();
+    });
+    ctx.fillStyle = "#ffb84d";
+    ctx.beginPath(); ctx.arc(2, -2, 5, 0, 6.29); ctx.fill();
+  }
+  if (e.kind === "sniper") {
+    ctx.strokeStyle = "#141c38"; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(-e.r * 0.5, 0); ctx.lineTo(-e.r - 13, 0); ctx.stroke();
+    if (e.shootT < 0.6) {
+      ctx.fillStyle = Math.sin(t * 18) > 0 ? "#ffd76a" : "#ff5da2";
+      ctx.beginPath(); ctx.arc(-e.r - 15, 0, 4, 0, 6.29); ctx.fill();
+    }
+  }
   ctx.fillStyle = "#fff";
   ctx.beginPath(); ctx.arc(-e.r * 0.3, -e.r * 0.05, e.r * 0.19, 0, 6.29); ctx.fill();
   ctx.beginPath(); ctx.arc(e.r * 0.38, -e.r * 0.05, e.r * 0.19, 0, 6.29); ctx.fill();
@@ -6893,11 +7194,13 @@ function drawEnemy(ctx, e, t) {
     ctx.fillRect(e.x - e.r, e.y - e.r - 13, e.r * 2 * pct, 5);
   }
 }
+var DRAW_PW = 0; // drawPlayerが参照する現在のマッチョ段階（drawGameで毎フレーム設定）
 function drawGame(g) {
   var cv = gameCanvasEl();
   if (!cv) return;
   var ctx = cv.getContext("2d");
   var w = g.w, h = g.h, th = g.theme;
+  DRAW_PW = muscleStage(g);
   ctx.save();
   if (g.shakeT > 0) ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
   var grad = ctx.createLinearGradient(0, 0, 0, h);
@@ -6925,14 +7228,24 @@ function drawGame(g) {
   }
   ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
   ctx.globalAlpha = 1;
-  // 地面
-  ctx.fillStyle = th.ground;
-  ctx.fillRect(0, h - 24, w, 24);
-  ctx.fillStyle = "rgba(255,255,255,0.14)";
+  // 地面と天井（当たるとダメージを受ける地形）
   var goff = -(g.scrollX % 46);
-  for (var gx = goff; gx < w; gx += 46) ctx.fillRect(gx, h - 24, 22, 4);
+  ctx.fillStyle = th.ground;
+  ctx.fillRect(0, h - GROUND_H, w, GROUND_H);
+  ctx.fillRect(0, 0, w, CEIL_H);
+  ctx.fillStyle = "rgba(255,255,255,0.13)";
+  for (var gx = goff; gx < w; gx += 46) {
+    ctx.fillRect(gx, h - GROUND_H + 3, 22, 4);
+    ctx.fillRect(gx, CEIL_H - 7, 22, 4);
+  }
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
+  for (var bx = goff; bx < w; bx += 46) {
+    ctx.beginPath(); ctx.moveTo(bx, h - GROUND_H); ctx.lineTo(bx + 11, h - 5); ctx.lineTo(bx + 22, h - GROUND_H); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(bx, CEIL_H); ctx.lineTo(bx + 11, 5); ctx.lineTo(bx + 22, CEIL_H); ctx.closePath(); ctx.fill();
+  }
   ctx.fillStyle = th.accent;
-  ctx.fillRect(0, h - 26, w, 2);
+  ctx.fillRect(0, h - GROUND_H, w, 2);
+  ctx.fillRect(0, CEIL_H - 2, w, 2);
   // カプセル
   g.items.forEach(function (it) {
     ctx.save();
@@ -7002,6 +7315,24 @@ function drawGame(g) {
     ctx.fillStyle = "rgba(255, 241, 199, " + Math.min(0.8, g.bombT * 1.7) + ")";
     ctx.fillRect(0, 0, w, h);
   }
+  // パワーアップの衝撃波リング＋「POWER UP!」
+  if (g.puT > 0) {
+    var pr2 = (0.7 - g.puT) / 0.7;
+    ctx.strokeStyle = "rgba(255, 215, 106, " + (0.85 * (1 - pr2)) + ")";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(g.px, g.py - 8, 16 + pr2 * 95, 0, 6.29); ctx.stroke();
+    ctx.strokeStyle = "rgba(255, 255, 255, " + (0.6 * (1 - pr2)) + ")";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(g.px, g.py - 8, 10 + pr2 * 60, 0, 6.29); ctx.stroke();
+    if (g.puT > 0.45) {
+      ctx.fillStyle = "rgba(255, 244, 200, " + ((g.puT - 0.45) * 0.9) + ")";
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.font = "900 25px 'Zen Maru Gothic', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(255, 215, 106, " + (1 - pr2 * 0.5) + ")";
+    ctx.fillText("POWER UP!", g.px, g.py - 54 - pr2 * 16);
+  }
   // ステージ開始バナー
   if (g.introT > 0) {
     ctx.fillStyle = "rgba(8,10,24,0.45)";
@@ -7012,7 +7343,7 @@ function drawGame(g) {
     ctx.fillText("STAGE " + g.stage, w / 2, h * 0.3 + 36);
     ctx.font = "700 15px sans-serif";
     ctx.fillStyle = th.accent;
-    ctx.fillText(g.theme.name + (g.bossStage ? " ― ボス面" : "") + "　ノルマ " + g.quota + "体", w / 2, h * 0.3 + 60);
+    ctx.fillText(g.theme.name + "　ノルマ " + g.quota + "体 → ボス戦", w / 2, h * 0.3 + 60);
   }
   if (g.hp === 1 && !g.ending) {
     ctx.strokeStyle = "rgba(240,80,60," + (0.35 + 0.25 * Math.sin(g.t * 6)) + ")";
@@ -7045,7 +7376,7 @@ function updateGameHUD() {
   var st = $("g-status");
   var stageEl = $("g-stage");
   if (!game) {
-    $("g-count").textContent = "STAGE " + (gameRec.stage || 1) + " ・ ノルマ " + stageQuota(gameRec.stage || 1) + "体";
+    $("g-count").textContent = "STAGE " + (gameRec.stage || 1) + " ・ ノルマ " + stageQuota(gameRec.stage || 1) + "体＋ボス";
     $("g-bar").style.width = "0%";
     $("g-hearts").textContent = "♥♥♥";
     if (st) { st.textContent = ""; st.className = ""; }
@@ -7085,7 +7416,6 @@ function updateGameHUD() {
   }
 }
 function showGamePanel(name) {
-  $("g-panel-start").classList.toggle("hidden", name !== "start");
   $("g-panel-over").classList.toggle("hidden", name !== "over");
   $("g-panel-clear").classList.toggle("hidden", name !== "clear");
 }
@@ -7112,25 +7442,31 @@ function drawGameIdle() {
   ctx.fillText("シューティング", s.w / 2, s.h * 0.16 + 32);
 }
 function gameFullscreenEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+function lockGameLandscape() {
+  try {
+    if (screen.orientation && screen.orientation.lock) {
+      var lp = screen.orientation.lock("landscape");
+      if (lp && lp.catch) lp.catch(function () {});
+    }
+  } catch (e) {}
+}
+/* 強制横向き全画面：Fullscreen APIを試み、成功したら向きを横に固定する。
+   APIが使えない環境（iframe制限・iPhone等）でも、CSSで画面ごと90度回転させて横向き全画面にする */
 function enterGameFullscreen() {
   try {
-    if (gameFullscreenEl()) return;
-    var el = $("screen-game");
-    if (!el) return;
-    var p = null;
-    if (el.requestFullscreen) {
-      try { p = el.requestFullscreen({ navigationUI: "hide" }); } catch (e) { p = el.requestFullscreen(); }
-    } else if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); }
-    if (p && p.then) p.then(function () {
-      // 横向き全画面で遊べるよう、対応端末では横向きに固定を試みる（失敗してもそのまま続行）
+    if (gameFullscreenEl()) { lockGameLandscape(); return; }
+    function attempt(target) {
+      if (!target) return Promise.reject(new Error("no target"));
+      var fn = target.requestFullscreen || target.webkitRequestFullscreen;
+      if (!fn) return Promise.reject(new Error("no fullscreen api"));
       try {
-        if (screen.orientation && screen.orientation.lock) {
-          var lp = screen.orientation.lock("landscape");
-          if (lp && lp.catch) lp.catch(function () {});
-        }
-      } catch (e) {}
+        var r = fn.call(target);
+        return (r && r.then) ? r : Promise.resolve();
+      } catch (e) { return Promise.reject(e); }
+    }
+    attempt($("screen-game")).then(lockGameLandscape).catch(function () {
+      attempt(document.documentElement).then(lockGameLandscape).catch(function () {});
     });
-    if (p && p.catch) p.catch(function () {});
   } catch (e) {}
 }
 function exitGameFullscreen() {
@@ -7138,8 +7474,10 @@ function exitGameFullscreen() {
     if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
   } catch (e) {}
   try {
-    if (gameFullscreenEl() && document.exitFullscreen) document.exitFullscreen().catch(function () {});
-    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    if (gameFullscreenEl() && document.exitFullscreen) {
+      var ep = document.exitFullscreen();
+      if (ep && ep.catch) ep.catch(function () {});
+    } else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
   } catch (e) {}
 }
 function toggleGameFullscreen() {
@@ -7148,22 +7486,25 @@ function toggleGameFullscreen() {
 function syncFsBtn() {
   var b = $("btn-g-fs");
   if (b) b.textContent = gameFullscreenEl() ? "⛶ もどす" : "⛶ 全画面";
+  setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 80);
 }
 document.addEventListener("fullscreenchange", syncFsBtn);
 document.addEventListener("webkitfullscreenchange", syncFsBtn);
 function openGame() {
   document.body.classList.add("game-on");
-  game = null;
   show("screen-game");
   enterGameFullscreen();
-  requestAnimationFrame(function () {
+  // 説明パネルはなし：開いたらそのまま即スタート（カギが必要なときだけ問題パネルを出す）
+  if (gameRec.gate) {
+    game = null;
     sizeGameCanvas();
     drawGameIdle();
     updateGameHUD();
-    if (gameRec.gate) showGatePanel(null);
-    else showGamePanel("start");
-    refreshGame();
-  });
+    showGatePanel(null);
+  } else {
+    startGame();
+  }
+  refreshGame();
 }
 function startGame() {
   enterGameFullscreen();
@@ -7206,7 +7547,7 @@ function finishClear() {
   updateGameHUD();
   showGamePanel("clear");
   $("g-clear-main").textContent = newly ? ("ステージ" + clearedStage + " クリア！ 10円ゲット！") : ("ステージ" + clearedStage + " クリア！");
-  $("g-clear-sub").textContent = (newly ? "今日の分の10円が、累計お小遣いに加わりました。" : "今日の10円はゲット済み（1日1クリアまで）。") + " " + clearKills + "体たおして " + clearScore + "点。つぎはステージ" + (clearedStage + 1) + ((clearedStage + 1) % 3 === 0 ? "（ボス面）" : "") + "です。";
+  $("g-clear-sub").textContent = (newly ? "今日の分の10円が、累計お小遣いに加わりました。" : "今日の10円はゲット済み（1日1クリアまで）。") + " " + clearKills + "体たおしてボスも倒した！ " + clearScore + "点。つぎのステージ" + (clearedStage + 1) + " にもボスが待っています。";
   refreshGame();
   refreshTotal();
   try { trySync(); } catch (e) {}
@@ -7332,7 +7673,6 @@ function gameGoHome() {
   if (typeof refreshPast === "function") refreshPast();
   if (typeof refreshPastDaily === "function") refreshPastDaily();
 }
-$("btn-g-start").addEventListener("click", startGame);
 $("btn-g-fs").addEventListener("click", toggleGameFullscreen);
 $("btn-g-gate").addEventListener("click", startGate);
 $("btn-gq-retry-q").addEventListener("click", startGate);
@@ -7352,6 +7692,13 @@ $("btn-g-bomb").addEventListener("click", useBomb);
   var DRAG_GAIN = 1.35; // 指の動きより少し大きく動かして速く感じるようにする
   function stagePos(ev) {
     var r = stage.getBoundingClientRect();
+    // 縦持ち時はゲーム画面が90度回転しているので、指の位置を画面内の座標に変換する
+    if (window.matchMedia("(orientation: portrait)").matches) {
+      var W = stage.clientWidth, H = stage.clientHeight;
+      var vx = (ev.clientX - r.left) - r.width / 2;
+      var vy = (ev.clientY - r.top) - r.height / 2;
+      return { x: W / 2 + vy, y: H / 2 - vx };
+    }
     return { x: ev.clientX - r.left, y: ev.clientY - r.top };
   }
   stage.addEventListener("pointerdown", function (ev) {
@@ -7393,18 +7740,20 @@ $("btn-g-bomb").addEventListener("click", useBomb);
   window.addEventListener("keyup", function (ev) {
     if (KEYMAP[ev.code] && game) game.keys[KEYMAP[ev.code]] = false;
   });
-  window.addEventListener("resize", function () {
+  function onGameResize() {
     if (!document.body.classList.contains("game-on")) return;
     var s = sizeGameCanvas();
     if (!s) return;
     if (game) {
       game.w = s.w; game.h = s.h;
-      game.px = Math.min(game.px, s.w * 0.74); game.py = Math.min(game.py, s.h - 34);
-      game.tx = Math.min(game.tx, s.w * 0.74); game.ty = Math.min(game.ty, s.h - 34);
+      game.px = Math.min(game.px, s.w * 0.74); game.py = Math.max(CEIL_H + 18, Math.min(game.py, s.h - GROUND_H - 2));
+      game.tx = Math.min(game.tx, s.w * 0.74); game.ty = Math.max(4, Math.min(game.ty, s.h - 4));
       if (!game.running) drawGameIdle();
       else drawGame(game);
     } else drawGameIdle();
-  });
+  }
+  window.addEventListener("resize", onGameResize);
+  window.addEventListener("orientationchange", function () { setTimeout(onGameResize, 80); });
 })();
 
 /* ================= 漢字の読み（お小遣い稼ぎコーナー追加分） =================
