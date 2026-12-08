@@ -414,13 +414,14 @@
       }
       body.game-on #screen-game .game-panel .note { color: #a9b4bc; }
       body.game-on #screen-game .btn-ghost { background: #232946; color: #eef1f3; border-color: #4a5480; }
-      #g-rotate {
-        display: none; position: fixed; inset: 0; z-index: 95; background: #0b0e1d; color: #fff;
-        flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 24px;
+      /* 縦持ちのときはゲーム画面ごと90度回して表示し、縦持ちのまま横画面で遊べるようにする */
+      @media (orientation: portrait) {
+        body.game-on #screen-game {
+          inset: auto; left: 50%; top: 50%;
+          width: 100vh; width: 100dvh; height: 100vw; height: 100dvw;
+          transform: translate(-50%, -50%) rotate(90deg);
+        }
       }
-      #g-rotate .rot-big { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 26px; }
-      #g-rotate .rot-phone { font-size: 52px; display: inline-block; transform: rotate(90deg); }
-      @media (orientation: portrait) { body.game-on #g-rotate { display: flex; } }
       /* グラディウス風パワーアップゲージ */
       .g-gauge-row { display: flex; align-items: stretch; gap: 8px; margin-top: 8px; }
       .g-gauge { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
@@ -1117,12 +1118,6 @@
           </div>
           <button id="btn-g-power" type="button">パワー<br />アップ</button>
         </div>
-        <div id="g-rotate">
-          <span class="rot-phone"><svg width="34" height="56" viewBox="0 0 34 56" fill="none" aria-hidden="true"><rect x="2" y="2" width="30" height="52" rx="6" stroke="#ffd76a" stroke-width="3"/><line x1="13" y1="47" x2="21" y2="47" stroke="#ffd76a" stroke-width="3" stroke-linecap="round"/></svg></span>
-          <span class="rot-big">横にしてください</span>
-          <span>このゲームは横持ち専用です。スマホを横向きにすると始まります。</span>
-        </div>
-
         <div class="game-panel" id="g-panel-start">
           <h3>マッチョあんこ シューティング</h3>
           <p>ドラッグでマッチョあんこを動かすと、自動で玉を打ちます。敵をたおしてステージのノルマを達成すればクリア。クリアごとに次のステージへ進み、<b>3面ごとにボス</b>が出ます。報酬 <b>10円</b>は<b>1日1クリアまで</b>。</p>
@@ -6218,7 +6213,7 @@ function refreshGame() {
   row.appendChild(head);
   var desc = document.createElement("p");
   desc.className = "bonus-desc";
-  desc.textContent = "横持ち専用の本格横スクロールシューティング。ステージをクリアするごとに次の面へ進み、3面ごとにボスが出ます。報酬10円は1日1クリアまで。カプセルを集めてゲージを光らせ、パワーアップボタンで強化（スピード／誘導ミサイル／ダブル／レーザー／分身／バリア）。やられたら再チャレンジのカギに問題1問正解が必要です。";
+  desc.textContent = "本格横スクロールシューティング。縦持ちでも画面が横向きに回って遊べます。ステージをクリアするごとに次の面へ進み、3面ごとにボスが出ます。報酬10円は1日1クリアまで。カプセルを集めてゲージを光らせ、パワーアップボタンで強化（スピード／誘導ミサイル／ダブル／レーザー／分身／バリア）。やられたら再チャレンジのカギに問題1問正解が必要です。";
   row.appendChild(desc);
   var b = document.createElement("button");
   b.className = "btn btn-primary btn-small";
@@ -6853,7 +6848,7 @@ function gameLoop(ts) {
   if (!g.last) g.last = ts;
   var dt = Math.min(0.033, (ts - g.last) / 1000 || 0.016);
   g.last = ts;
-  g.paused = window.innerHeight > window.innerWidth;
+  g.paused = false;
   if (!g.paused) {
     if (g.slowT > 0) { g.slowT -= dt; dt *= 0.3; }
     g.t += dt;
@@ -7144,8 +7139,16 @@ $("btn-g-power").addEventListener("click", activatePower);
   cv.addEventListener("pointermove", function (ev) {
     if (!game || !game.running || !game.pointing || !drag) return;
     ev.preventDefault();
-    game.tx = drag.px + (ev.clientX - drag.x) * 1.35;
-    game.ty = drag.py + (ev.clientY - drag.y) * 1.35;
+    var dx = (ev.clientX - drag.x) * 1.35;
+    var dy = (ev.clientY - drag.y) * 1.35;
+    if (window.innerHeight > window.innerWidth) {
+      // 縦持ち時は画面が90度回転表示されるので、指の動きを回転に合わせて変換する
+      game.tx = drag.px + dy;
+      game.ty = drag.py - dx;
+    } else {
+      game.tx = drag.px + dx;
+      game.ty = drag.py + dy;
+    }
   });
   function endPoint() { if (game) game.pointing = false; drag = null; }
   cv.addEventListener("pointerup", endPoint);
