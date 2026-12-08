@@ -427,19 +427,29 @@
       }
       .g-fs-btn:active { transform: scale(0.97); }
       /* 本物の全画面表示中もサイズ指定は上記（dvw/dvh・縦持ち時の回転）をそのまま使う */
-      /* 縦持ちでは遊ばせない：「横画面にしてね」の案内を全面に出して操作を止める（横向きにすると消える） */
+      /* 縦向きのまま始めても止めない：iPhoneやアプリ内ブラウザでは本体を横にしても
+         ビューポートが縦のまま切り替わらないことがあり、「横画面にしてね」で全面を
+         止めると二度と始まらなくなる。代わりに画面ごと90度回転させて横向きレイアウトにし、
+         案内は操作を邪魔しない小さな表示だけにする */
       .g-rotate-note { display: none; }
-      @media (orientation: portrait) {
-        body.game-on .g-rotate-note {
-          display: flex; position: fixed; inset: 0; z-index: 120;
-          flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-          background: rgba(9, 11, 24, 0.94); color: #eef1f3; text-align: center; padding: 24px;
-          touch-action: none;
-        }
+      body.game-on.game-rot .g-rotate-note {
+        display: flex; position: absolute; left: 50%; top: 64px; transform: translateX(-50%);
+        z-index: 30; flex-direction: row; align-items: center; gap: 8px;
+        background: rgba(9, 11, 24, 0.85); color: #eef1f3; text-align: center;
+        padding: 8px 18px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+        animation: rrHint 5s ease forwards;
       }
-      .g-rotate-note .rr-icon { font-size: 54px; line-height: 1; }
-      .g-rotate-note .rr-main { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 27px; margin: 0; }
-      .g-rotate-note .rr-sub { font-size: 15px; color: #a9b4bc; margin: 0; }
+      @keyframes rrHint { 0%, 72% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+      .g-rotate-note .rr-icon { font-size: 20px; line-height: 1; }
+      .g-rotate-note .rr-main { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 15.5px; margin: 0; }
+      .g-rotate-note .rr-sub { display: none; }
+      /* 縦向きビューポート用：ゲーム画面を90度回転させ、幅と高さを入れ替えて全面に広げる。
+         スマホを横に持てば、そのまま横画面として見える */
+      body.game-on.game-rot #screen-game {
+        inset: auto; left: 50%; top: 50%;
+        width: 100vh; height: 100vw; width: 100dvh; height: 100dvw;
+        transform: translate(-50%, -50%) rotate(90deg);
+      }
       /* 装備表示と必殺技ボタンはゲーム画面（ステージ）の中に重ねて置く。操作パッドの表示はなし：
          画面のどこを触っても、触った位置からの相対ドラッグで自機が動く */
       .g-powers {
@@ -8608,7 +8618,19 @@ function gameLoop(ts) {
   if (!g.last) g.last = ts;
   var dt = Math.min(0.033, (ts - g.last) / 1000 || 0.016);
   g.last = ts;
-  g.paused = !!(window.matchMedia && window.matchMedia("(orientation: portrait)").matches);
+  // 向きでは止めない：縦向きのときは画面ごと回転させて遊べる（game-rot）。
+  // iPhone等では本体を横にしても orientation が切り替わらないことがあり、止めると始まらなくなるため。
+  g.paused = false;
+  // 回転・リサイズのイベントを取りこぼしても、キャンバスの実サイズとずれていたら合わせ直す（iPhone対策）
+  var cvNow = gameCanvasEl();
+  if (cvNow && cvNow.clientWidth && cvNow.clientHeight && (cvNow.clientWidth !== g.w || cvNow.clientHeight !== g.h)) {
+    var sNow = sizeGameCanvas();
+    if (sNow) {
+      g.w = sNow.w; g.h = sNow.h;
+      g.px = Math.min(g.px, sNow.w * 0.74); g.py = Math.max(CEIL_H + 18, Math.min(g.py, sNow.h - GROUND_H - 2));
+      g.tx = Math.min(g.tx, sNow.w * 0.74); g.ty = Math.max(4, Math.min(g.ty, sNow.h - 4));
+    }
+  }
   if (!g.paused) {
     if (g.slowT > 0) { g.slowT -= dt; dt *= 0.3; }
     g.t += dt;
@@ -8719,9 +8741,24 @@ function syncFsBtn() {
 }
 document.addEventListener("fullscreenchange", syncFsBtn);
 document.addEventListener("webkitfullscreenchange", syncFsBtn);
+/* ビューポートが縦向きかどうかは matchMedia の orientation ではなく実際の幅・高さで見る
+   （iPhoneのアプリ内ブラウザでは orientation が切り替わらないことがあるため）。
+   縦向きなら game-rot を付けて、CSSでゲーム画面ごと90度回転させて横向きレイアウトにする */
+function gameViewportPortrait() {
+  var w = window.innerWidth || 0, h = window.innerHeight || 0;
+  if (window.visualViewport && window.visualViewport.width && window.visualViewport.height) {
+    w = window.visualViewport.width; h = window.visualViewport.height;
+  }
+  return w > 0 && h > 0 && w < h;
+}
+function syncGameRot() {
+  if (!document.body.classList.contains("game-on")) return;
+  document.body.classList.toggle("game-rot", gameViewportPortrait());
+}
 function openGame() {
   unlockGameAudio(); // 「あそぶ」ボタンのタップを起点に音声を解錠する（BGMが確実に鳴るように）
   document.body.classList.add("game-on");
+  syncGameRot();
   show("screen-game");
   enterGameFullscreen();
   // 説明パネルはなし：開いたらそのまま即スタート（カギが必要なときだけ問題パネルを出す）
@@ -8738,6 +8775,7 @@ function openGame() {
 }
 function startGame() {
   unlockGameAudio(); // ボタンのタップ起点で解錠してからBGMを開始する
+  syncGameRot();
   enterGameFullscreen();
   if (gameRec.gate) { showGatePanel(null); return; }
   if (gameTodayCleared()) {
@@ -8909,6 +8947,7 @@ function gameGoHome() {
   game = null;
   exitGameFullscreen();
   document.body.classList.remove("game-on");
+  document.body.classList.remove("game-rot");
   $("g-stage").classList.remove("pinch");
   show("screen-home");
   refreshHomeToday();
@@ -8943,7 +8982,15 @@ $("btn-g-bomb").addEventListener("click", useBomb);
   var DRAG_GAIN = 1.35; // 指の動きより少し大きく動かして速く感じるようにする
   function stagePos(ev) {
     var r = stage.getBoundingClientRect();
-    // 縦・横どちらの向きでも回転させないので、そのままの座標でよい
+    if (document.body.classList.contains("game-rot")) {
+      // 画面を90度回転させているとき：見た目の座標をステージ内の座標に戻す
+      // （回転後の見た目の幅＝レイアウト上の高さ、見た目の高さ＝レイアウト上の幅）
+      var rx = ev.clientX - r.left, ry = ev.clientY - r.top;
+      return {
+        x: r.height ? (ry / r.height) * stage.clientWidth : ry,
+        y: r.width ? ((r.width - rx) / r.width) * stage.clientHeight : rx
+      };
+    }
     return { x: ev.clientX - r.left, y: ev.clientY - r.top };
   }
   stage.addEventListener("pointerdown", function (ev) {
@@ -8987,6 +9034,7 @@ $("btn-g-bomb").addEventListener("click", useBomb);
   });
   function onGameResize() {
     if (!document.body.classList.contains("game-on")) return;
+    syncGameRot();
     var s = sizeGameCanvas();
     if (!s) return;
     if (game) {
@@ -8998,7 +9046,11 @@ $("btn-g-bomb").addEventListener("click", useBomb);
     } else drawGameIdle();
   }
   window.addEventListener("resize", onGameResize);
-  window.addEventListener("orientationchange", function () { setTimeout(onGameResize, 80); });
+  window.addEventListener("orientationchange", function () {
+    // iPhoneは回転後にビューポートが落ち着くまで時間がかかるので、間隔をあけて何度か合わせ直す
+    [80, 300, 600, 1000].forEach(function (ms) { setTimeout(onGameResize, ms); });
+  });
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", onGameResize);
 })();
 
 /* ================= 漢字の読み（お小遣い稼ぎコーナー追加分） =================
