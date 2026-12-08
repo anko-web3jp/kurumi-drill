@@ -450,6 +450,45 @@
       .past-words .pw { display: inline-block; white-space: nowrap; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 0 7px; margin: 1px 1px; line-height: 1.45; }
 .past-line { text-decoration: underline; text-decoration-thickness: 2.5px; text-underline-offset: 5px; font-weight: 700; }
 .past-line-tag { display: inline-block; font-size: 11px; font-weight: 900; color: var(--accent); vertical-align: super; margin-right: 2px; }
+      /* ---------- 計算メモ（落書きキャンバス） ---------- */
+      .scratch-wrap { margin-top: 18px; }
+      .scratch-toggle {
+        width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+        background: var(--surface); color: var(--ink);
+        border: 1.5px dashed var(--ink-soft); border-radius: 12px;
+        font-family: inherit; font-size: 15.5px; font-weight: 700;
+        padding: 11px 14px; min-height: 50px; cursor: pointer;
+      }
+      .scratch-toggle:active { background: var(--surface-2); }
+      .scratch-toggle .scratch-toggle-state { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+      .scratch-panel {
+        margin-top: 10px; border: 1.5px solid var(--line); border-radius: 12px;
+        background: var(--surface); overflow: hidden; box-shadow: var(--shadow);
+      }
+      .scratch-head {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        padding: 9px 10px; background: var(--surface-2); border-bottom: 1px solid var(--line);
+      }
+      .scratch-title { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 14.5px; margin-right: auto; }
+      .scratch-tool {
+        flex: none; font-family: inherit; font-size: 14px; font-weight: 700;
+        padding: 7px 14px; min-height: 42px; border-radius: 9px; cursor: pointer;
+        background: var(--surface); color: var(--ink); border: 1.5px solid var(--line);
+      }
+      .scratch-tool.danger { color: var(--bad); border-color: var(--bad); }
+      .scratch-tool:active { transform: scale(0.98); }
+      .scratch-canvas {
+        display: block; width: 100%; height: 280px;
+        touch-action: none; cursor: crosshair;
+        background-color: var(--surface);
+        background-image:
+          linear-gradient(var(--line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 28px 28px;
+        background-position: center top;
+      }
+      .scratch-note { margin: 0; padding: 7px 12px 9px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; background: var(--surface-2); border-top: 1px solid var(--line); }
+      @media (max-width: 480px) { .scratch-canvas { height: 240px; } }
       @media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
     </style>
   </head>
@@ -9408,6 +9447,200 @@ window.addEventListener("pagehide", function () { saveSession(); });
 document.addEventListener("visibilitychange", function () {
   if (document.visibilityState === "hidden") saveSession();
 });
+</script>
+<script>
+"use strict";
+(function () {
+  // 問題画面全般に「計算メモ（落書き）」を付ける。初期状態は閉じていて、ボタンで開閉する。
+  var TARGETS = [
+    { id: "screen-quiz" },
+    { id: "kj-quiz-area" },
+    { id: "screen-exam" },
+    { id: "screen-exam-review" },
+    { id: "screen-oni" },
+    { id: "screen-past" },
+    { id: "screen-pd" },
+    { id: "screen-past-review" }
+  ];
+
+  function penColor() {
+    try {
+      var v = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
+      return v || "#22303c";
+    } catch (e) { return "#22303c"; }
+  }
+
+  function createScratch(host) {
+    var wrap = document.createElement("div");
+    wrap.className = "scratch-wrap";
+
+    var toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "scratch-toggle";
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.innerHTML = '<span>計算メモをひらく</span><span class="scratch-toggle-state">落書きスペース</span>';
+
+    var panel = document.createElement("div");
+    panel.className = "scratch-panel hidden";
+
+    var head = document.createElement("div");
+    head.className = "scratch-head";
+    var title = document.createElement("span");
+    title.className = "scratch-title";
+    title.textContent = "計算メモ";
+    var undoBtn = document.createElement("button");
+    undoBtn.type = "button";
+    undoBtn.className = "scratch-tool";
+    undoBtn.textContent = "1つもどす";
+    var clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "scratch-tool danger";
+    clearBtn.textContent = "ぜんぶ消す";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "scratch-tool";
+    closeBtn.textContent = "とじる";
+    head.appendChild(title);
+    head.appendChild(undoBtn);
+    head.appendChild(clearBtn);
+    head.appendChild(closeBtn);
+
+    var canvas = document.createElement("canvas");
+    canvas.className = "scratch-canvas";
+    canvas.setAttribute("aria-label", "指で自由に書ける計算メモ");
+
+    var note = document.createElement("p");
+    note.className = "scratch-note";
+    note.textContent = "指やタッチペンで自由に書けます。計算の途中式や、資料のメモに使ってください。";
+
+    panel.appendChild(head);
+    panel.appendChild(canvas);
+    panel.appendChild(note);
+    wrap.appendChild(toggle);
+    wrap.appendChild(panel);
+    host.appendChild(wrap);
+
+    var ctx = canvas.getContext("2d");
+    var ready = false;
+    var drawing = false;
+    var lastX = 0, lastY = 0;
+    var undoStack = [];
+
+    function setupCanvas(preserve) {
+      var rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      var dpr = window.devicePixelRatio || 1;
+      var snapshot = null;
+      if (preserve && ready && canvas.width) {
+        snapshot = document.createElement("canvas");
+        snapshot.width = canvas.width;
+        snapshot.height = canvas.height;
+        snapshot.getContext("2d").drawImage(canvas, 0, 0);
+      }
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 2.8;
+      ctx.strokeStyle = penColor();
+      if (snapshot) ctx.drawImage(snapshot, 0, 0, rect.width, rect.height);
+      ready = true;
+    }
+
+    function setOpen(open) {
+      panel.classList.toggle("hidden", !open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.querySelector("span").textContent = open ? "計算メモをとじる" : "計算メモをひらく";
+      if (open) {
+        // 表示された直後でないと幅が取れないため、次のフレームで初期化する
+        requestAnimationFrame(function () { setupCanvas(ready); });
+      }
+    }
+
+    toggle.addEventListener("click", function () {
+      setOpen(panel.classList.contains("hidden"));
+    });
+    closeBtn.addEventListener("click", function () {
+      setOpen(false);
+      toggle.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+    clearBtn.addEventListener("click", function () {
+      if (!ready) return;
+      pushUndo();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+    undoBtn.addEventListener("click", function () {
+      if (!undoStack.length || !ready) return;
+      var url = undoStack.pop();
+      var rect = canvas.getBoundingClientRect();
+      var img = new Image();
+      img.onload = function () {
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        if (url) ctx.drawImage(img, 0, 0, rect.width, rect.height);
+      };
+      if (url) img.src = url;
+      else ctx.clearRect(0, 0, rect.width, rect.height);
+    });
+
+    function pushUndo() {
+      try {
+        undoStack.push(canvas.width ? canvas.toDataURL() : "");
+        if (undoStack.length > 25) undoStack.shift();
+      } catch (e) {}
+    }
+
+    function pos(ev) {
+      var rect = canvas.getBoundingClientRect();
+      return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+    }
+
+    canvas.addEventListener("pointerdown", function (ev) {
+      if (!ready) setupCanvas(false);
+      ev.preventDefault();
+      try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+      pushUndo();
+      ctx.strokeStyle = penColor();
+      drawing = true;
+      var p = pos(ev);
+      lastX = p.x; lastY = p.y;
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(lastX + 0.1, lastY + 0.1);
+      ctx.stroke();
+    });
+    canvas.addEventListener("pointermove", function (ev) {
+      if (!drawing) return;
+      ev.preventDefault();
+      var p = pos(ev);
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      lastX = p.x; lastY = p.y;
+    });
+    function endDraw(ev) {
+      if (!drawing) return;
+      drawing = false;
+      try { canvas.releasePointerCapture(ev.pointerId); } catch (e) {}
+    }
+    canvas.addEventListener("pointerup", endDraw);
+    canvas.addEventListener("pointercancel", endDraw);
+    canvas.addEventListener("pointerleave", function () { drawing = false; });
+
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      if (panel.classList.contains("hidden") || !ready) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { setupCanvas(true); }, 180);
+    });
+  }
+
+  TARGETS.forEach(function (t) {
+    var host = document.getElementById(t.id);
+    if (host) createScratch(host);
+  });
+})();
 </script>
 </body>
 </html>
