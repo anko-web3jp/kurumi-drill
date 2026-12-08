@@ -426,6 +426,11 @@
         background: #232946; color: #eef1f3; border: 1.5px solid #4a5480;
       }
       .g-fs-btn:active { transform: scale(0.97); }
+      .g-track {
+        font-size: 12.5px; font-weight: 700; color: #cfe9f5; white-space: nowrap;
+        background: rgba(23, 27, 49, 0.78); border: 1px solid rgba(74, 84, 128, 0.8);
+        border-radius: 999px; padding: 2px 10px;
+      }
       /* 本物の全画面表示中もサイズ指定は上記（dvw/dvh・縦持ち時の回転）をそのまま使う */
       /* 縦向きのまま始めても止めない：iPhoneやアプリ内ブラウザでは本体を横にしても
          ビューポートが縦のまま切り替わらないことがあり、「横画面にしてね」で全面を
@@ -1150,6 +1155,7 @@
         </div>
         <div class="quiz-head">
           <span class="qcount" id="g-count">STAGE 1</span>
+          <span class="g-track" id="g-track"></span>
           <span class="g-lives" id="g-hearts" aria-label="残機"></span>
           <button class="g-fs-btn" id="btn-g-fs" type="button" aria-label="全画面表示">⛶</button>
         </div>
@@ -1192,7 +1198,7 @@
           <p class="game-over-main" id="g-clear-main"></p>
           <p class="note" id="g-clear-sub" style="font-size:14.5px"></p>
           <div class="btn-stack">
-            <button class="btn btn-primary" id="btn-g-again" type="button">もう一度あそぶ</button>
+            <button class="btn btn-primary" id="btn-g-again" type="button">次のステージに進む</button>
             <button class="btn btn-ghost" id="btn-g-clear-home" type="button" aria-label="ホームにもどる">←</button>
           </div>
         </div>
@@ -6300,7 +6306,7 @@ function refreshGame() {
   var st = document.createElement("span");
   var clearedToday = gameTodayCleared();
   st.className = "bonus-status" + (clearedToday ? " cleared" : "");
-  st.textContent = clearedToday ? "今日はクリア済み" : (gameRec.gate ? "カギが必要" : "ステージ" + (gameRec.stage || 1) + "・ボス戦あり");
+  st.textContent = clearedToday ? ("今日はクリア済み・明日はステージ" + (gameRec.stage || 1)) : (gameRec.gate ? "カギが必要" : "ステージ" + (gameRec.stage || 1) + "・ボス戦あり");
   head.appendChild(nm); head.appendChild(pr); head.appendChild(st);
   row.appendChild(head);
   var b = document.createElement("button");
@@ -6350,23 +6356,131 @@ function gameBeep(freq, dur, type, vol, delay) {
     o.start(t0); o.stop(t0 + dur + 0.03);
   } catch (e) {}
 }
-/* ---- ゲームBGM：WebAudioでその場で鳴らす小さなループ曲。通常面とボス面で曲調が変わる ---- */
-var bgm = { timer: null, step: 0, nextT: 0 };
+/* ---- ゲームBGM：面（テーマ）ごとに曲が変わるWebAudioシーケンサー ----
+   魔王魂のような本物のフリー音源ファイルは「素材としての再配布禁止」のため
+   このページには同梱できない。その代わり、リード＋ベース＋パッド＋アルペジオ＋
+   ドラムを重ねたオリジナル曲をテーマ6種×ボス版で鳴らし、単音ビープ感をなくした。
+   曲は64ステップ（4小節）ループ。ボス戦では同じテーマのボス版に切り替わる。 */
+var bgm = { timer: null, step: 0, nextT: 0, key: "", master: null, noise: null, echo: null };
 function bgmFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
-function bgmNote(midi, t0, dur, type, vol) {
+function bgmMaster() {
+  if (bgm.master) return bgm.master;
+  var comp = gameAudio.createDynamicsCompressor();
+  comp.threshold.value = -18; comp.ratio.value = 6; comp.attack.value = 0.004; comp.release.value = 0.18;
+  comp.connect(gameAudio.destination);
+  var mg = gameAudio.createGain(); mg.gain.value = 0.85; mg.connect(comp);
+  bgm.master = mg;
+  // 軽いエコー（リードとアルペジオだけに薄くかける）
+  var dl = gameAudio.createDelay(1); dl.delayTime.value = 0.27;
+  var fb = gameAudio.createGain(); fb.gain.value = 0.22;
+  var wet = gameAudio.createGain(); wet.gain.value = 0.35;
+  dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(mg);
+  bgm.echo = dl;
+  // ドラム用のノイズバッファ
+  var len = gameAudio.sampleRate;
+  var buf = gameAudio.createBuffer(1, len, gameAudio.sampleRate);
+  var d = buf.getChannelData(0);
+  for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  bgm.noise = buf;
+  return mg;
+}
+function bgmTone(midi, t0, dur, type, vol, bright, echoAmt) {
   var o = gameAudio.createOscillator();
   var gn = gameAudio.createGain();
+  var fl = gameAudio.createBiquadFilter();
   o.type = type;
   o.frequency.setValueAtTime(bgmFreq(midi), t0);
+  fl.type = "lowpass"; fl.frequency.value = bright || 5000; fl.Q.value = 0.6;
+  gn.gain.setValueAtTime(0.0001, t0);
+  gn.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+  gn.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  o.connect(fl); fl.connect(gn); gn.connect(bgmMaster());
+  if (echoAmt && bgm.echo) { var es = gameAudio.createGain(); es.gain.value = echoAmt; gn.connect(es); es.connect(bgm.echo); }
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function bgmKick(t0, vol) {
+  var o = gameAudio.createOscillator(); var gn = gameAudio.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(150, t0);
+  o.frequency.exponentialRampToValueAtTime(44, t0 + 0.1);
+  gn.gain.setValueAtTime(vol, t0);
+  gn.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
+  o.connect(gn); gn.connect(bgmMaster());
+  o.start(t0); o.stop(t0 + 0.16);
+}
+function bgmNoiseHit(t0, dur, vol, fType, freq) {
+  var src = gameAudio.createBufferSource(); src.buffer = bgm.noise;
+  src.playbackRate.value = 0.9 + Math.random() * 0.2;
+  var fl = gameAudio.createBiquadFilter(); fl.type = fType; fl.frequency.value = freq; fl.Q.value = 0.8;
+  var gn = gameAudio.createGain();
   gn.gain.setValueAtTime(vol, t0);
   gn.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-  o.connect(gn); gn.connect(gameAudio.destination);
-  o.start(t0); o.stop(t0 + dur + 0.03);
+  src.connect(fl); fl.connect(gn); gn.connect(bgmMaster());
+  src.start(t0); src.stop(t0 + dur + 0.03);
 }
-var BGM_LEAD = [72, 0, 76, 79, 0, 76, 0, 0, 81, 0, 79, 76, 74, 0, 0, 0, 72, 0, 76, 79, 0, 84, 0, 0, 81, 0, 79, 0, 76, 0, 74, 0];
-var BGM_BASS = [48, 0, 0, 55, 0, 0, 53, 0, 50, 0, 0, 55, 0, 0, 55, 0, 48, 0, 0, 55, 0, 0, 53, 0, 50, 0, 55, 0, 48, 0, 0, 0];
-var BGM_LEAD_BOSS = [69, 0, 69, 72, 0, 71, 0, 69, 0, 67, 0, 69, 0, 0, 64, 0, 69, 0, 69, 72, 0, 76, 0, 74, 0, 72, 0, 71, 0, 0, 0, 0];
-var BGM_BASS_BOSS = [45, 0, 45, 0, 45, 0, 52, 0, 45, 0, 45, 0, 50, 0, 52, 0, 45, 0, 45, 0, 45, 0, 52, 0, 43, 0, 50, 0, 52, 0, 0, 0];
+function bgmDrums(style, s, t0, boss) {
+  var b = s % 16, bar = Math.floor(s / 16);
+  if (boss && s === 0) bgmNoiseHit(t0, 0.5, 0.10, "highpass", 5200); // ボス登場のシンバル
+  if (style === "drive") {
+    if (b % 4 === 0 || (boss && b === 10)) bgmKick(t0, 0.42);
+    if (b === 4 || b === 12) bgmNoiseHit(t0, 0.11, 0.16, "bandpass", 1900);
+    if (b % 2 === 0) bgmNoiseHit(t0, b === 14 ? 0.14 : 0.035, 0.055, "highpass", 7600);
+  } else if (style === "float") {
+    if (b === 0 || b === 10) bgmKick(t0, 0.30);
+    if (b === 8) bgmNoiseHit(t0, 0.12, 0.07, "bandpass", 1500);
+    if (b % 4 === 2) bgmNoiseHit(t0, 0.05, 0.04, "highpass", 8200);
+  } else if (style === "desert") {
+    if (b === 0 || b === 7 || b === 8) bgmKick(t0, 0.36);
+    if (b === 4 || b === 12 || (b === 15 && bar % 2 === 1)) bgmNoiseHit(t0, 0.07, 0.13, "bandpass", 950);
+    if (b % 2 === 1) bgmNoiseHit(t0, 0.03, 0.045, "highpass", 8000);
+  } else if (style === "ice") {
+    if (b % 4 === 0) bgmKick(t0, 0.38);
+    if (b === 4 || b === 12) bgmNoiseHit(t0, 0.11, 0.15, "bandpass", 2000);
+    bgmNoiseHit(t0, b === 14 ? 0.13 : 0.028, b % 2 === 0 ? 0.05 : 0.032, "highpass", 8800);
+  } else if (style === "rock") {
+    if (s === 0) bgmNoiseHit(t0, 0.55, 0.11, "highpass", 5000);
+    if (b === 0 || b === 6 || b === 8 || b === 14) bgmKick(t0, 0.46);
+    if (b === 4 || b === 12) bgmNoiseHit(t0, 0.12, 0.18, "bandpass", 1800);
+    if (b % 2 === 0) bgmNoiseHit(t0, 0.04, 0.06, "highpass", 7400);
+  } else if (style === "pulse") {
+    if (b % 4 === 0) bgmKick(t0, 0.44);
+    if (b === 4 || b === 12) bgmNoiseHit(t0, 0.1, 0.10, "bandpass", 1700);
+    if (b % 4 === 2) bgmNoiseHit(t0, 0.06, 0.06, "highpass", 7000);
+  }
+  if (boss && s >= 60) bgmNoiseHit(t0, 0.08, 0.10 + (s - 60) * 0.02, "bandpass", 1900); // 末尾のスネアフィル
+}
+/* テーマ別トラック：bars=4小節分のコード（root=ベース音、chord=パッド/アルペジオ用）、
+   lead=通常版メロディ、boss=ボス版メロディ（どちらも64ステップ、0は休符） */
+var BGM_TRACKS = [
+  { title: "ほしくずドライブ", step: 0.132, leadType: "square", bright: 5200, leadLen: 1.9, drums: "drive", arp: 1, fifth: true,
+    bars: [{ root: 45, chord: [57, 60, 64] }, { root: 41, chord: [53, 57, 60] }, { root: 36, chord: [48, 52, 55] }, { root: 43, chord: [55, 59, 62] }],
+    lead: [69, 0, 72, 0, 76, 0, 74, 72, 69, 0, 72, 0, 76, 0, 0, 0, 77, 0, 76, 0, 72, 0, 69, 0, 72, 0, 74, 0, 76, 0, 0, 0, 76, 0, 79, 0, 84, 0, 79, 0, 76, 0, 74, 0, 72, 0, 74, 0, 79, 0, 76, 0, 74, 0, 71, 0, 72, 0, 74, 0, 76, 0, 0, 0],
+    boss: [69, 69, 0, 72, 0, 69, 0, 76, 74, 0, 72, 0, 69, 0, 67, 0, 69, 69, 0, 72, 0, 74, 0, 76, 77, 0, 76, 0, 74, 0, 72, 0, 74, 74, 0, 76, 0, 79, 0, 76, 84, 0, 79, 0, 76, 0, 74, 0, 76, 0, 74, 0, 72, 0, 71, 0, 69, 0, 0, 0, 71, 0, 72, 0] },
+  { title: "しんかいのゆらめき", step: 0.168, leadType: "triangle", bright: 2400, leadLen: 3.1, drums: "float", arp: 2, fifth: false,
+    bars: [{ root: 38, chord: [50, 53, 57] }, { root: 34, chord: [46, 50, 53] }, { root: 41, chord: [53, 57, 60] }, { root: 45, chord: [57, 61, 64] }],
+    lead: [62, 0, 0, 65, 0, 0, 69, 0, 0, 0, 67, 0, 65, 0, 0, 0, 65, 0, 0, 62, 0, 0, 58, 0, 62, 0, 0, 0, 65, 0, 0, 0, 69, 0, 0, 65, 0, 0, 60, 0, 65, 0, 69, 0, 72, 0, 0, 0, 69, 0, 0, 68, 0, 0, 64, 0, 61, 0, 0, 0, 62, 0, 0, 0],
+    boss: [62, 0, 62, 65, 0, 62, 0, 60, 62, 0, 65, 0, 69, 0, 67, 65, 62, 0, 62, 65, 0, 62, 0, 60, 58, 0, 60, 0, 62, 0, 0, 0, 65, 0, 65, 69, 0, 65, 0, 72, 69, 0, 65, 0, 69, 0, 67, 0, 69, 0, 68, 0, 64, 0, 61, 0, 62, 0, 0, 0, 0, 0, 0, 0] },
+  { title: "さばくの夕やけ", step: 0.142, leadType: "sawtooth", bright: 3600, leadLen: 1.9, drums: "desert", arp: 1, fifth: true,
+    bars: [{ root: 40, chord: [52, 56, 59] }, { root: 41, chord: [53, 57, 60] }, { root: 40, chord: [52, 56, 59] }, { root: 45, chord: [57, 60, 64] }],
+    lead: [64, 0, 65, 0, 64, 0, 59, 0, 64, 0, 0, 0, 71, 0, 0, 0, 65, 0, 69, 0, 65, 0, 64, 0, 65, 0, 0, 0, 0, 0, 0, 0, 64, 0, 65, 0, 67, 0, 65, 0, 64, 0, 59, 0, 0, 0, 0, 0, 69, 0, 67, 0, 65, 0, 64, 0, 62, 0, 59, 0, 64, 0, 0, 0],
+    boss: [64, 64, 0, 65, 0, 64, 0, 59, 64, 0, 65, 0, 67, 0, 65, 0, 69, 0, 65, 0, 69, 0, 72, 0, 71, 0, 69, 0, 65, 0, 64, 0, 64, 64, 0, 65, 0, 64, 0, 59, 64, 0, 71, 0, 67, 0, 65, 0, 64, 0, 0, 0, 62, 0, 59, 0, 64, 0, 0, 0, 0, 0, 0, 0] },
+  { title: "ひょうげんポップ", step: 0.124, leadType: "square", bright: 6000, leadLen: 1.7, drums: "ice", arp: 2, fifth: true,
+    bars: [{ root: 36, chord: [48, 52, 55] }, { root: 43, chord: [55, 59, 62] }, { root: 45, chord: [57, 60, 64] }, { root: 41, chord: [53, 57, 60] }],
+    lead: [72, 0, 76, 0, 79, 0, 76, 0, 72, 0, 76, 0, 79, 0, 0, 0, 79, 0, 83, 0, 79, 0, 74, 0, 71, 0, 74, 0, 79, 0, 0, 0, 81, 0, 79, 0, 76, 0, 72, 0, 76, 0, 79, 0, 81, 0, 0, 0, 77, 0, 76, 0, 72, 0, 76, 0, 79, 0, 76, 0, 74, 0, 0, 0],
+    boss: [72, 0, 72, 76, 0, 79, 0, 76, 79, 0, 84, 0, 79, 0, 76, 0, 79, 0, 79, 83, 0, 79, 0, 74, 79, 0, 74, 0, 71, 0, 74, 0, 76, 0, 81, 0, 79, 0, 76, 0, 72, 0, 76, 0, 79, 0, 81, 0, 84, 0, 79, 0, 77, 0, 76, 0, 74, 0, 76, 0, 0, 0, 0, 0] },
+  { title: "かざんロック", step: 0.128, leadType: "sawtooth", bright: 4200, leadLen: 1.6, drums: "rock", arp: 1, fifth: true,
+    bars: [{ root: 40, chord: [52, 56, 59] }, { root: 40, chord: [52, 56, 59] }, { root: 36, chord: [48, 52, 55] }, { root: 38, chord: [50, 54, 57] }],
+    lead: [64, 0, 0, 64, 0, 67, 0, 0, 71, 0, 0, 71, 0, 74, 0, 0, 76, 0, 0, 74, 0, 71, 0, 0, 67, 0, 64, 0, 0, 0, 0, 0, 72, 0, 0, 72, 0, 76, 0, 0, 79, 0, 76, 0, 72, 0, 0, 0, 74, 0, 0, 74, 0, 78, 0, 0, 81, 0, 78, 0, 74, 0, 71, 0],
+    boss: [64, 0, 64, 64, 0, 67, 0, 71, 0, 64, 0, 64, 64, 0, 67, 0, 71, 0, 74, 0, 76, 0, 74, 0, 71, 0, 67, 0, 64, 0, 59, 0, 64, 0, 64, 64, 0, 67, 0, 71, 0, 76, 0, 74, 0, 71, 0, 67, 69, 0, 71, 0, 74, 0, 0, 0, 71, 0, 0, 0, 0, 0, 0, 0] },
+  { title: "あんこくのパルス", step: 0.148, leadType: "square", bright: 2800, leadLen: 3.0, drums: "pulse", arp: 1, fifth: false,
+    bars: [{ root: 36, chord: [48, 51, 55] }, { root: 36, chord: [48, 51, 55] }, { root: 44, chord: [56, 60, 63] }, { root: 43, chord: [55, 59, 62] }],
+    lead: [72, 0, 0, 0, 70, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 0, 75, 0, 0, 0, 72, 0, 0, 0, 70, 0, 0, 0, 67, 0, 0, 0, 75, 0, 0, 0, 80, 0, 0, 0, 79, 0, 0, 0, 75, 0, 0, 0, 74, 0, 0, 0, 71, 0, 0, 0, 72, 0, 0, 0, 0, 0, 71, 0],
+    boss: [72, 0, 72, 0, 75, 0, 72, 0, 70, 0, 72, 0, 0, 0, 67, 0, 72, 0, 72, 0, 75, 0, 79, 0, 77, 0, 75, 0, 72, 0, 70, 0, 75, 0, 75, 0, 80, 0, 79, 0, 75, 0, 79, 0, 82, 0, 79, 0, 74, 0, 71, 0, 74, 0, 79, 0, 74, 0, 0, 0, 71, 0, 0, 0] }
+];
+function bgmTrack() {
+  var ti = game ? game.themeIdx : ((gameRec.stage || 1) - 1) % 6;
+  return BGM_TRACKS[ti % BGM_TRACKS.length];
+}
 function startBgm() {
   try {
     if (!unlockGameAudio()) return;
@@ -6401,13 +6515,42 @@ function bgmTick() {
   }
   if (bgm.nextT < gameAudio.currentTime) bgm.nextT = gameAudio.currentTime + 0.05;
   var boss = !!(game && game.phase === "boss");
-  var stepDur = boss ? 0.155 : 0.185;
+  var tr = bgmTrack();
+  var key = (game ? game.themeIdx : 0) + (boss ? ":boss" : ":play");
+  if (key !== bgm.key) {
+    // テーマ切替・ボス突入では曲を頭から切り替え、HUDに曲名を出す
+    bgm.key = key;
+    bgm.step = 0;
+    bgm.nextT = Math.max(bgm.nextT, gameAudio.currentTime + 0.05);
+    var el = $("g-track");
+    if (el) el.textContent = "♪ " + tr.title + (boss ? "（ボス）" : "");
+  }
+  var stepDur = tr.step * (boss ? 0.9 : 1);
   while (bgm.nextT < gameAudio.currentTime + 0.3) {
-    var bi3 = bgm.step % 32;
-    var lead = (boss ? BGM_LEAD_BOSS : BGM_LEAD)[bi3];
-    var bass = (boss ? BGM_BASS_BOSS : BGM_BASS)[bi3];
-    if (lead) bgmNote(lead, bgm.nextT, stepDur * 0.95, "square", 0.038);
-    if (bass) bgmNote(bass, bgm.nextT, stepDur * 0.95, "triangle", 0.052);
+    var s = bgm.step % 64;
+    var bar = tr.bars[Math.floor(s / 16)];
+    var t0 = bgm.nextT;
+    // リード
+    var lead = (boss ? tr.boss : tr.lead)[s];
+    if (lead) bgmTone(lead, t0, stepDur * tr.leadLen, tr.leadType, 0.05, tr.bright, 0.5);
+    // ベース：8分でルートを刻み、小節の終わりに5度／オクターブへ走る
+    if (s % 2 === 0) {
+      var bn = bar.root + (s % 16 === 14 && tr.fifth ? 7 : (s % 16 === 6 ? 12 : 0));
+      bgmTone(bn, t0, stepDur * 1.7, "triangle", 0.06, 900, 0);
+      bgmTone(bn - 12, t0, stepDur * 1.7, "sine", 0.03, 500, 0);
+    }
+    // パッド：小節頭にコードをふわりと敷く
+    if (s % 16 === 0) for (var pi = 0; pi < bar.chord.length; pi++) bgmTone(bar.chord[pi], t0, stepDur * 15, "triangle", 0.013, 1100, 0);
+    // アルペジオ：コード音を循環させる
+    if (tr.arp === 1 && s % 2 === 1) {
+      var aseq = [0, 1, 2, 1];
+      bgmTone(bar.chord[aseq[Math.floor(s / 2) % 4]] + 12, t0, stepDur * 0.9, "square", 0.016, 4200, 0.4);
+    } else if (tr.arp === 2) {
+      var aseq2 = [0, 1, 2, 1];
+      bgmTone(bar.chord[aseq2[s % 4]] + 12, t0, stepDur * 0.8, "square", s % 2 === 0 ? 0.011 : 0.017, 4600, 0.4);
+    }
+    // ドラム
+    bgmDrums(tr.drums, s, t0, boss);
     bgm.nextT += stepDur;
     bgm.step++;
   }
@@ -6530,9 +6673,9 @@ function newGameState(w, h) {
     phase: "play", bossSpawned: false, bossRef: null, clearT: 0, introT: 2.2, scrollX: 0,
     px: 92, py: h / 2, tx: 92, ty: h / 2, tilt: 0, pointing: false, keys: {},
     hp: 2, inv: 0, kills: 0, score: 0, bombUsed: false, bombT: 0, puT: 0, flashMsg: "", flashT: 0,
-    wpn: { mg: 0, neck: 0, boomerang: 0, option: 0, missile: 0, hand: 0, foot: 0 }, barrierHp: 0, sizeLv: 0,
-    bullets: [], missiles: [], booms: [], kicks: [], enemies: [], shots: [], parts: [], items: [], trail: [],
-    fireT: 0, missileT: 0, boomT: 0, handT: 0, footT: 0, punch: null, volley: 0, spawnT: 0.8, formT: 2.2, shakeT: 0,
+    wpn: { mg: 0, neck: 0, boomerang: 0, option: 0, missile: 0, hand: 0, foot: 0, bomb: 0 }, barrierHp: 0, sizeLv: 0,
+    bullets: [], missiles: [], booms: [], kicks: [], drops: [], enemies: [], shots: [], parts: [], items: [], trail: [],
+    fireT: 0, missileT: 0, boomT: 0, handT: 0, footT: 0, dropT: 0, punch: null, volley: 0, spawnT: 0.8, formT: 2.2, shakeT: 0,
     bossDying: null,
     midSpawned: false, midRef: null
   };
@@ -6887,6 +7030,7 @@ var ITEM_DEFS = {
   missile: { max: 3, label: "ミ", color: "#0284c7", name: "ホーミングミサイル" },
   hand: { max: 2, label: "手", color: "#84cc16", name: "ニョッキパンチ" },
   foot: { max: 3, label: "足", color: "#0d9488", name: "下キック" },
+  bomb: { max: 3, label: "爆", color: "#57534e", name: "ななめ爆弾" },
   giant: { max: 0, label: "大", color: "#dc2626", name: "あんこ巨大化" },
   mini: { max: 0, label: "小", color: "#059669", name: "あんこミニミニ化" },
   bonus: { max: 0, label: "点", color: "#b45309", name: "ボーナス" }
@@ -6900,6 +7044,7 @@ function itemCandidates(g) {
   if (g.wpn.missile < 3) c.push("missile");
   if (g.wpn.hand < 2) c.push("hand");
   if (g.wpn.foot < 3) c.push("foot");
+  if (g.wpn.bomb < 3) c.push("bomb");
   if (g.sizeLv < 1) c.push("giant");
   if (g.sizeLv > -1) c.push("mini");
   return c;
@@ -6929,7 +7074,7 @@ function applyItem(g, type) {
   } else { g.score += 300; powerFx(g, before, "ボーナス300点"); }
 }
 /* パワー合計とマッチョ段階：装備が育つほど、あんこがマッチョになる */
-function powerTotal(g) { return g.wpn.mg + g.wpn.neck + g.wpn.boomerang + g.wpn.option + g.wpn.missile + g.wpn.hand + g.wpn.foot; }
+function powerTotal(g) { return g.wpn.mg + g.wpn.neck + g.wpn.boomerang + g.wpn.option + g.wpn.missile + g.wpn.hand + g.wpn.foot + g.wpn.bomb; }
 function muscleStage(g) {
   var t = powerTotal(g);
   return t >= 10 ? 4 : t >= 7 ? 3 : t >= 4 ? 2 : t >= 2 ? 1 : 0;
@@ -6998,6 +7143,7 @@ function renderPowerChips(g) {
     if (g.wpn.missile > 0) list.push("ホーミング Lv" + g.wpn.missile);
     if (g.wpn.hand > 0) list.push("手パンチ Lv" + g.wpn.hand);
     if (g.wpn.foot > 0) list.push("足キック Lv" + g.wpn.foot);
+    if (g.wpn.bomb > 0) list.push("ななめ爆弾 Lv" + g.wpn.bomb);
     if (g.sizeLv > 0) list.push("巨大化");
     if (g.sizeLv < 0) list.push("ミニ化");
     if (g.barrierHp > 0) list.push("バリア ×" + g.barrierHp);
@@ -7193,6 +7339,56 @@ function stepGame(g, dt) {
       if (!kDead) burst(g, kk.x, g.h - GROUND_H, 5, "#c9b18a");
       g.kicks.splice(ki, 1);
     }
+  }
+  // ななめ爆弾：一定間隔で右下へ爆弾を落とす。重力で加速し、敵に当たるか地面に落ちると爆発する
+  if (g.wpn.bomb >= 1) {
+    g.dropT -= dt;
+    if (g.dropT <= 0) {
+      g.dropT = g.wpn.bomb >= 3 ? 0.7 : g.wpn.bomb >= 2 ? 0.95 : 1.3;
+      g.drops.push({ x: g.px + 16, y: g.py + 12, vx: 250, vy: 40, rot: 0, dmg: g.wpn.bomb >= 3 ? 3 : 2, r: 13 });
+      gameBeep(340, 0.05, "square", 0.022);
+    }
+  }
+  for (var di = g.drops.length - 1; di >= 0; di--) {
+    var dp = g.drops[di];
+    dp.vy += 640 * dt;
+    dp.x += dp.vx * dt; dp.y += dp.vy * dt; dp.rot += dt * 5;
+    if (Math.random() < 0.6) g.parts.push({ x: dp.x - 6, y: dp.y - 8, vx: -20, vy: -30, life: 0.22, max: 0.22, r: 2, color: "#ffb84d" });
+    var exploded = false;
+    for (var dj = g.enemies.length - 1; dj >= 0; dj--) {
+      var de = g.enemies[dj];
+      if (!de) continue;
+      var ddx = de.x - dp.x, ddy = de.y - dp.y, drr = de.r + dp.r;
+      if (ddx * ddx + ddy * ddy < drr * drr) {
+        if (de.kind === "boss" || de.kind === "midboss" || de.kind === "giantboss") bossSeqDamage(g, de, dp.dmg); else de.hp -= dp.dmg;
+        burst(g, dp.x, dp.y, 12, "#ff9a5c");
+        gameBeep(110, 0.16, "sawtooth", 0.05);
+        g.shakeT = Math.max(g.shakeT || 0, 0.12);
+        if (de.hp <= 0) killEnemy(g, dj);
+        if (!game) return;
+        exploded = true;
+        break;
+      }
+    }
+    if (!exploded && dp.y >= g.h - GROUND_H - 4) {
+      // 地面で爆発：近くにいる敵を巻き込む（地上の敵に効く）
+      burst(g, dp.x, g.h - GROUND_H, 14, "#ff9a5c");
+      gameBeep(100, 0.16, "sawtooth", 0.05);
+      g.shakeT = Math.max(g.shakeT || 0, 0.1);
+      for (var dk = g.enemies.length - 1; dk >= 0; dk--) {
+        var ge2 = g.enemies[dk];
+        if (!ge2) continue;
+        var gdx = ge2.x - dp.x, gdy = ge2.y - (g.h - GROUND_H);
+        if (gdx * gdx + gdy * gdy < 62 * 62) {
+          if (ge2.kind === "boss" || ge2.kind === "midboss" || ge2.kind === "giantboss") bossSeqDamage(g, ge2, dp.dmg); else ge2.hp -= dp.dmg;
+          burst(g, ge2.x, ge2.y, 5, "#ff9a5c");
+          if (ge2.hp <= 0) killEnemy(g, dk);
+          if (!game) return;
+        }
+      }
+      exploded = true;
+    }
+    if (exploded || dp.x > g.w + 30 || dp.y > g.h + 20) g.drops.splice(di, 1);
   }
   // ---- 出現 ----
   if (g.phase === "play") {
@@ -8497,6 +8693,21 @@ function drawGame(g) {
     ctx.beginPath(); ctx.moveTo(-8, 3); ctx.lineTo(0, 10); ctx.lineTo(8, 3); ctx.stroke();
     ctx.restore();
   });
+  // ななめ爆弾（右下へ落ちていく爆弾）
+  g.drops.forEach(function (dp) {
+    ctx.save();
+    ctx.translate(dp.x, dp.y);
+    ctx.rotate(Math.sin(dp.rot) * 0.35);
+    ctx.fillStyle = "#3f3f46"; ctx.strokeStyle = "#18181b"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 11, 0, 6.29); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#a1a1aa";
+    ctx.fillRect(-3, -15, 6, 5); ctx.strokeRect(-3, -15, 6, 5);
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.beginPath(); ctx.arc(-4, -4, 3, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "#ffb84d"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(3, -19); ctx.stroke();
+    ctx.restore();
+  });
   // 首ブーメラン（飛んでいる頭）
   g.booms.forEach(function (bm) {
     ctx.save();
@@ -8591,7 +8802,7 @@ function drawGame(g) {
     ctx.fillText("STAGE " + g.stage, w / 2, h * 0.3 + 36);
     ctx.font = "700 15px sans-serif";
     ctx.fillStyle = th.accent;
-    ctx.fillText(g.isSurvive ? (g.theme.name + "　" + g.surviveTotal + "秒 生き残れ → ボス戦") : (g.theme.name + "　ノルマ " + g.quota + "体 → ボス戦"), w / 2, h * 0.3 + 60);
+    ctx.fillText((g.isSurvive ? (g.theme.name + "　" + g.surviveTotal + "秒 生き残れ → ボス戦") : (g.theme.name + "　ノルマ " + g.quota + "体 → ボス戦")) + "　♪" + BGM_TRACKS[g.themeIdx % BGM_TRACKS.length].title, w / 2, h * 0.3 + 60);
   }
   // テトリス（時間耐久）：残り秒数を文字だけで表示（枠は付けない）
   if (g.isSurvive && g.phase === "play" && !g.ending) {
@@ -8653,6 +8864,8 @@ function updateGameHUD() {
   var stageEl = $("g-stage");
   if (!game) {
     $("g-count").textContent = "STAGE " + (gameRec.stage || 1);
+    var trkEl = $("g-track");
+    if (trkEl) trkEl.textContent = "♪ " + bgmTrack().title;
     renderLives(2, 0);
     if (stageEl) stageEl.classList.remove("pinch");
     renderPowerChips(null);
@@ -8787,7 +9000,7 @@ function startGame() {
     updateGameHUD();
     showGamePanel("clear");
     $("g-clear-main").textContent = "今日のステージはクリア済み！";
-    $("g-clear-sub").textContent = "ゲームは1日1ステージまで。今日の10円はゲット済みです。つぎのステージは明日あそべます。";
+    $("g-clear-sub").textContent = "ゲームは1日1ステージまで。今日の10円はゲット済みです。「次のステージに進む」を押すとホームにもどり、明日つぎのステージに挑戦できます。";
     return;
   }
   var s = sizeGameCanvas();
@@ -8832,7 +9045,7 @@ function finishClear() {
   updateGameHUD();
   showGamePanel("clear");
   $("g-clear-main").textContent = newly ? ("ステージ" + clearedStage + " クリア！ 10円ゲット！") : ("ステージ" + clearedStage + " クリア！");
-  $("g-clear-sub").textContent = (newly ? "今日の分の10円が、累計お小遣いに加わりました。" : "今日の10円はゲット済み（1日1クリアまで）。") + " " + clearKills + "体たおしてボスも倒した！ " + clearScore + "点。ゲームは1日1ステージまで。つぎのステージ" + (clearedStage + 1) + " は明日あそべます。";
+  $("g-clear-sub").textContent = (newly ? "今日の分の10円が、累計お小遣いに加わりました。" : "今日の10円はゲット済み（1日1クリアまで）。") + " " + clearKills + "体たおしてボスも倒した！ " + clearScore + "点。ゲームは1日1ステージまで。「次のステージに進む」を押すとホームにもどり、明日ステージ" + (clearedStage + 1) + " に挑戦できます。";
   refreshGame();
   refreshTotal();
   try { trySync(); } catch (e) {}
@@ -8942,6 +9155,13 @@ function gateAnswer(i) {
   }
   $("gq-feedback").classList.remove("hidden");
 }
+function goNextStage() {
+  // クリア時点でステージ番号はすでに次へ進んでいる。1日1ステージ制のため今日はここまで。
+  // ホームへ戻ると「明日はステージN」と表示され、明日そのステージから遊べる。
+  // （旧仕様は startGame を呼び直して同じクリア画面を出し直すだけで、iPhoneでは
+  //   押しても何も起きないように見えた）
+  gameGoHome();
+}
 function gameGoHome() {
   stopGameLoop();
   game = null;
@@ -8967,7 +9187,7 @@ $("btn-gq-play").addEventListener("click", startGame);
 document.addEventListener("pointerdown", function () {
   if (game && game.running) { unlockGameAudio(); if (!bgm.timer) startBgm(); }
 }, true);
-$("btn-g-again").addEventListener("click", startGame);
+$("btn-g-again").addEventListener("click", goNextStage);
 $("btn-g-quit").addEventListener("click", gameGoHome);
 $("btn-g-clear-home").addEventListener("click", gameGoHome);
 $("btn-g-bomb").addEventListener("click", useBomb);
