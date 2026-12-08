@@ -440,6 +440,9 @@
       .past-table thead th { background: #b3261e; color: #fff; font-weight: 900; text-align: center; }
       .past-table thead th .past-sym { background: #fff; color: #b3261e; }
       .past-table th.rowh { background: var(--surface-2); font-weight: 900; }
+      /* 列の多い表は列幅を固定し、見出し列を確保してスマホでも読みやすくする */
+      .past-table.pt-fixed { table-layout: fixed; }
+      .past-table.pt-fixed col.pt-first { width: 26%; }
       .past-doc-note { line-height: 1.6; }
       .past-doc-sub { font-weight: 900; margin: 8px 0 0; }
 .past-line { text-decoration: underline; text-decoration-thickness: 2.5px; text-underline-offset: 5px; font-weight: 700; }
@@ -7736,7 +7739,7 @@ var PAST_TEXT = {"en":[{"g":"問1リスニングテスト（放送の指示に�
 
 /* ---------- 過去問2026の設問ごとの解説（全136問） ----------
 PASTと同じ並び・同じ番号で対応する、その問題固有の短い解説。
-今日の過去問30問の不正解時・結果のミス一覧と、過去問2026の
+今日の過去問30問の回答後（正解・不正解とも）・結果のミス一覧と、過去問2026の
 ふり返り画面で表示する。採点・正解・配点には一切関与しない。 */
 var PAST_EXP = {
 en: [
@@ -8171,7 +8174,14 @@ function pastCellHTML(s, subj) { return pastHi(pdEsc(s), null, subj); }
 function pastTextHTML(s, subj) { return pastHi(pdEsc(s), null, subj); }
 /* 実際の表（行・列のグリッド）のHTML。headers があれば見出し行を付ける */
 function pastGridHTML(headers, rows, subj, allTd) {
-  var h = '<table class="past-table">';
+  var ncols = headers ? headers.length : 0;
+  rows.forEach(function (r) { if (r.length > ncols) ncols = r.length; });
+  var h = '<table class="past-table' + (ncols >= 4 ? " pt-fixed" : "") + '">';
+  if (ncols >= 4) {
+    h += '<colgroup><col class="pt-first">';
+    for (var ci = 1; ci < ncols; ci++) h += "<col>";
+    h += "</colgroup>";
+  }
   if (headers) {
     h += "<thead><tr>" + headers.map(function (c) { return "<th>" + pastCellHTML(c, subj) + "</th>"; }).join("") + "</tr></thead>";
   }
@@ -8190,6 +8200,25 @@ function pastGridHTML(headers, rows, subj, allTd) {
 function pastDocWrap(label, title, inner, subj) {
   return '<div class="past-doc"><div class="past-doc-head">' + pastCellHTML(label, subj) + (title ? "　" + pastCellHTML(title, subj) : "") + "</div>" + inner + "</div>";
 }
+/* 「（説明）項目61.7％／項目29.1％／…（…をもとに作成）」のような割合の並びを
+   [項目, 割合] のペアに分解する。割合データの並びでなければ null を返す */
+function pastPctPairs(str) {
+  if (!str || str.indexOf("／") < 0) return null;
+  var src = "";
+  var s = str.replace(/[（(]([^（）()]*をもとに作成)[）)]\s*$/, function (m, g) { src = "（" + g + "）"; return ""; });
+  var segs = s.split("／").map(function (x) { return x.trim(); }).filter(function (x) { return x !== ""; });
+  if (segs.length < 3) return null;
+  var lead = "";
+  var ci = segs[0].lastIndexOf("）");
+  if (ci >= 0 && ci < segs[0].length - 1) { lead = segs[0].slice(0, ci + 1); segs[0] = segs[0].slice(ci + 1); }
+  var pairs = [];
+  for (var k = 0; k < segs.length; k++) {
+    var m = segs[k].match(/^(.{1,16}?)(\d[\d．.]*[％%])$/);
+    if (!m) return null;
+    pairs.push([m[1].trim(), m[2]]);
+  }
+  return { lead: lead, pairs: pairs, src: src };
+}
 /* 表・資料ブロックの中身（データ行）を、行・列のグリッドに変換する */
 function pastDocBodyHTML(doc, subj) {
   var lines = doc.lines.filter(function (l) { return l.replace(/\s/g, "") !== ""; });
@@ -8202,6 +8231,17 @@ function pastDocBodyHTML(doc, subj) {
       return [m[1], m[2]];
     }), subj);
   }
+  /* 1行だけの割合データ（「項目61.7％／項目29.1％／…」）は項目と割合の2列表にする */
+  if (lines.length === 1) {
+    var pp = pastPctPairs(lines[0]);
+    if (pp) {
+      var ph = "";
+      if (pp.lead) ph += '<div class="past-doc-note">' + pastTextHTML(pp.lead, subj) + "</div>";
+      ph += pastGridHTML(null, pp.pairs, subj);
+      if (pp.src) ph += '<div class="past-doc-note">' + pastTextHTML(pp.src, subj) + "</div>";
+      return ph;
+    }
+  }
   /* 先頭行が見出しの表（理科の操作表など） */
   if (lines.length >= 2 && lines[0].indexOf("：") < 0 && lines[0].indexOf("／") >= 0) {
     var heads = lines[0].split("／").map(function (s) { return s.trim(); });
@@ -8212,7 +8252,11 @@ function pastDocBodyHTML(doc, subj) {
       if (m2) cells = [m2[1], m2[2]].concat(cells.slice(1));
       rows2.push(cells);
     }
-    return pastGridHTML(heads, rows2, subj);
+    /* 行のセル数が見出しの列数とそろわない資料は本物の表ではないので、
+       表にはせず後段の判定（最終的には文章表示）に回す */
+    if (heads.length >= 2 && rows2.length && rows2.every(function (r) { return r.length === heads.length; })) {
+      return pastGridHTML(heads, rows2, subj);
+    }
   }
   /* 「ラベル：値／値／…」の行からなる表 */
   var colonIdx = [];
@@ -8229,6 +8273,14 @@ function pastDocBodyHTML(doc, subj) {
     });
     var out = "";
     if (lead.length) out += '<div class="past-doc-note">' + lead.map(function (l) { return pastTextHTML(l, subj); }).join("<br>") + "</div>";
+    /* 会話文・本文が混ざった資料は表にしない：話者ラベル（〜さん）、
+       文になっている値（。を含む長文）、空欄記号だけの断片行は本文として出す */
+    var proseVals = parsed.some(function (r) {
+      return /さん$/.test(r.label) || r.values.some(function (v) { return v.indexOf("。") >= 0 || v.length > 40; });
+    });
+    if (proseVals || (parsed.length === 1 && parsed[0].values.some(function (v) { return v.indexOf("【") >= 0; }))) {
+      return '<div class="past-doc-note">' + lines.map(function (l) { return pastTextHTML(l, subj); }).join("<br>") + "</div>";
+    }
     var order = "ア イ ウ エ オ カ キ ク ケ コ Ａ Ｂ Ｃ Ｄ Ｅ Ｆ Ｇ".split(" ");
     var segRe = /^([ア-ンＡ-Ｚ])(?:[〜～]([ア-ンＡ-Ｚ]))?\s+(.+)$/;
     /* 記号＋値の形（ア 緑色／イ 白色…、ア〜ウ …）は記号を見出し列に展開する */
@@ -8280,8 +8332,8 @@ function pastDocBodyHTML(doc, subj) {
     }
     return out + pastGridHTML(null, parsed.map(function (r) { return [r.label].concat(r.values); }), subj);
   }
-  /* 1行だけの「名前 数値／名前 数値…」は2行の表にする（天体の直径など） */
-  if (lines.length === 1 && lines[0].indexOf("／") >= 0) {
+  /* 1行だけの「名前 数値／名前 数値…」は2行の表にする（天体の直径など）。文は対象外 */
+  if (lines.length === 1 && lines[0].indexOf("／") >= 0 && lines[0].indexOf("。") < 0) {
     var segs = lines[0].split("／").map(function (s) { return s.trim(); });
     var kvRe = /^(\S{1,8})\s+(\S+)$/;
     if (segs.length >= 3 && segs.every(function (s) { return kvRe.test(s); })) {
@@ -8360,6 +8412,13 @@ function pastBlocksHTML(raw, subj) {
   }
   function flushDoc() {
     if (!doc) return;
+    /* 見出しの末尾に「会話文」がくっついている場合は、資料の一部ではなく
+       本文側の見出しとして、資料の後に出す */
+    var kaiwa = false;
+    if (doc.title && /会話文\s*$/.test(doc.title)) {
+      doc.title = doc.title.replace(/\s*会話文\s*$/, "");
+      kaiwa = true;
+    }
     /* 「表1 は，その結果を…」のように文の途中から始まる行は、見出しではなく通常の文として出す */
     if (doc.title && /^[はがをにのへともから、]/.test(doc.title) &&
         !doc.lines.some(function (l) { return l.replace(/\s/g, "") !== ""; })) {
@@ -8380,6 +8439,7 @@ function pastBlocksHTML(raw, subj) {
       doc.title = "";
     }
     html += pastDocWrap(doc.label, doc.title, pastDocBodyHTML(doc, subj), subj);
+    if (kaiwa) html += pastTextHTML("会話文\n", subj);
     doc = null;
   }
   lines.forEach(function (ln) {
@@ -8396,6 +8456,13 @@ function pastBlocksHTML(raw, subj) {
       return;
     }
     if (doc) {
+      /* 会話文の見出し・話者の行・小問（ⅰⅱⅲ）の行は表データではないので、
+         資料ブロックをここで閉じて本文として出す（会話文を表に取り込まない） */
+      if (/^会話文\s*$/.test(ln) || /^[^：:]{1,8}さん[：:]/.test(ln) || /^[ⅰⅱⅲ]/.test(ln)) {
+        flushDoc();
+        textBuf.push(ln);
+        return;
+      }
       var si2 = ln.match(/^@@DOC(\d+)@@$/);
       if (si2) { flushDoc(); html += specials[+si2[1]]; return; }
       if (/^（.*をもとに作成）/.test(ln) || /^考察文/.test(ln)) {
@@ -8806,7 +8873,7 @@ window.addEventListener("pagehide", function () { savePastSession(); });
 /* ================= 今日の過去問ランダム30問 =================
    過去問2026の全136問から、その日だけの30問をランダムに出す（教科バランス配分：
    英語6・国語6・数学5・理科6・社会7）。1問1点・30点満点、正解数×1円（最大30円）。
-   回答はその場で確定し、変更もその日の再チャレンジもできない。間違えたら正解と
+   回答はその場で確定し、変更もその日の再チャレンジもできない。回答したら正誤にかかわらず正解と
    確認のしかた（解説）を表示する。出題・回答済み状態は日付キーで端末に保存し、
    途中離脱や再読み込みでも続きから再開できる。ご褒美は日付ごとの台帳方式で数え、
    同じ日に何があっても二重に加算しない。 */
@@ -9147,13 +9214,8 @@ function renderPdQ() {
     v.textContent = ok ? "正解！ +1点" : "不正解…";
     v.className = "verdict " + (ok ? "ok" : "ng");
     var exp = $("pd-exp");
-    if (ok) {
-      exp.classList.add("hidden");
-      exp.innerHTML = "";
-    } else {
-      exp.innerHTML = pdExpHTML(r, picked);
-      exp.classList.remove("hidden");
-    }
+    exp.innerHTML = pdExpHTML(r, picked);
+    exp.classList.remove("hidden");
     $("btn-pd-next").textContent = (pd.idx + 1 >= 30) ? "結果を見る" : "つぎの問題へ";
     fb.classList.remove("hidden");
   } else {
