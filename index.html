@@ -6400,6 +6400,7 @@ var SHOP_WEAPONS = [
   { id: "missile", name: "ミサイル", glyph: "ミ", color: "#f87171", desc: "追尾ミサイルを最初から装備。", spec: "性能：ミサイル Lv1 スタート", need: 3 },
   { id: "laser", name: "レーザー", glyph: "光", color: "#22d3ee", desc: "貫通レーザーを最初から装備。", spec: "性能：レーザー Lv1 スタート", need: 3 },
   { id: "core", name: "周回コア", glyph: "核", color: "#f43f5e", desc: "周りをグルグル回るコアを最初から装備。コアに触れた敵弾は打ち消せる。", spec: "性能：コア ×1 スタート", need: 3 },
+  { id: "cannon", name: "砲丸", glyph: "砲", color: "#64748b", desc: "ゆっくり飛ぶ重い鉄の玉を最初から装備。発射は遅いけど、当たった敵の弾を打ち消せる。", spec: "性能：砲丸 Lv1 スタート", need: 3 },
   { id: "option", name: "分身", glyph: "分", color: "#a78bfa", desc: "いっしょに撃つ分身を最初から装備。", spec: "性能：分身 ×1 スタート", need: 3 },
   { id: "boomerang", name: "ブーメラン", glyph: "ブ", color: "#b0893c", desc: "往復するブーメランを最初から装備。", spec: "性能：ブーメラン Lv1 スタート", need: 3 }
 ];
@@ -7067,9 +7068,9 @@ function newGameState(w, h) {
     phase: "play", bossSpawned: false, bossRef: null, clearT: 0, introT: 2.2, scrollX: 0,
     px: 92, py: h / 2, tx: 92, ty: h / 2, tilt: 0, pointing: false, keys: {},
     hp: effShip === "wide" ? 3 : 2, inv: 0, kills: 0, score: 0, bombUsed: false, bombT: 0, puT: 0, flashMsg: "", flashT: 0,
-    wpn: { mg: 0, neck: 0, boomerang: 0, option: 0, missile: 0, hand: 0, foot: 0, bomb: 0, laser: 0, core: 0 }, barrierHp: effShip === "queen" ? 1 : 0, sizeLv: 0,
+    wpn: { mg: 0, neck: 0, boomerang: 0, option: 0, missile: 0, hand: 0, foot: 0, bomb: 0, laser: 0, core: 0, cannon: 0 }, barrierHp: effShip === "queen" ? 1 : 0, sizeLv: 0,
     bullets: [], missiles: [], booms: [], kicks: [], drops: [], enemies: [], shots: [], parts: [], items: [], trail: [],
-    fireT: 0, missileT: 0, boomT: 0, handT: 0, footT: 0, dropT: 0, laserT: 0, punch: null, volley: 0, spawnT: 0.8, formT: 2.2, shakeT: 0,
+    fireT: 0, missileT: 0, boomT: 0, handT: 0, footT: 0, dropT: 0, laserT: 0, cannonT: 0, punch: null, volley: 0, spawnT: 0.8, formT: 2.2, shakeT: 0,
     bossDying: null,
     bigAnko: null, barrierT: 0, barrierWarned: false, stopT: 0, starT: 0,
     midSpawned: false, midRef: null
@@ -7617,6 +7618,7 @@ var ITEM_DEFS = {
   foot: { max: 3, label: "足", color: "#0d9488", name: "下キック" },
   bomb: { max: 3, label: "爆", color: "#57534e", name: "ななめ爆弾" },
   laser: { max: 3, label: "光", color: "#0891b2", name: "貫通レーザー" },
+  cannon: { max: 3, label: "砲", color: "#475569", name: "砲丸" },
   giant: { max: 0, label: "大", color: "#dc2626", name: "あんこ巨大化" },
   mini: { max: 0, label: "小", color: "#059669", name: "あんこミニミニ化" },
   bonus: { max: 0, label: "点", color: "#b45309", name: "ボーナス" },
@@ -7638,6 +7640,7 @@ function itemCandidates(g) {
   if (g.wpn.foot < 3) c.push("foot");
   if (g.wpn.bomb < 3) c.push("bomb");
   if (g.wpn.laser < 3) c.push("laser");
+  if (g.wpn.cannon < 3) c.push("cannon");
   if (g.sizeLv < 1) c.push("giant");
   if (g.sizeLv > -1) c.push("mini");
   return c;
@@ -7730,7 +7733,7 @@ function applyItem(g, type) {
   } else { g.score += 300; powerFx(g, before, "ボーナス300点"); }
 }
 /* パワー合計とマッチョ段階：装備が育つほど、あんこがマッチョになる */
-function powerTotal(g) { return g.wpn.mg + g.wpn.neck + g.wpn.boomerang + g.wpn.option + g.wpn.missile + g.wpn.hand + g.wpn.foot + g.wpn.bomb + g.wpn.laser + g.wpn.core; }
+function powerTotal(g) { return g.wpn.mg + g.wpn.neck + g.wpn.boomerang + g.wpn.option + g.wpn.missile + g.wpn.hand + g.wpn.foot + g.wpn.bomb + g.wpn.laser + g.wpn.core + g.wpn.cannon; }
 function muscleStage(g) {
   var t = powerTotal(g);
   return t >= 10 ? 4 : t >= 7 ? 3 : t >= 4 ? 2 : t >= 2 ? 1 : 0;
@@ -7803,6 +7806,7 @@ function renderPowerChips(g) {
     if (g.wpn.hand > 0) list.push("手パンチ Lv" + g.wpn.hand);
     if (g.wpn.foot > 0) list.push("足キック Lv" + g.wpn.foot);
     if (g.wpn.bomb > 0) list.push("ななめ爆弾 Lv" + g.wpn.bomb);
+    if (g.wpn.cannon > 0) list.push("砲丸 Lv" + g.wpn.cannon);
     if (g.sizeLv > 0) list.push("巨大化");
     if (g.sizeLv < 0) list.push("ミニ化");
     if (g.barrierHp > 0) list.push("バリア ×" + g.barrierHp);
@@ -7968,6 +7972,18 @@ function stepGame(g, dt) {
       var lp0 = mouthPos(g);
       g.bullets.push({ x: lp0.x, y: lp0.y, vx: 900, vy: 0, r: g.wpn.laser >= 2 ? 6.5 : 5, dmg: g.wpn.laser >= 3 ? 2 : 1, laser: true, len: 110 + g.wpn.laser * 35, pierce: true, hit: [] });
       gameBeep(1180, 0.1, "sawtooth", 0.026);
+    }
+  }
+  // 砲丸：発射間隔も玉の速度も遅いが、重い鉄の玉が当たった敵弾を打ち消しながら飛ぶ（玉自体は消えない）。敵への威力は大きい
+  if (g.wpn.cannon >= 1) {
+    g.cannonT -= dt;
+    if (g.cannonT <= 0) {
+      g.cannonT = g.wpn.cannon >= 3 ? 0.95 : g.wpn.cannon >= 2 ? 1.2 : 1.5; // 発射はゆっくり
+      var cShipS = g.sizeLv > 0 ? 1.12 : g.sizeLv < 0 ? 0.48 : 0.78;
+      var cnX = g.px + (SHIP_NOSE[g.ship] || 36) * cShipS;
+      g.bullets.push({ x: cnX, y: g.py - 8, vx: 330, vy: 0, r: 13 + g.sizeLv * 2, dmg: g.wpn.cannon + 2, cannon: true, hit: [] });
+      gameBeep(90, 0.16, "sawtooth", 0.05);
+      gameBeep(55, 0.2, "square", 0.04, 0.02);
     }
   }
   // 手パンチ：数秒に1回、画面左端から太い腕がニョッキっと伸びて戻る。出た瞬間の自機の高さにまっすぐ伸びる
@@ -9149,6 +9165,8 @@ function stepGame(g, dt) {
   }
   // ---- 敵弾 ----
   var cpsCancel = g.wpn.core > 0 ? corePositions(g) : null; // 周回コアは触れた敵弾を打ち消す
+  var cannonBalls = null; // 砲丸も触れた敵弾を打ち消す（玉自体は消えずに飛び続ける）
+  if (g.wpn.cannon > 0) { for (var cbi = 0; cbi < g.bullets.length; cbi++) if (g.bullets[cbi].cannon) { (cannonBalls = cannonBalls || []).push(g.bullets[cbi]); } }
   for (var s2 = g.shots.length - 1; s2 >= 0; s2--) {
     if (frozen) break; // 時間停止中：敵弾も止まる
     var sh = g.shots[s2];
@@ -9165,6 +9183,21 @@ function stepGame(g, dt) {
         g.score += 5;
         burst(g, sh.x, sh.y, 5, "#ff8fa8");
         gameBeep(1320, 0.045, "square", 0.022);
+        continue;
+      }
+    }
+    if (cannonBalls) {
+      var cxl = false;
+      for (var cni = 0; cni < cannonBalls.length; cni++) {
+        var cb2 = cannonBalls[cni];
+        var cdx2 = sh.x - cb2.x, cdy2 = sh.y - cb2.y, crr3 = (cb2.r || 13) + 5;
+        if (cdx2 * cdx2 + cdy2 * cdy2 < crr3 * crr3) { cxl = true; break; }
+      }
+      if (cxl) {
+        g.shots.splice(s2, 1);
+        g.score += 5;
+        burst(g, sh.x, sh.y, 6, "#cbd5e1");
+        gameBeep(1560, 0.05, "square", 0.024);
         continue;
       }
     }
@@ -11936,6 +11969,13 @@ function drawGame(g) {
       ctx.fillRect(b.x, b.y - b.r, b.len, b.r * 2);
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(b.x, b.y - 1.6, b.len, 3.2);
+    } else if (b.cannon) {
+      // 砲丸：大きくて重い鉄の玉
+      var cr2 = b.r || 13;
+      ctx.fillStyle = "#2b303c"; ctx.strokeStyle = "#0d0f14"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(b.x, b.y, cr2, 0, 6.29); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      ctx.beginPath(); ctx.arc(b.x - cr2 * 0.35, b.y - cr2 * 0.35, cr2 * 0.28, 0, 6.29); ctx.fill();
     } else {
       drawBulletShape(ctx, g.bulletSkin || "normal", b.x, b.y, b.r || 5.5, g.t || 0);
     }
