@@ -6361,7 +6361,7 @@ $("btn-oni-result-home").addEventListener("click", oniGoHome);
    （その日の最初のクリアだけ。日付台帳で二重計上しない）。ステージ進行はクリアごとに保存される。
    アイテム（カプセル）を取ると自動でパワーアップする（ダブルで銃追加／子機オプション追従／誘導ミサイル／
    レーザー／スピード／バリア）。必殺技は1プレイ1回だけ：画面内の敵を一掃し、ボスには通常攻撃数回分のダメージ。HPは3。
-   プレイ券制：遊ぶたびにプレイ券を1枚使う。券は「どの問題でも」5問正解で1枚もらえる
+   プレイ券制：遊び始めるときと再挑戦のときにプレイ券を1枚使う。ただしステージをクリアして次の面へ進むときは券なしでそのまま続けられる。券は「どの問題でも」5問正解で1枚もらえる
    （毎日の20問・模試・過去問・漢字・鬼連チャン・ショップ・復活問題など、正解した問題は全部数える）。
    上限は99枚。旧「再チャレンジのカギ」（ゲームオーバーで1問正解するまで再挑戦不可）は廃止。 */
 var GAME_KEY = "kuuchan-game-v1";
@@ -12960,8 +12960,8 @@ function finishClear() {
     $("g-clear-sub").textContent = (newly ? "今日の分の10円が、累計お小遣いに加わりました。" : "今日の10円はゲット済み（報酬は1日10円まで）。") + " " + clearHow + " " + clearScore + "点。全" + MAX_STAGE + "ステージ制覇！ 更新をお楽しみに！";
   } else {
     $("g-clear-main").textContent = newly ? ("ステージ" + clearedStage + " クリア！ 10円ゲット！") : ("ステージ" + clearedStage + " クリア！");
-    $("btn-g-again").textContent = ticketCount() > 0 ? "次のステージに進む" : "次のステージ（券がないので問題に答える）";
-    $("g-clear-sub").textContent = (newly ? "今日の分の10円が、累計お小遣いに加わりました。" : "今日の10円はゲット済み（報酬は1日10円まで）。") + " " + clearHow + " " + clearScore + "点。「次のステージに進む」を押すと、そのままステージ" + (clearedStage + 1) + " が始まります（今日はもう報酬は出ません）。プレイ券は残り" + ticketCount() + "枚です。";
+    $("btn-g-again").textContent = "次のステージに進む";
+    $("g-clear-sub").textContent = (newly ? "今日の分の10円が、累計お小遣いに加わりました。" : "今日の10円はゲット済み（報酬は1日10円まで）。") + " " + clearHow + " " + clearScore + "点。「次のステージに進む」を押すと、そのままステージ" + (clearedStage + 1) + " が始まります（クリアしたのでプレイ券はいりません。今日はもう報酬は出ません）。プレイ券は残り" + ticketCount() + "枚です。";
   }
   refreshGame();
   refreshTotal();
@@ -13143,10 +13143,8 @@ function doRevive() {
 function goNextStage() {
   // クリア時点でステージ番号はすでに次へ進んでいるので、そのまま次のステージを開始する。
   // 報酬10円はその日の最初のクリアだけ（finishClear の newly 判定で制限済み）。
-  // 次のステージも1プレイなのでプレイ券を1枚使う。無ければ券ためパネルへ。
-  if (trialMode) { startGame(); return; }
-  if (useTicket()) { startGame(); return; }
-  showTicketPanel();
+  // クリアして進む次のステージはプレイ券なしでそのまま遊べる（券がいるのは最初に遊び始めるときと再挑戦のときだけ）。
+  startGame();
 }
 function gameGoHome() {
   stopGameLoop();
