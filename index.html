@@ -201,8 +201,8 @@
       .stage-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
       /* 面セレクトのボタンは小さなチップ（3列）。ホームの大きなボタンの指定より優先する */
       #screen-home .stage-pick .btn { flex: 1 1 29%; min-height: 38px; font-size: 13px; padding: 6px 4px; border-radius: 10px; }
-      .bonus-row-head { display: flex; align-items: center; gap: 8px; }
-      .bonus-name { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 17px; }
+      .bonus-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .bonus-name { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 17px; white-space: nowrap; flex-shrink: 0; }
       .bonus-price { font-weight: 900; font-size: 14px; color: var(--good); white-space: nowrap; }
       .bonus-status { margin-left: auto; font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); white-space: nowrap; }
       .bonus-status.cleared { background: var(--good-bg); color: var(--good); border-color: var(--good); }
@@ -5988,14 +5988,18 @@ setInterval(function () {
 }, 1000);
 refreshStudyTime();
 
-/* ---------- コード式の進捗同期（Googleフォームへ自動送信） ----------
-   ホームでコードを一度入力すると端末に保存され、次回から自動で使われる。
-   コード未入力の間は送信しない。送信に失敗しても勉強は止めず、エラー表示も出さない。
-   送るのはコード・累計・報告文・進捗スナップショットだけで、個人情報は送らない。 */
+/* ---------- コード式の進捗同期（Googleフォームへ送信） ----------
+   送信先は利用者がホームで同期コードを入力して決めた先だけ。
+   送信が起きるのは、コードを入力した時と「送信」ボタンを押した時だけ
+   （syncExplicitSend が立っている時だけ trySync が動く。ゲーム中や結果画面からの
+   自動送信はしない）。コード未入力の間も送信しない。
+   送るのはフォームの項目（コード・累計・報告文・進捗スナップショット）だけ。 */
 var SYNC_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdA5eY6OM6Tz_pz4q270q42zqd7HZs6rMOhwsHWOmHZxMCQRA/formResponse";
 var SYNC_CODE_KEY = "kuuchan-sync-code-v1";
 var SYNC_LAST_KEY = "kuuchan-sync-last-v1";
 var syncPrevTotal = null;
+var syncExplicitSend = false; // 利用者がコード入力／送信ボタンを押した直後だけ true になる
+function trySyncExplicit() { syncExplicitSend = true; try { trySync(); } catch (e) {} syncExplicitSend = false; }
 function getSyncCode() {
 try { return (localStorage.getItem(SYNC_CODE_KEY) || "").trim(); } catch (e) { return ""; }
 }
@@ -6035,6 +6039,7 @@ return core;
 }
 function trySync() {
 try {
+if (!syncExplicitSend) return; // 自動送信はしない：明示操作の時だけ
 var code = getSyncCode();
 if (!code) return;
 var total = currentTotalYen();
@@ -6080,7 +6085,7 @@ if (v) localStorage.setItem(SYNC_CODE_KEY, v);
 else localStorage.removeItem(SYNC_CODE_KEY);
 } catch (e) {}
 if (v === "くるみ" && typeof applyKurumiSeed === "function") applyKurumiSeed();
-if (v) trySync();
+if (v) trySyncExplicit();
 });
 var btn = $("sync-send");
 if (btn) btn.addEventListener("click", function () {
@@ -6090,7 +6095,7 @@ if (!v) { inp.focus(); return; }
 try { localStorage.setItem(SYNC_CODE_KEY, v); } catch (e) {}
 if (v === "くるみ" && typeof applyKurumiSeed === "function") applyKurumiSeed();
 try { localStorage.removeItem(SYNC_LAST_KEY); } catch (e) {}
-trySync();
+trySyncExplicit();
 showDone();
 if (sent) sent.classList.remove("hidden");
 });
@@ -7146,7 +7151,60 @@ function bossSay(g, e, when) {
   // セリフはフラッシュ文ではなく吹き出しで数秒見せる（他の表示に埋もれて消えないように）
   e.sayText = line;
   e.sayT = 3.6;
-}function spawnEnemy(g, kind, x, y) {
+}
+/* ===== ボス個体表：ステージのテーマごとに全く別のボスが出る（ボス被りなし） =====
+   weak:"core"=膜を壊して赤いコアを狙う型 / weak:"body"=全身が弱点の型。
+   variant はコア型のギミック（0=素直 / 3=移動コア / 4=膜がもどる / 5=シャッター）。
+   move は動き（hover=ふわり / drift=大きく漂う / chase=自機を追う / warp=ワープ）。
+   patterns は攻撃ローテーションの候補（0=うずまき / 1=速射バースト / 2=おお扇）。 */
+var BOSS_ARCH = {
+  0: { name: "超巨大戦艦", hint: "上か下に避けながら、膜をこわしてコアをねらえ！", weak: "core", variant: 0, color: "#46536e", decor: "", bw: 560, bh: 300, r: 130, coreR: 27, coreDX: -188, mouthH: 64, memb: 3, membHp: 10, hpMul: 1.0, spd: 120, move: "hover", patterns: [0, 1, 2], radialN: 0, minion: null, aimWays: null },
+  1: { name: "大クラゲキング", hint: "全身が弱点！ 大きく漂うぞ。撃ちまくれ！", weak: "body", variant: 0, color: "#f278b8", decor: "tentacle", bw: 172, bh: 148, r: 62, coreR: 26, coreDX: 24, mouthH: 12, hpMul: 0.6, spd: 46, move: "drift", patterns: [0, 2], radialN: 16, minion: "jelly", aimWays: null },
+  2: { name: "サソリ大王", hint: "膜をこわしてコアをねらえ！ 自機を追ってくるぞ", weak: "core", variant: 0, color: "#d99a3c", decor: "scorptail", bw: 170, bh: 108, r: 56, coreR: 23, coreDX: 30, mouthH: 42, memb: 3, membHp: 9, hpMul: 1.0, spd: 62, move: "chase", patterns: [1], radialN: 0, minion: null, aimWays: [-0.26, -0.13, 0, 0.13, 0.26] },
+  3: { name: "こおりゴーレム", hint: "膜は時間がたつと1枚もどる。速攻でコアをねらえ！", weak: "core", variant: 4, color: "#a8d4f0", decor: "icespike", bw: 152, bh: 142, r: 60, coreR: 24, coreDX: 26, mouthH: 44, memb: 4, membHp: 8, hpMul: 1.05, spd: 42, move: "hover", patterns: [0], radialN: 15, minion: "snowbat", aimWays: null },
+  4: { name: "マグマドラゴン", hint: "シャッターが開いている間だけコアに届く！", weak: "core", variant: 5, color: "#e2543e", decor: "horns", bw: 178, bh: 118, r: 60, coreR: 25, coreDX: 32, mouthH: 58, memb: 0, membHp: 0, hpMul: 1.0, spd: 58, move: "hover", patterns: [1, 2], radialN: 12, minion: "magma", aimWays: null },
+  5: { name: "ゆうれい王", hint: "全身が弱点！ ワープで消える前に撃ちまくれ！", weak: "body", variant: 0, color: "#9a8fd0", decor: "crown", bw: 142, bh: 132, r: 56, coreR: 24, coreDX: 22, mouthH: 12, hpMul: 0.56, spd: 54, move: "warp", patterns: [0], radialN: 13, minion: "ghost", aimWays: null },
+  9: { name: "バイキン大王", hint: "コアが上下に動く！ 膜をこわして、動きを読んで当てろ", weak: "core", variant: 3, color: "#79c94f", decor: "spikes", bw: 162, bh: 124, r: 58, coreR: 23, coreDX: 28, mouthH: 46, memb: 3, membHp: 9, hpMul: 1.0, spd: 62, move: "hover", patterns: [2], radialN: 17, minion: "germ", aimWays: null },
+  6: { name: "ブロック大王", hint: "膜をこわしてコアをねらえ！ かたいブロックの王さま", weak: "core", variant: 0, color: "#8fce6a", decor: "spikes", bw: 158, bh: 138, r: 60, coreR: 24, coreDX: 26, mouthH: 44, memb: 4, membHp: 10, hpMul: 1.1, spd: 44, move: "hover", patterns: [2], radialN: 14, minion: null, aimWays: null },
+  7: { name: "パドル番長", hint: "全身が弱点！ 大きく漂いながら扇弾を撃ってくる", weak: "body", variant: 0, color: "#f2c230", decor: "crown", bw: 190, bh: 96, r: 58, coreR: 22, coreDX: 30, mouthH: 12, hpMul: 0.62, spd: 50, move: "drift", patterns: [1, 2], radialN: 12, minion: null, aimWays: null },
+  8: { name: "追跡ロボ・改", hint: "口が開いた時だけコアに届く！ 自機を追ってくるぞ", weak: "core", variant: 2, color: "#ff9a5c", decor: "horns", bw: 166, bh: 116, r: 58, coreR: 24, coreDX: 28, mouthH: 46, memb: 3, membHp: 9, hpMul: 1.0, spd: 60, move: "chase", patterns: [1], radialN: 0, minion: null, aimWays: [-0.26, -0.13, 0, 0.13, 0.26] },
+  10: { name: "弾幕ロボ王", hint: "全身が弱点！ 全方位の弾幕をよけながら撃て！", weak: "body", variant: 0, color: "#ffc46a", decor: "crown", bw: 168, bh: 140, r: 62, coreR: 26, coreDX: 24, mouthH: 12, hpMul: 0.66, spd: 42, move: "hover", patterns: [0], radialN: 20, minion: "fan", aimWays: null },
+  11: { name: "ハートの女王", hint: "全身が弱点！ 手から飛ぶハートに気をつけろ！", weak: "body", variant: 0, color: "#c22333", decor: "crown", bw: 120, bh: 130, r: 46, coreR: 20, coreDX: 0, mouthH: 12, hpMul: 0.6, spd: 62, move: "drift", patterns: [2], radialN: 12, minion: "card", aimWays: null },
+  12: { name: "ゲート番長", hint: "シャッターが開いている間だけコアに届く！", weak: "core", variant: 5, color: "#7dd8f0", decor: "spikes", bw: 160, bh: 128, r: 58, coreR: 24, coreDX: 28, mouthH: 56, memb: 0, membHp: 0, hpMul: 1.0, spd: 52, move: "hover", patterns: [2], radialN: 12, minion: null, aimWays: null },
+  13: { name: "タイプ大王", hint: "全身が弱点！ ワープと速射で翻弄してくる", weak: "body", variant: 0, color: "#5ab0e8", decor: "spikes", bw: 146, bh: 118, r: 54, coreR: 22, coreDX: 22, mouthH: 12, hpMul: 0.58, spd: 56, move: "warp", patterns: [1], radialN: 10, minion: null, aimWays: null },
+  14: { name: "リズム女王", hint: "全身が弱点！ リズムよく漂って弾幕をばらまく", weak: "body", variant: 0, color: "#ff7dd8", decor: "crown", bw: 156, bh: 126, r: 56, coreR: 24, coreDX: 24, mouthH: 12, hpMul: 0.6, spd: 48, move: "drift", patterns: [0, 2], radialN: 15, minion: null, aimWays: null },
+  15: { name: "漢字大王", hint: "コアが上下に動く！ 膜をこわして読みを読んで当てろ", weak: "core", variant: 3, color: "#e8b34e", decor: "horns", bw: 162, bh: 130, r: 58, coreR: 24, coreDX: 28, mouthH: 46, memb: 3, membHp: 9, hpMul: 1.0, spd: 56, move: "hover", patterns: [2], radialN: 13, minion: null, aimWays: null },
+  16: { name: "歴史の番人", hint: "膜は時間がたつと1枚もどる。速攻でコアをねらえ！", weak: "core", variant: 4, color: "#8fe0b0", decor: "icespike", bw: 154, bh: 136, r: 58, coreR: 24, coreDX: 26, mouthH: 44, memb: 4, membHp: 8, hpMul: 1.05, spd: 44, move: "hover", patterns: [0], radialN: 14, minion: null, aimWays: null },
+  17: { name: "ごちゃまぜ大王", hint: "全身が弱点！ 追ってくるし弾もバラバラだ！", weak: "body", variant: 0, color: "#3ec6b8", decor: "tentacle", bw: 164, bh: 122, r: 58, coreR: 24, coreDX: 26, mouthH: 12, hpMul: 0.62, spd: 58, move: "chase", patterns: [0, 1, 2], radialN: 16, minion: "germ", aimWays: null }
+};
+function bossArchFor(g) {
+  // 全18テーマに専用ボスが定義されているので、汎用ボスへのフォールバックは存在しない
+  var ti = ((g.themeIdx % STAGE_THEMES.length) + STAGE_THEMES.length) % STAGE_THEMES.length;
+  return BOSS_ARCH[ti];
+}
+/* ===== 中ボス個体表：ステージごとにタイプが変わる（ワンパターン解消） =====
+   weak:"core"=膜→コア型 / weak:"body"=全身弱点型。move/atk で動きと攻撃が変わる。 */
+var MID_ARCH = [
+  { name: "ガード中ボス", weak: "core", color: "#6e2f4c", memb: 2, membHp: 3, move: "hover", atk: "aimedRadial", hpMul: 1, r: 33, spd: 58 },
+  { name: "スピード中ボス", weak: "body", color: "#2e9ec4", memb: 0, membHp: 0, move: "chase", atk: "burst", hpMul: 1.35, r: 27, spd: 96 },
+  { name: "だんまく中ボス", weak: "body", color: "#7a5fd0", memb: 0, membHp: 0, move: "hover", atk: "spiral", hpMul: 1.4, r: 36, spd: 50 },
+  { name: "とっしん中ボス", weak: "core", color: "#e2543e", memb: 1, membHp: 4, move: "dash", atk: "aimed", hpMul: 1, r: 33, spd: 58 },
+  { name: "ぶんれつ中ボス", weak: "body", color: "#6f9a52", memb: 0, membHp: 0, move: "hover", atk: "aimedRadial", hpMul: 1.25, r: 34, spd: 54, split: true },
+  { name: "しょうかん中ボス", weak: "core", color: "#c46a1b", memb: 2, membHp: 3, move: "hover", atk: "summon", summonKind: "fan", hpMul: 1, r: 33, spd: 58 },
+  { name: "ワープ中ボス", weak: "body", color: "#b07fe8", memb: 0, membHp: 0, move: "warp", atk: "aimed", hpMul: 1.2, r: 30, spd: 74 },
+  { name: "かべ中ボス", weak: "core", color: "#8a7a5c", memb: 3, membHp: 6, move: "hover", atk: "radial", hpMul: 1.15, r: 36, spd: 40 },
+  { name: "スナイパー中ボス", weak: "body", color: "#3a4a8f", memb: 0, membHp: 0, move: "hover", atk: "snipe", hpMul: 1.1, r: 30, spd: 52 },
+  { name: "かいてん中ボス", weak: "body", color: "#2e6f8e", memb: 0, membHp: 0, move: "orbit", atk: "fan", hpMul: 1.25, r: 34, spd: 56 },
+  { name: "ばくだん中ボス", weak: "core", color: "#565b66", memb: 2, membHp: 3, move: "hover", atk: "summon", summonKind: "mine", hpMul: 1, r: 33, spd: 54 },
+  { name: "スター中ボス", weak: "body", color: "#f2c230", memb: 0, membHp: 0, move: "chase", atk: "aimedRadial", hpMul: 1.3, r: 31, spd: 88 }
+];
+/* 中ボスの割り当て：12タイプを順に出すが、周回ごとに開始位置を5つずらすので、
+   同じ面番号でも周回が変われば別のタイプになる（単純な繰り返しにしない） */
+function midArchIndex(stage) {
+  var n = MID_ARCH.length, s = stage - 1;
+  return (s + Math.floor(s / n) * 5) % n;
+}
+function spawnEnemy(g, kind, x, y) {
   var mul = spdMul(g);
   var yMin = CEIL_H + 26, yMax = g.h - GROUND_H - 40;
   var defY = yMin + Math.random() * Math.max(40, yMax - yMin);
@@ -7195,12 +7253,21 @@ function bossSay(g, e, when) {
     e.gimmickName = "ハートの女王";
   }
   else if (kind === "midboss") {
-    // 中ボスは「サクッと倒せる」強さに調整（以前はコア46+面×9＋膜6×2で本ボス並みに硬かった）
-    e.r = 33; e.hp = 20 + g.stage * 4; e.maxHp = e.hp; e.spd = 58; e.x = g.w + 60;
+    // 中ボスは「サクッと倒せる」強さに調整。タイプはステージごとに変わる（MID_ARCH）
+    var ma2 = MID_ARCH[midArchIndex(g.stage)];
+    e.r = ma2.r; e.hp = Math.round((20 + g.stage * 4) * ma2.hpMul); e.maxHp = e.hp; e.spd = ma2.spd; e.x = g.w + 60;
     e.aimedT = 1.4; e.radialT = 2.8; e.entered = false;
-    // 中ボスも「膜→コア」方式：膜2枚（各3発）を壊さないと赤いコアに届かない
     e.bw = 96; e.bh = 78; e.coreDX = 18; e.coreR = 15; e.mouthH = 32; e.coreOffY = 0; e.mouthClosed = false; e.variant = -1;
-    e.membranes = [{ dx: -36, hp: 3, maxHp: 3, broken: false }, { dx: -20, hp: 3, maxHp: 3, broken: false }];
+    e.midName = ma2.name; e.midColor = ma2.color; e.midMove = ma2.move; e.midAtk = ma2.atk; e.midSplit = !!ma2.split;
+    e.bodyWeak = ma2.weak === "body"; // 全身弱点タイプは膜もコアもない
+    if (e.bodyWeak) { e.bw = e.r * 2; e.bh = e.r * 2; } // 当たり判定を見た目の丸い体に合わせる
+    e.spiralT = 0; e.spiralA = 0; e.atkT = 0; e.burstN = 0; e.burstT = 0; e.burstCd = 1.2;
+    e.dashT = 3.0; e.dashState = 0; e.summonT = 3.4; e.warpT = 2.8; e.summonKind = ma2.summonKind || "fan"; e.fanT = 2.2; e.snipeT = 2.0;
+    e.membranes = [];
+    if (!e.bodyWeak) {
+      var mStart = ma2.memb === 1 ? -28 : -36;
+      for (var mmi = 0; mmi < ma2.memb; mmi++) e.membranes.push({ dx: mStart + mmi * 16, hp: ma2.membHp, maxHp: ma2.membHp, broken: false });
+    }
   }
   else if (kind === "giantboss") {
     // 超巨大戦艦：画面におさまらない大きさ。右側にはみ出し、ゆっくり大きく上下に動く。
@@ -7217,43 +7284,26 @@ function bossSay(g, e, when) {
     e.gimmickName = "超巨大戦艦";
   }
   else if (kind === "boss") {
-    // ユーザーの絵の形：黄色い大きな体・左に開口部・奥に赤いコア・開口部に数発で壊れる膜が数枚
-    // 体に当ててもダメージなし。膜を全部壊してから赤いコアに当てないとHPは減らない
-    e.r = 58; e.hp = 88 + g.stage * 17; e.maxHp = e.hp; e.spd = 65; e.x = g.w + 90;
+    // テーマごとに全く別のボス（BOSS_ARCH）。コア型は「膜→コア」、全身型は体のどこに当てても効く
+    var arch = bossArchFor(g);
+    e.r = arch.r; e.hp = Math.round((88 + g.stage * 17) * arch.hpMul); e.maxHp = e.hp; e.spd = arch.spd; e.x = g.w + 90;
     e.aimedT = 1.2; e.radialT = 2.4; e.minionT = 3.5; e.entered = false;
     e.patT = 4.5; e.spiralT = 0; e.spiralA = 0; e.atkT = 0; e.burstN = 0; e.burstT = 0; e.enraged = false;
-    e.bw = 156; e.bh = 126; e.coreDX = 30; e.coreR = 25; e.mouthH = 46; e.coreOffY = 0; e.mouthClosed = false;
-    e.variant = (g.stage - 1) % 6; // ステージごとにギミックが変わる
-    e.mouthT = 3.2; e.regenT = 0; e.addMembT = 13; e.hintT = 0; e.shut = 0;
-    var mCount = e.variant === 5 ? 0 : e.variant === 4 ? 5 : 3;
-    var mHp = e.variant === 4 ? 11 : e.variant === 1 ? 7 : 9;
+    e.bw = arch.bw; e.bh = arch.bh; e.coreDX = arch.coreDX; e.coreR = arch.coreR; e.mouthH = arch.mouthH; e.coreOffY = 0; e.mouthClosed = false;
+    e.variant = arch.variant || 0;
+    e.mouthT = arch.variant === 5 ? 2.6 : 3.2; e.regenT = 0; e.addMembT = 13; e.hintT = 0; e.shut = 0;
+    e.bodyWeak = arch.weak === "body";
+    e.bodyColor = arch.color; e.decor = arch.decor; e.moveStyle = arch.move;
+    e.patterns = arch.patterns; e.radialN = arch.radialN; e.minionKind = arch.minion; e.aimWays = arch.aimWays;
+    e.warpT = 3.6;
+    e.gimmickName = arch.name;
+    e.bossHint = arch.hint;
     e.membranes = [];
-    for (var mi3 = 0; mi3 < mCount; mi3++) {
-      e.membranes.push({ dx: -62 + mi3 * (mCount > 3 ? 13 : 20), hp: mHp, maxHp: mHp, broken: false });
-    }
-    if (e.variant === 5) { e.mouthH = 58; e.mouthT = 2.6; } // シャッターボス：膜なし。開閉シャッターが開いている間だけコアに届く
-    e.gimmickName = ["膜ボス", "再生膜ボス", "開閉ボス", "移動コアボス", "厚膜ボス", "シャッターボス"][e.variant];
-    // 見た目のバリエーション：性能だけでなく姿もステージごとに変える（通常／小型／3体／横長）
-    e.form = ["normal", "small", "trio", "wide"][(g.stage - 1) % 4];
-    if (e.form === "small") {
-      e.bw = 98; e.bh = 78; e.r = 36; e.coreR = 17; e.coreDX = 16; if (e.variant !== 5) e.mouthH = 34;
-      e.hp = Math.round(e.hp * 0.55); e.maxHp = e.hp; e.spd = 96;
-      e.membranes = e.membranes.slice(0, 2);
-      e.membranes.forEach(function (mm2, ix) { mm2.dx = -34 + ix * 15; });
-      e.bodyColor = "#ff9a3c";
-      e.gimmickName = "小型" + e.gimmickName;
-    } else if (e.form === "wide") {
-      e.bw = 236; e.bh = 84; e.r = 62; e.coreR = 22; e.coreDX = 44; if (e.variant !== 5) e.mouthH = 40;
-      e.hp = Math.round(e.hp * 1.1); e.maxHp = e.hp;
-      e.bodyColor = "#3ec6e0";
-      e.gimmickName = "横長" + e.gimmickName;
-    } else if (e.form === "trio") {
-      e.bw = 96; e.bh = 74; e.r = 35; e.coreR = 16; e.coreDX = 15; if (e.variant !== 5) e.mouthH = 32;
-      e.hp = Math.round(e.hp * 0.4); e.maxHp = e.hp; e.spd = 84;
-      e.membranes = e.membranes.slice(0, 2);
-      e.membranes.forEach(function (mm3, ix2) { mm3.dx = -33 + ix2 * 15; });
-      e.bodyColor = "#b07fe8";
-      e.gimmickName = "3体" + e.gimmickName;
+    if (!e.bodyWeak && arch.variant !== 5) {
+      var mStep = arch.memb > 3 ? 13 : 20;
+      for (var mi3 = 0; mi3 < arch.memb; mi3++) {
+        e.membranes.push({ dx: -arch.bw / 2 + 16 + mi3 * mStep, hp: arch.membHp, maxHp: arch.membHp, broken: false });
+      }
     }
   }
   g.enemies.push(e);
@@ -7310,6 +7360,11 @@ function bossBulletHit(g, e, b) {
   var bw2 = (e.bw || e.r * 2) / 2, bh2 = (e.bh || e.r * 2) / 2;
   var cp = bossCorePos(e);
   var br = b.r || 5.5;
+  if (e.bodyWeak) {
+    // 全身弱点タイプ：体の楕円に当たればそのままダメージ（膜・コア判定は使わない）
+    var wdx = (b.x - e.x) / (bw2 + br * 0.5), wdy = (b.y - e.y) / (bh2 + br * 0.5);
+    return (wdx * wdx + wdy * wdy < 1) ? "core" : null;
+  }
   var mouthX = e.x - bw2 - 8;
   var inMouthX = b.x > mouthX - br && b.x < cp.x + e.coreR + br;
   var inMouthY = Math.abs(b.y - e.y) < e.mouthH / 2 + br * 0.4;
@@ -7342,6 +7397,15 @@ function bossLaserHit(g, e, b) {
   var cp = bossCorePos(e);
   var br = b.r || 5.5;
   var x0 = b.x, x1 = b.x + (b.len || 0), y = b.y;
+  if (e.bodyWeak) {
+    // 全身弱点タイプ：光線が体の楕円に届けばダメージ
+    var wdyN = (y - e.y) / (bh2 + br * 0.5);
+    if (wdyN * wdyN < 1) {
+      var halfChordW = (bw2 + br * 0.5) * Math.sqrt(1 - wdyN * wdyN);
+      if (x1 >= e.x - halfChordW && x0 <= e.x + halfChordW) return "core";
+    }
+    return null;
+  }
   var mouthX = e.x - bw2 - 8;
   var inMouthY = Math.abs(y - e.y) < e.mouthH / 2 + br * 0.4;
   if (inMouthY && x1 > mouthX) {
@@ -7441,6 +7505,10 @@ function killEnemy(g, idx) {
     dropItem(g, e.x - 16, e.y);
     dropItem(g, e.x + 16, e.y);
     gameBeep(262, 0.3, "sawtooth", 0.05);
+    if (e.midSplit) { // ぶんれつ型：倒すと小さいのに3つ分かれる
+      for (var msi = 0; msi < 3; msi++) spawnEnemy(g, "mini", e.x + (msi - 1) * 24, e.y + (msi === 1 ? 20 : -14));
+      gameFlash(g, "中ボスが3つに分かれた！");
+    }
   }
   if (e.kind === "boss" || e.kind === "giantboss" || e.kind === "queenboss") {
     var remainBosses = g.enemies.filter(function (x) { return x.kind === "boss" || x.kind === "giantboss" || x.kind === "queenboss"; });
@@ -8187,7 +8255,7 @@ function stepGame(g, dt) {
       g.midRef = spawnEnemy(g, "midboss");
       g.midRef.talkT = 2.4;
       if (g.reviveMidFrac != null) { g.midRef.hp = Math.max(1, Math.round((g.midRef.maxHp || g.midRef.hp) * g.reviveMidFrac)); g.reviveMidFrac = null; }
-      gameFlash(g, "中ボス出現！");
+      gameFlash(g, "中ボス「" + (g.midRef.midName || "中ボス") + "」出現！");
       gameBeep(82, 0.35, "sawtooth", 0.06);
     }
     if (stageDone) {
@@ -8198,23 +8266,10 @@ function stepGame(g, dt) {
           g.bossRef.talkT = 2.4;
           gameFlash(g, "ハートの女王 あらわる！ 手から飛ぶハートに気をつけろ！");
         } else {
-          var giantStage = (g.stage % 4 === 0); // 4ステージに1度は超巨大戦艦がボスになる
+          var giantStage = (g.themeIdx === 0); // うちゅうステージのボスは超巨大戦艦。それ以外はテーマ専用ボス
           g.bossRef = spawnEnemy(g, giantStage ? "giantboss" : "boss");
           g.bossRef.talkT = 2.4;
-          if (!giantStage && g.bossRef.form === "trio") {
-            // 3体ボス：位置をずらしてあと2体出す（全部倒さないとクリアにならない）
-            g.bossRef.homeX = g.w - 96; g.bossRef.homeY = g.h * 0.3; g.bossRef.phaseOff = 0;
-            for (var tbi = 1; tbi < 3; tbi++) {
-              var tb = spawnEnemy(g, "boss");
-              tb.homeX = g.w - 96 - tbi * 118;
-              tb.homeY = g.h * (0.3 + 0.24 * tbi);
-              tb.phaseOff = tbi * 2.1;
-              tb.x = g.w + 90 + tbi * 130;
-            }
-            gameFlash(g, "ボスが3体も来た！ 全部たおせ！");
-          } else {
-            gameFlash(g, giantStage ? "超巨大戦艦が来た！ 上か下に避けながら、膜をこわしてコアをねらえ！" : g.bossRef.variant === 5 ? "ボス出現！シャッターボス：開いている間だけコアに攻撃が届く！" : "ボス出現！" + g.bossRef.gimmickName + "：膜をこわして赤いコアをねらえ！");
-          }
+          gameFlash(g, giantStage ? "超巨大戦艦が来た！ 上か下に避けながら、膜をこわしてコアをねらえ！" : "ボス出現！" + g.bossRef.gimmickName + "：" + (g.bossRef.bossHint || "膜をこわして赤いコアをねらえ！"));
         }
         if (g.reviveBossFracs && g.reviveBossFracs.length) {
           var bfi = 0;
@@ -8320,7 +8375,7 @@ function stepGame(g, dt) {
           if (e.hp <= 0) killEnemy(g, j);
         } else { // blocked：体・閉じた口・内壁はダメージなし
           burst(g, b.x, b.y, 2, "#9aa3b2");
-          if ((e.kind === "boss" || e.kind === "giantboss") && e.entered) {
+          if ((e.kind === "boss" || e.kind === "giantboss") && e.entered && !e.bodyWeak) {
             e.hintT -= 1;
             if (e.hintT <= 0) { e.hintT = 260; gameFlash(g, e.mouthClosed ? "口が閉じている！開くまで待て！" : membranesLeft(e) > 0 ? "体は効かない！開口部の膜をこわせ！" : "体は効かない！赤いコアに当てろ！"); }
           }
@@ -8444,8 +8499,29 @@ function stepGame(g, dt) {
         en.x -= en.spd * dt;
         if (en.x <= homeX) { en.x = homeX; en.entered = true; }
       } else {
-        if (en.homeY != null) en.y = Math.max(CEIL_H + (en.bh / 2) + 8, Math.min(g.h - GROUND_H - (en.bh / 2) - 8, en.homeY + Math.sin(g.t * 0.9 + (en.phaseOff || 0)) * 22));
-        else en.y = Math.max(CEIL_H + 66, Math.min(g.h - GROUND_H - 66, g.h / 2 + Math.sin(g.t * 0.75) * (g.h * 0.22)));
+        var yLo = CEIL_H + (en.bh / 2) + 6, yHi = g.h - GROUND_H - (en.bh / 2) - 6;
+        if (en.moveStyle === "chase") {
+          // 自機の高さをゆっくり追いかける
+          var chDy = (g.py - 8) - en.y;
+          en.y += Math.max(-105 * dt, Math.min(105 * dt, chDy * 1.7 * dt));
+          en.y = Math.max(yLo, Math.min(yHi, en.y));
+        } else if (en.moveStyle === "warp") {
+          // 数秒ごとに別の高さへワープする（全身型のみ）
+          en.warpT -= dt;
+          if (en.warpT <= 0) {
+            en.warpT = 3.2 + Math.random() * 1.2;
+            burst(g, en.x, en.y, 16, "#cfc4ff");
+            en.y = yLo + Math.random() * Math.max(30, yHi - yLo);
+            burst(g, en.x, en.y, 16, "#cfc4ff");
+            gameBeep(880, 0.12, "square", 0.03);
+          }
+        } else if (en.moveStyle === "drift") {
+          en.y = Math.max(yLo, Math.min(yHi, g.h / 2 + Math.sin(g.t * 0.55) * (g.h * 0.27)));
+        } else if (en.homeY != null) {
+          en.y = Math.max(CEIL_H + (en.bh / 2) + 8, Math.min(g.h - GROUND_H - (en.bh / 2) - 8, en.homeY + Math.sin(g.t * 0.9 + (en.phaseOff || 0)) * 22));
+        } else {
+          en.y = Math.max(CEIL_H + 66, Math.min(g.h - GROUND_H - 66, g.h / 2 + Math.sin(g.t * 0.75) * (g.h * 0.22)));
+        }
         en.x = homeX + Math.sin(g.t * 0.4 + (en.phaseOff || 0)) * 10;
         // ---- ステージ別ギミック ----
         if (en.variant === 1) { // 再生膜：放っておくと一番外の膜が回復する
@@ -8502,7 +8578,7 @@ function stepGame(g, dt) {
         if (en.aimedT <= 0) {
           en.aimedT = Math.max(0.7, 1.2 - g.stage * 0.04) * atkMul;
           var ba = Math.atan2((g.py - 10) - en.y, g.px - en.x);
-          var spreads = g.stage >= 6 ? [-0.34, -0.17, 0, 0.17, 0.34] : [-0.2, 0, 0.2];
+          var spreads = en.aimWays || (g.stage >= 6 ? [-0.34, -0.17, 0, 0.17, 0.34] : [-0.2, 0, 0.2]);
           spreads.forEach(function (da) {
             var bv = 168 + g.stage * 4;
             g.shots.push({ x: en.x - (en.bw / 2) - 6, y: en.y, vx: Math.cos(ba + da) * bv, vy: Math.sin(ba + da) * bv });
@@ -8510,9 +8586,9 @@ function stepGame(g, dt) {
           gameBeep(220, 0.09, "sawtooth", 0.03);
         }
         en.radialT -= dt;
-        if (en.radialT <= 0) {
+        if (en.radialT <= 0 && en.radialN !== 0) {
           en.radialT = 2.1 * atkMul;
-          var nb = g.stage >= 6 ? 18 : 13, off = g.t;
+          var nb = en.radialN || (g.stage >= 6 ? 18 : 13), off = g.t;
           for (var bi = 0; bi < nb; bi++) {
             var ra = off + 6.283 * bi / nb;
             g.shots.push({ x: en.x - 60, y: en.y, vx: Math.cos(ra) * 112, vy: Math.sin(ra) * 112 });
@@ -8522,9 +8598,9 @@ function stepGame(g, dt) {
         en.minionT -= dt;
         if (en.minionT <= 0) {
           en.minionT = 4.2;
-          if (g.enemies.length < 7) {
-            var mk = ["fan", "weaver", "rush", "crawler"][Math.floor(Math.random() * 4)];
-            if (mk === "crawler") spawnEnemy(g, mk, g.w + 40);
+          if (en.minionKind !== null && g.enemies.length < 7) {
+            var mk = en.minionKind || ["fan", "weaver", "rush", "crawler"][Math.floor(Math.random() * 4)];
+            if (mk === "crawler" || mk === "magma" || mk === "scorp") spawnEnemy(g, mk, g.w + 40);
             else spawnEnemy(g, mk, g.w + 40, en.y);
           }
         }
@@ -8556,7 +8632,8 @@ function stepGame(g, dt) {
           en.patT -= dt;
           if (en.patT <= 0) {
             en.patT = (en.enraged ? 3.6 : 5.2) + Math.random() * 1.2;
-            var pat = Math.floor(Math.random() * 3);
+            var patList = (en.patterns && en.patterns.length) ? en.patterns : [0, 1, 2];
+            var pat = patList[Math.floor(Math.random() * patList.length)];
             if (pat === 0) { en.spiralT = 1.8; en.atkT = 0; gameFlash(g, "うずまき弾が来る！"); }
             else if (pat === 1) { en.burstN = 3; en.burstT = 0; gameFlash(g, "速い弾に気をつけろ！"); }
             else {
@@ -8659,26 +8736,142 @@ function stepGame(g, dt) {
         en.x -= en.spd * dt;
         if (en.x <= g.w - 150) { en.x = g.w - 150; en.entered = true; }
       } else {
-        en.y = Math.max(CEIL_H + en.r + 2, Math.min(g.h - GROUND_H - en.r - 2, g.h / 2 + Math.sin(g.t * 1.05) * (g.h * 0.24)));
-        en.x = g.w - 150 + Math.sin(g.t * 0.55) * 12;
-        en.aimedT -= dt;
-        if (en.aimedT <= 0) {
-          en.aimedT = Math.max(1.05, 1.5 - g.stage * 0.03);
+        var mHomeX = g.w - 150, mYLo = CEIL_H + en.r + 2, mYHi = g.h - GROUND_H - en.r - 2;
+        // ---- 動き（タイプ別） ----
+        if (en.midMove === "chase") {
+          var mDy = (g.py - 8) - en.y;
+          en.y += Math.max(-130 * dt, Math.min(130 * dt, mDy * 2.0 * dt));
+          en.y = Math.max(mYLo, Math.min(mYHi, en.y));
+          en.x = mHomeX + Math.sin(g.t * 0.8) * 8;
+        } else if (en.midMove === "dash") {
+          en.y = Math.max(mYLo, Math.min(mYHi, g.h / 2 + Math.sin(g.t * 1.05) * (g.h * 0.16)));
+          if (en.dashState === 0) { // 通常：ホームで待機し、ためる
+            en.x += (mHomeX - en.x) * Math.min(1, dt * 3);
+            en.dashT -= dt;
+            if (en.dashT <= 0) { en.dashState = 1; en.dashT = 0.55; gameBeep(980, 0.09, "square", 0.03); }
+          } else if (en.dashState === 1) { // 予告：少し震える
+            en.x = mHomeX + Math.sin(g.t * 46) * 2.5;
+            en.dashT -= dt;
+            if (en.dashT <= 0) { en.dashState = 2; gameBeep(160, 0.16, "sawtooth", 0.045); }
+          } else if (en.dashState === 2) { // 突進！
+            en.x -= 350 * dt;
+            if (en.x <= mHomeX - 210) en.dashState = 3;
+          } else { // ゆっくり戻る
+            en.x += 170 * dt;
+            if (en.x >= mHomeX) { en.x = mHomeX; en.dashState = 0; en.dashT = 2.6 + Math.random() * 1.2; }
+          }
+        } else if (en.midMove === "warp") {
+          en.warpT -= dt;
+          if (en.warpT <= 0) {
+            en.warpT = 2.6 + Math.random();
+            burst(g, en.x, en.y, 12, "#d9c8ff");
+            en.y = mYLo + Math.random() * Math.max(30, mYHi - mYLo);
+            burst(g, en.x, en.y, 12, "#d9c8ff");
+            gameBeep(880, 0.1, "square", 0.028);
+          }
+          en.x = mHomeX + Math.sin(g.t * 0.7) * 10;
+        } else if (en.midMove === "orbit") {
+          en.y = Math.max(mYLo, Math.min(mYHi, g.h / 2 + Math.sin(g.t * 1.5) * (g.h * 0.2)));
+          en.x = mHomeX + Math.sin(g.t * 0.95) * 52;
+        } else {
+          en.y = Math.max(mYLo, Math.min(mYHi, g.h / 2 + Math.sin(g.t * 1.05) * (g.h * 0.24)));
+          en.x = mHomeX + Math.sin(g.t * 0.55) * 12;
+        }
+        // ---- 攻撃（タイプ別） ----
+        var midAimed = function (ways, spd2) {
           var ma = Math.atan2((g.py - 10) - en.y, g.px - en.x);
-          [-0.18, 0, 0.18].forEach(function (da3) {
-            var mv = 158 + g.stage * 4;
-            g.shots.push({ x: en.x - en.r, y: en.y, vx: Math.cos(ma + da3) * mv, vy: Math.sin(ma + da3) * mv });
+          ways.forEach(function (da3) {
+            g.shots.push({ x: en.x - en.r, y: en.y, vx: Math.cos(ma + da3) * spd2, vy: Math.sin(ma + da3) * spd2 });
           });
           gameBeep(210, 0.08, "sawtooth", 0.028);
-        }
-        en.radialT -= dt;
-        if (en.radialT <= 0) {
-          en.radialT = 2.9;
-          for (var mbi = 0; mbi < 8; mbi++) {
-            var mra = g.t + 6.283 * mbi / 8;
-            g.shots.push({ x: en.x, y: en.y, vx: Math.cos(mra) * 100, vy: Math.sin(mra) * 100 });
+        };
+        var midRadial = function (n, spd3) {
+          for (var mbi = 0; mbi < n; mbi++) {
+            var mra = g.t + 6.283 * mbi / n;
+            g.shots.push({ x: en.x, y: en.y, vx: Math.cos(mra) * spd3, vy: Math.sin(mra) * spd3 });
           }
           gameBeep(150, 0.12, "sawtooth", 0.035);
+        };
+        if (en.midAtk === "burst") {
+          // スピード型：短い間隔で速射3連をくり返す
+          if (en.burstN > 0) {
+            en.burstT -= dt;
+            if (en.burstT <= 0) {
+              en.burstT = 0.16; en.burstN--;
+              var mba = Math.atan2((g.py - 10) - en.y, g.px - en.x);
+              g.shots.push({ x: en.x - en.r, y: en.y, vx: Math.cos(mba) * 235, vy: Math.sin(mba) * 235 });
+              gameBeep(420, 0.06, "square", 0.026);
+            }
+          } else {
+            en.burstCd -= dt;
+            if (en.burstCd <= 0) { en.burstCd = 1.5; en.burstN = 3; en.burstT = 0; }
+          }
+        } else if (en.midAtk === "spiral") {
+          // だんまく型：回転しながら撃ち続け、ときどき全方位
+          en.atkT -= dt;
+          if (en.atkT <= 0) {
+            en.atkT = 0.11;
+            en.spiralA += 0.5;
+            [0, Math.PI].forEach(function (so) {
+              var sa9 = en.spiralA + so;
+              g.shots.push({ x: en.x - en.r * 0.5, y: en.y, vx: Math.cos(sa9) * 118, vy: Math.sin(sa9) * 118 });
+            });
+          }
+          en.radialT -= dt;
+          if (en.radialT <= 0) { en.radialT = 3.4; midRadial(10, 96); }
+        } else if (en.midAtk === "summon") {
+          // しょうかん型：ザコを呼びながら狙い撃ち
+          en.aimedT -= dt;
+          if (en.aimedT <= 0) { en.aimedT = Math.max(1.1, 1.6 - g.stage * 0.03); midAimed([-0.18, 0, 0.18], 158 + g.stage * 4); }
+          en.summonT -= dt;
+          if (en.summonT <= 0) {
+            en.summonT = 4.6;
+            if (g.enemies.length < 7) {
+              if (en.summonKind === "mine") {
+                spawnEnemy(g, "mine", en.x - 30, Math.max(mYLo + 6, en.y - 40));
+                spawnEnemy(g, "mine", en.x - 30, Math.min(mYHi - 6, en.y + 40));
+                gameFlash(g, "中ボスが地雷をばらまいた！");
+              } else {
+                spawnEnemy(g, "fan", g.w + 40, Math.max(mYLo + 6, en.y - 52));
+                spawnEnemy(g, "fan", g.w + 90, Math.min(mYHi - 6, en.y + 52));
+                gameFlash(g, "中ボスが仲間を呼んだ！");
+              }
+            }
+          }
+        } else if (en.midAtk === "radial") {
+          // かべ型：全方位弾だけをゆっくり出し続ける
+          en.radialT -= dt;
+          if (en.radialT <= 0) { en.radialT = 2.4; midRadial(12, 104); }
+        } else if (en.midAtk === "snipe") {
+          // スナイパー型：間を置いて超高速の1発
+          en.snipeT -= dt;
+          if (en.snipeT < 0.5 && en.snipeT + dt >= 0.5) gameBeep(1200, 0.08, "square", 0.03);
+          if (en.snipeT <= 0) {
+            en.snipeT = 2.1;
+            var sna = Math.atan2((g.py - 10) - en.y, g.px - en.x);
+            g.shots.push({ x: en.x - en.r, y: en.y, vx: Math.cos(sna) * 330, vy: Math.sin(sna) * 330 });
+            gameBeep(520, 0.09, "square", 0.035);
+          }
+        } else if (en.midAtk === "fan") {
+          // かいてん型：自機方向へ大きな扇弾
+          en.fanT -= dt;
+          if (en.fanT <= 0) {
+            en.fanT = 2.6;
+            var fna = Math.atan2((g.py - 10) - en.y, g.px - en.x);
+            for (var fni = -4; fni <= 4; fni++) {
+              var fna2 = fna + fni * 0.14;
+              g.shots.push({ x: en.x - en.r, y: en.y, vx: Math.cos(fna2) * 132, vy: Math.sin(fna2) * 132 });
+            }
+            gameBeep(180, 0.13, "sawtooth", 0.035);
+          }
+        } else if (en.midAtk === "aimed") {
+          en.aimedT -= dt;
+          if (en.aimedT <= 0) { en.aimedT = Math.max(0.95, 1.35 - g.stage * 0.03); midAimed([-0.15, 0, 0.15], 168 + g.stage * 4); }
+        } else { // aimedRadial（従来型）
+          en.aimedT -= dt;
+          if (en.aimedT <= 0) { en.aimedT = Math.max(1.05, 1.5 - g.stage * 0.03); midAimed([-0.18, 0, 0.18], 158 + g.stage * 4); }
+          en.radialT -= dt;
+          if (en.radialT <= 0) { en.radialT = 2.9; midRadial(8, 100); }
         }
       }
     } else if (en.kind === "diver" && en.mode === "dive") {
@@ -8927,7 +9120,7 @@ function stepGame(g, dt) {
       var pdx = en.x - g.px, pdy = en.y - (g.py - 8);
       var prad = en.r + 5 + g.sizeLv * 3;
       if (hitBossBody || (en.kind !== "boss" && en.kind !== "giantboss" && en.kind !== "queenboss" && en.kind !== "pillar" && pdx * pdx + pdy * pdy < prad * prad)) {
-        if (en.kind !== "boss" && en.kind !== "giantboss" && en.kind !== "queenboss" && en.kind !== "spiky" && en.kind !== "wallblock") { killEnemySilent(g, k); }
+        if (en.kind !== "boss" && en.kind !== "midboss" && en.kind !== "giantboss" && en.kind !== "queenboss" && en.kind !== "spiky" && en.kind !== "wallblock") { killEnemySilent(g, k); }
         damagePlayer(g);
         if (!game) return;
         continue;
@@ -9421,6 +9614,7 @@ function heartPath(ctx, s) {
 }
 function drawEnemy(ctx, e, t) {
   var colors = { fan: "#6d6486", sine: "#86548f", rush: "#4d6f92", shooter: "#7a4a3a", carrier: "#c46a1b", boss: "#4c3a6e", weaver: "#3f8f66", diver: "#b03a4e", orbiter: "#2e6f8e", gunner: "#93355e", spread: "#7d6a24", sniper: "#3a4a8f", crawler: "#6b4a2f", mine: "#3c3f4a", dasher: "#c2452d", spiral: "#7a5fd0", splitter: "#4f7a3a", mini: "#6f9a52", midboss: "#6e2f4c", ufo: "#5b7fa6", jelly: "#57b8a2", scorp: "#a66a2e", snowbat: "#7fb2dd", magma: "#e2543e", ghost: "#4a4470", wbc: "#efe7f7", germ: "#79c94f", card: "#f4f1ea", spiky: "#3c4152" };
+  if (e.kind === "midboss" && e.midColor) colors.midboss = e.midColor; // 中ボスはタイプごとに体の色が変わる
   ctx.save();
   ctx.translate(e.x, e.y);
   if (e.kind === "ghost") ctx.globalAlpha = 0.5 + 0.3 * Math.sin(t * 3 + e.t); // おばけは半透明でゆらめく
@@ -9790,9 +9984,63 @@ function drawEnemy(ctx, e, t) {
     ctx.bezierCurveTo(-33, 32, -52, 28, -bw3 - 4, mh + 3);
     ctx.closePath();
     ctx.rect(-bw3 - 4, -mh, (cpB.x - e.coreR * 0.3) - (-bw3 - 4), e.mouthH);
-    ctx.fillStyle = e.variant === 5 ? "#2f6df6" : (e.bodyColor || "#ffd90d");
+    ctx.fillStyle = e.bodyColor || (e.variant === 5 ? "#2f6df6" : "#ffd90d");
     ctx.fill("evenodd");
     ctx.strokeStyle = "#17130a"; ctx.lineWidth = 3; ctx.stroke();
+    // 個体ごとの飾り（テーマボスの見分け：触手・尾とハサミ・氷のトゲ・角・王冠・トゲ）
+    if (e.decor === "tentacle") {
+      ctx.strokeStyle = "#d14f96"; ctx.lineWidth = 5; ctx.lineCap = "round";
+      for (var dti = 0; dti < 5; dti++) {
+        var dtx = -bw3 * 0.5 + dti * bw3 * 0.27;
+        ctx.beginPath(); ctx.moveTo(dtx, bh3 * 0.6);
+        ctx.quadraticCurveTo(dtx + Math.sin(t * 4 + dti * 1.6) * 7, bh3 * 0.6 + 20, dtx + Math.sin(t * 4 + dti * 1.6) * 11, bh3 * 0.6 + 34);
+        ctx.stroke();
+      }
+      ctx.lineCap = "butt";
+    } else if (e.decor === "scorptail") {
+      ctx.strokeStyle = "#8a5a1e"; ctx.lineWidth = 8; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(bw3 * 0.55, -bh3 * 0.45);
+      ctx.quadraticCurveTo(bw3 * 0.95, -bh3 - 26, bw3 * 0.25, -bh3 - 28 + Math.sin(t * 2.4) * 3);
+      ctx.stroke();
+      ctx.lineCap = "butt";
+      ctx.fillStyle = "#8a5a1e";
+      ctx.beginPath(); ctx.moveTo(bw3 * 0.25, -bh3 - 37); ctx.lineTo(bw3 * 0.37, -bh3 - 21); ctx.lineTo(bw3 * 0.13, -bh3 - 21); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#b57a28";
+      ctx.beginPath(); ctx.arc(-bw3 - 8, -mh - 15, 10, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(-bw3 - 8, mh + 15, 10, 0, 6.29); ctx.fill();
+    } else if (e.decor === "icespike") {
+      ctx.fillStyle = "#dff2ff"; ctx.strokeStyle = "#7fb2dd"; ctx.lineWidth = 1.6;
+      [[-0.55, 15], [-0.18, 22], [0.22, 18], [0.58, 13]].forEach(function (isp) {
+        var isx = bw3 * isp[0];
+        ctx.beginPath(); ctx.moveTo(isx - 9, -bh3 + 6); ctx.lineTo(isx, -bh3 - isp[1]); ctx.lineTo(isx + 9, -bh3 + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      });
+    } else if (e.decor === "horns") {
+      ctx.fillStyle = "#ffd76a"; ctx.strokeStyle = "#17130a"; ctx.lineWidth = 2;
+      [[-0.5, -1], [0.45, 1]].forEach(function (hn) {
+        var hx = bw3 * hn[0];
+        ctx.beginPath(); ctx.moveTo(hx - 8, -bh3 + 4); ctx.quadraticCurveTo(hx + hn[1] * 14, -bh3 - 16, hx + hn[1] * 20, -bh3 - 30); ctx.quadraticCurveTo(hx + hn[1] * 6, -bh3 - 12, hx + 8, -bh3 + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      });
+      ctx.fillStyle = "rgba(255,150,50,0.85)";
+      ctx.beginPath(); ctx.moveTo(bw3 * 0.7, -bh3 * 0.4); ctx.quadraticCurveTo(bw3 + 14, Math.sin(t * 9) * 3, bw3 * 0.7, bh3 * 0.3); ctx.quadraticCurveTo(bw3 + 2, 0, bw3 * 0.7, -bh3 * 0.4); ctx.fill();
+    } else if (e.decor === "crown") {
+      ctx.fillStyle = "#f2c230"; ctx.strokeStyle = "#b8860b"; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-20, -bh3 + 2); ctx.lineTo(-20, -bh3 - 14); ctx.lineTo(-10, -bh3 - 4); ctx.lineTo(0, -bh3 - 17); ctx.lineTo(10, -bh3 - 4); ctx.lineTo(20, -bh3 - 14); ctx.lineTo(20, -bh3 + 2);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#b07fe8";
+      ctx.beginPath(); ctx.arc(0, -bh3 - 5, 3.4, 0, 6.29); ctx.fill();
+    } else if (e.decor === "spikes") {
+      ctx.strokeStyle = "#4e8f31"; ctx.lineWidth = 3.4; ctx.lineCap = "round";
+      for (var spi = 0; spi < 10; spi++) {
+        var spa = 6.283 * spi / 10 + 0.3;
+        if (Math.cos(spa) < -0.55 && Math.abs(Math.sin(spa)) < 0.62) continue; // 開口部側は空ける
+        var spx = Math.cos(spa) * bw3, spy = Math.sin(spa) * bh3;
+        ctx.beginPath(); ctx.moveTo(spx * 0.94, spy * 0.94); ctx.lineTo(spx * 1.13, spy * 1.13); ctx.stroke();
+        ctx.fillStyle = "#a5e07a";
+        ctx.beginPath(); ctx.arc(spx * 1.15, spy * 1.15, 2.6, 0, 6.29); ctx.fill();
+      }
+      ctx.lineCap = "butt";
+    }
     // 膜（数発当てないと壊れない縦の板：灰色＋白の縞。傷つくとヒビ）
     if (e.membranes) e.membranes.forEach(function (mm) {
       if (mm.broken) return;
@@ -9812,15 +10060,32 @@ function drawEnemy(ctx, e, t) {
     var hitWB = e.coreHitT > 0 ? e.coreHitT / 0.3 : 0;
     var pulseB = (1 + Math.sin(t * 6) * 0.06) * (1 + Math.sin(t * 48) * 0.17 * hitWB);
     var jitBX = Math.sin(t * 55) * 2.4 * hitWB, jitBY = Math.cos(t * 49) * 2.4 * hitWB;
-    if (hitWB > 0) {
-      ctx.strokeStyle = "rgba(255,120,100," + (hitWB * 0.85) + ")"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(cpB.x, cpB.y, e.coreR * (2 - hitWB), 0, 6.29); ctx.stroke();
+    if (e.bodyWeak) {
+      // 全身弱点タイプ：コアの代わりに光る宝石マーク。当たると体が白く光る
+      if (hitWB > 0) {
+        ctx.fillStyle = "rgba(255,255,255," + (hitWB * 0.4) + ")";
+        ctx.beginPath(); ctx.arc(0, 0, bw3 * 0.96, 0, 6.29); ctx.fill();
+      }
+      ctx.save();
+      ctx.translate(cpB.x + jitBX, cpB.y + jitBY); ctx.rotate(Math.PI / 4); ctx.scale(pulseB, pulseB);
+      ctx.fillStyle = "#ffe14d";
+      ctx.fillRect(-e.coreR * 0.52, -e.coreR * 0.52, e.coreR * 1.04, e.coreR * 1.04);
+      ctx.strokeStyle = "#17130a"; ctx.lineWidth = 2.4;
+      ctx.strokeRect(-e.coreR * 0.52, -e.coreR * 0.52, e.coreR * 1.04, e.coreR * 1.04);
+      ctx.restore();
+      ctx.fillStyle = "rgba(255,255,255,0.5)";
+      ctx.beginPath(); ctx.arc(cpB.x - e.coreR * 0.2, cpB.y - e.coreR * 0.24, e.coreR * 0.16, 0, 6.29); ctx.fill();
+    } else {
+      if (hitWB > 0) {
+        ctx.strokeStyle = "rgba(255,120,100," + (hitWB * 0.85) + ")"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(cpB.x, cpB.y, e.coreR * (2 - hitWB), 0, 6.29); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(cpB.x + jitBX, cpB.y + jitBY, e.coreR * pulseB, 0, 6.29);
+      ctx.fillStyle = "#f41408"; ctx.fill();
+      ctx.strokeStyle = "#17130a"; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.35)";
+      ctx.beginPath(); ctx.arc(cpB.x - e.coreR * 0.3, cpB.y - e.coreR * 0.35, e.coreR * 0.22, 0, 6.29); ctx.fill();
     }
-    ctx.beginPath(); ctx.arc(cpB.x + jitBX, cpB.y + jitBY, e.coreR * pulseB, 0, 6.29);
-    ctx.fillStyle = "#f41408"; ctx.fill();
-    ctx.strokeStyle = "#17130a"; ctx.lineWidth = 2.6; ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,0.35)";
-    ctx.beginPath(); ctx.arc(cpB.x - e.coreR * 0.3, cpB.y - e.coreR * 0.35, e.coreR * 0.22, 0, 6.29); ctx.fill();
     // 開閉ボス：閉じた口のシャッター
     if (e.variant === 5) {
       // シャッターボス：入口の灰色シャッター2枚が上下にスライドして開閉する（開いている間だけコアに届く）
@@ -9853,7 +10118,7 @@ function drawEnemy(ctx, e, t) {
     ctx.textAlign = "center"; ctx.textBaseline = "bottom";
     ctx.fillStyle = "#ffffff";
     var left3 = membranesLeft(e);
-    ctx.fillText(e.gimmickName + (left3 > 0 ? "　膜あと" + left3 + "枚" : "　コアむき出し！"), e.x, e.y - bh3 - 25);
+    ctx.fillText(e.bodyWeak ? e.gimmickName + "（全身が弱点）" : e.gimmickName + (left3 > 0 ? "　膜あと" + left3 + "枚" : "　コアむき出し！"), e.x, e.y - bh3 - 25);
     return;
   }
   var wob = 1 + Math.sin(t * 5 + e.t) * 0.05;
@@ -10019,19 +10284,48 @@ function drawEnemy(ctx, e, t) {
         ctx.beginPath(); ctx.moveTo(mm2.dx - 4, -e.mouthH / 2 + 4); ctx.lineTo(mm2.dx + 2, 2); ctx.stroke();
       }
     });
-    var mcore = 0.7 + 0.3 * Math.sin(t * 6);
     var hitWM = e.coreHitT > 0 ? e.coreHitT / 0.3 : 0;
-    ctx.fillStyle = "rgba(255,90,80," + mcore + ")";
-    ctx.beginPath(); ctx.arc(-4 + Math.sin(t * 55) * 2.2 * hitWM, Math.cos(t * 49) * 2.2 * hitWM, e.r * 0.3 * (1 + Math.sin(t * 48) * 0.17 * hitWM), 0, 6.29); ctx.fill();
-    if (hitWM > 0) {
-      ctx.strokeStyle = "rgba(255,120,100," + (hitWM * 0.85) + ")"; ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.arc(-4, 0, e.r * 0.3 * (2 - hitWM), 0, 6.29); ctx.stroke();
+    if (e.bodyWeak) {
+      // 全身弱点タイプ：コアの代わりに光るダイヤマーク。当たると白く光る
+      if (hitWM > 0) {
+        ctx.fillStyle = "rgba(255,255,255," + (hitWM * 0.45) + ")";
+        ctx.beginPath(); ctx.arc(0, 0, e.r * 1.02, 0, 6.29); ctx.fill();
+      }
+      ctx.save();
+      ctx.translate(-4 + Math.sin(t * 55) * 2 * hitWM, Math.cos(t * 49) * 2 * hitWM); ctx.rotate(Math.PI / 4);
+      var mdm = e.r * 0.3 * (1 + Math.sin(t * 6) * 0.1);
+      ctx.fillStyle = "#ffe14d";
+      ctx.fillRect(-mdm * 0.55, -mdm * 0.55, mdm * 1.1, mdm * 1.1);
+      ctx.strokeStyle = "#221c33"; ctx.lineWidth = 1.8;
+      ctx.strokeRect(-mdm * 0.55, -mdm * 0.55, mdm * 1.1, mdm * 1.1);
+      ctx.restore();
+    } else {
+      var mcore = 0.7 + 0.3 * Math.sin(t * 6);
+      ctx.fillStyle = "rgba(255,90,80," + mcore + ")";
+      ctx.beginPath(); ctx.arc(-4 + Math.sin(t * 55) * 2.2 * hitWM, Math.cos(t * 49) * 2.2 * hitWM, e.r * 0.3 * (1 + Math.sin(t * 48) * 0.17 * hitWM), 0, 6.29); ctx.fill();
+      if (hitWM > 0) {
+        ctx.strokeStyle = "rgba(255,120,100," + (hitWM * 0.85) + ")"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(-4, 0, e.r * 0.3 * (2 - hitWM), 0, 6.29); ctx.stroke();
+      }
+      ctx.fillStyle = "#ffd76a";
+      ctx.beginPath(); ctx.arc(-4, 0, e.r * 0.14, 0, 6.29); ctx.fill();
     }
-    ctx.fillStyle = "#ffd76a";
-    ctx.beginPath(); ctx.arc(-4, 0, e.r * 0.14, 0, 6.29); ctx.fill();
     ctx.fillStyle = "#3d1a2c";
     ctx.beginPath(); ctx.moveTo(-e.r * 0.5, -e.r * 0.75); ctx.lineTo(-e.r * 0.2, -e.r - 7); ctx.lineTo(0, -e.r * 0.7); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(e.r * 0.5, -e.r * 0.75); ctx.lineTo(e.r * 0.2, -e.r - 7); ctx.lineTo(0, -e.r * 0.7); ctx.closePath(); ctx.fill();
+    // タイプ名（HPバーの上に小さく）＋突進の予告マーク
+    if (e.midName) {
+      ctx.font = "900 10.5px 'Zen Maru Gothic', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(e.midName, 0, -e.r - 17);
+    }
+    if (e.dashState === 1) {
+      ctx.font = "900 24px 'Zen Maru Gothic', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillStyle = Math.sin(t * 18) > 0 ? "#ff5a4d" : "#ffd76a";
+      ctx.fillText("！", -e.r - 14, -e.r + 8);
+    }
   }
   ctx.fillStyle = "#fff";
   ctx.beginPath(); ctx.arc(-e.r * 0.3, -e.r * 0.05, e.r * 0.19, 0, 6.29); ctx.fill();
