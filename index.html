@@ -414,8 +414,12 @@
       #g-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
       /* 横持ち専用：ゲーム画面は全画面オーバーレイ */
       body.game-on { overflow: hidden !important; }
+      /* ゲーム中はスクロール連鎖とバウンス（ラバーバンド）を止める。
+         body自体の固定はJSの lockGameScroll（position:fixed）が担う */
+      html.game-lock, html.game-lock body { overscroll-behavior: none; }
       body.game-on #screen-game {
         position: fixed; inset: 0; z-index: 85; background: #0b0e1d; color: #eef1f3;
+        touch-action: none; overscroll-behavior: none;
         width: 100vw; height: 100vh; width: 100dvw; height: 100dvh;
         display: flex; flex-direction: column; overflow: hidden;
         padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
@@ -426,6 +430,7 @@
         top: 46px; bottom: 62px; width: min(600px, calc(100% - 20px));
         overflow-y: auto; z-index: 6; background: rgba(18, 22, 40, 0.97); color: #eef1f3;
         border-color: #4a5480; margin-top: 0; padding: 10px 14px 12px;
+        touch-action: pan-y; /* パネルの中だけは縦スクロールを許可する（他は全面 touch-action:none） */
       }
       body.game-on #screen-game .game-panel .note { color: #a9b4bc; }
       body.game-on #screen-game .btn-ghost { background: #232946; color: #eef1f3; border-color: #4a5480; }
@@ -470,6 +475,7 @@
          見えている範囲（visualViewport）にゲーム画面をぴったり合わせ続ける。
          JSが --gvv-* に実寸を入れる。縦向き回転中は幅と高さを入れ替える */
       body.game-on.game-fsx #screen-game {
+        position: fixed;
         inset: auto; left: var(--gvv-x, 0px); top: var(--gvv-y, 0px);
         width: var(--gvv-w, 100dvw); height: var(--gvv-h, 100dvh);
       }
@@ -12819,6 +12825,47 @@ if (window.visualViewport) {
 window.addEventListener("orientationchange", function () {
   [80, 300, 600].forEach(function (ms) { setTimeout(syncGameVv, ms); });
 });
+/* ゲーム中のスクロール・バウンス完全停止（ドラッグで画面が動かないことが最優先）：
+   - bodyを position:fixed で固定し、iOS Safariのラバーバンドを止める（lockGameScroll）
+   - documentの touchmove を passive:false で preventDefault し、ドラッグ操作が
+     ページスクロールに化けないようにする。ただし .game-panel の中だけはスクロール可
+   - html/body の overscroll-behavior:none はCSS側（html.game-lock）と併用する */
+var gameScrollY = null;
+function lockGameScroll() {
+  if (gameScrollY !== null) return;
+  gameScrollY = window.scrollY || window.pageYOffset || 0;
+  var b = document.body;
+  document.documentElement.classList.add("game-lock");
+  b.style.position = "fixed";
+  b.style.top = (-gameScrollY) + "px";
+  b.style.left = "0";
+  b.style.right = "0";
+  b.style.width = "100%";
+  b.style.overflow = "hidden";
+}
+function unlockGameScroll() {
+  if (gameScrollY === null) return;
+  var y = gameScrollY;
+  gameScrollY = null;
+  var b = document.body;
+  document.documentElement.classList.remove("game-lock");
+  b.style.position = "";
+  b.style.top = "";
+  b.style.left = "";
+  b.style.right = "";
+  b.style.width = "";
+  b.style.overflow = "";
+  try { window.scrollTo(0, y); } catch (e) {}
+}
+document.addEventListener("touchmove", function (ev) {
+  if (!document.body.classList.contains("game-on")) return;
+  if (ev.target && ev.target.closest && ev.target.closest(".game-panel")) return;
+  ev.preventDefault();
+}, { passive: false });
+document.addEventListener("touchstart", function (ev) {
+  if (!document.body.classList.contains("game-on")) return;
+  if (ev.touches && ev.touches.length > 1) ev.preventDefault(); /* ピンチで画面が動かないように */
+}, { passive: false });
 function enterGameFullscreen() {
   try {
     if (gameFullscreenEl()) { lockGameLandscape(); return; }
@@ -12889,6 +12936,7 @@ function openTrialGame() {
   updateShipNowLabel();
   unlockGameAudio();
   document.body.classList.add("game-on");
+  lockGameScroll();
   syncGameRot();
   show("screen-game");
   enterGameFullscreen();
@@ -12907,6 +12955,7 @@ function openGame(stageNum) {
   updateShipNowLabel();
   unlockGameAudio(); // 「あそぶ」ボタンのタップを起点に音声を解錠する（BGMが確実に鳴るように）
   document.body.classList.add("game-on");
+  lockGameScroll();
   syncGameRot();
   show("screen-game");
   enterGameFullscreen();
@@ -13240,6 +13289,7 @@ function gameGoHome() {
   exitGameFullscreen();
   document.body.classList.remove("game-on");
   document.body.classList.remove("game-rot");
+  unlockGameScroll();
   $("g-stage").classList.remove("pinch");
   show("screen-home");
   refreshHomeToday();
