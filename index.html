@@ -6820,13 +6820,13 @@ function bgmPlayTry() {
   if (p && p.catch) p.catch(function () { /* ブラウザに止められたら、次のタップで pointerdown 側から再試行する */ });
 }
 function bgmTrack() {
-  var ti = game ? game.themeIdx : ((gameRec.stage || 1) - 1) % STAGE_THEMES.length;
+  var ti = game ? game.themeIdx : stageThemeIdx(gameRec.stage || 1);
   return BGM_FILES[ti % BGM_FILES.length];
 }
 function bgmTitleFor(g) {
   if (g && g.starT > 0) return "無敵スター！（" + BGM_STAR_FILE.title + "）";
   if (g && g.phase === "boss") return bossBgmFor(g).title;
-  var ti = g ? g.themeIdx : ((gameRec.stage || 1) - 1) % STAGE_THEMES.length;
+  var ti = g ? g.themeIdx : stageThemeIdx(gameRec.stage || 1);
   return BGM_FILES[ti % BGM_FILES.length].title;
 }
 function bgmSync() {
@@ -6903,9 +6903,15 @@ var STAGE_THEMES = [
   { name: "リズム", top: "#1d0b36", mid: "#3a125e", bot: "#5c1d8a", ground: "#180a2c", accent: "#ff7dd8" },
   { name: "漢字の読み書き", top: "#2e1a08", mid: "#5e3a12", bot: "#8a5a1d", ground: "#241503", accent: "#ffd76a" },
   { name: "社会・歴史", top: "#0f2a1e", mid: "#1d5240", bot: "#2a7a5c", ground: "#0c2018", accent: "#8fe0b0" },
-  { name: "英単語・理科・計算", top: "#08222e", mid: "#12505e", bot: "#1d7a8a", ground: "#061a24", accent: "#7df0e0" }
+  { name: "英単語・理科・計算", top: "#08222e", mid: "#12505e", bot: "#1d7a8a", ground: "#061a24", accent: "#7df0e0" },
+  { name: "計算いん石", top: "#160b2e", mid: "#2c1454", bot: "#472a73", ground: "#120826", accent: "#ffb84d" }
 ];
-function stageTheme(n) { return STAGE_THEMES[(n - 1) % STAGE_THEMES.length]; }
+/* ステージの並び：通常面（ふつうのシューティング）と特殊面（ゲート／タイピング／ブロック崩し／
+   計算いん石などの専用モード面）を、できるだけ交互に出す。数字は STAGE_THEMES の番号で1周19面。
+   通常面＝0,1,2,3,4,5,9,11／特殊面＝それ以外。特殊面の方が多いので、所々で特殊面が2つ続く */
+var STAGE_ORDER = [0, 12, 1, 7, 18, 2, 13, 3, 6, 14, 4, 8, 5, 10, 15, 9, 16, 11, 17];
+function stageThemeIdx(n) { return STAGE_ORDER[(((n - 1) % STAGE_ORDER.length) + STAGE_ORDER.length) % STAGE_ORDER.length]; }
+function stageTheme(n) { return STAGE_THEMES[stageThemeIdx(n)]; }
 function stageQuota(n) { return 50 + n * 10; }
 /* ステージ特色：テーマ（6種を循環）ごとにギミック・ザコ編成・クリア条件が変わる
    0うちゅう=隕石 / 1しんかい=泡ばくだん / 2さばく=地形ステージ（岩の柱・敵少なめ） /
@@ -6928,24 +6934,26 @@ var THEME_FAVORED = [
   [],
   [],
   [],
+  [],
   []
 ];
 /* テトリスステージは時間耐久：この秒数だけ生き残ればボス戦へ（繰り返すほど少し長くなる） */
-function tetrisSurviveSec(n) { return 60 + Math.max(0, Math.floor((n - 6) / 12)) * 10; }
+function tetrisSurviveSec(n) { return 60 + Math.max(0, Math.floor((n - 1) / STAGE_THEMES.length)) * 10; }
 /* ロボ大追跡は時間耐久：巨大ロボに捕まらずにこの秒数だけ逃げきればクリア */
-function chaseSurviveSec(n) { return 45 + Math.max(0, Math.floor((n - 9) / 12)) * 5; }
+function chaseSurviveSec(n) { return 45 + Math.max(0, Math.floor((n - 1) / STAGE_THEMES.length)) * 5; }
 function stageQuotaFor(n) {
-  var ti = (n - 1) % STAGE_THEMES.length, q = stageQuota(n);
+  var ti = stageThemeIdx(n), q = stageQuota(n);
   if (ti === 2) return Math.ceil(q * 0.55); // 地形ステージは敵が少ないぶんノルマも少なめ
   if (ti === 3) return 26; // ブロック崩し：氷ブロックを壊した数が進み具合
   if (ti === 5) return tetrisSurviveSec(n); // テトリス：ノルマではなく「耐久する秒数」
-  if (ti === 6) return 360 + Math.max(0, Math.floor((n - 7) / 14)) * 120; // ブロックの壁：ずっと流れてくるブロックを撃ち崩して進む。壊す枚数は3倍（鉄ブロックは壊せない・敵・ボスなし）
-  if (ti === 10) return 80 + Math.max(0, Math.floor((n - 11) / 14)) * 30; // ロボ弾幕：撃破ノルマ
+  if (ti === 6) return 360 + Math.max(0, Math.floor((n - 1) / STAGE_THEMES.length)) * 120; // ブロックの壁：ずっと流れてくるブロックを撃ち崩して進む。壊す枚数は3倍（鉄ブロックは壊せない・敵・ボスなし）
+  if (ti === 10) return 80 + Math.max(0, Math.floor((n - 1) / STAGE_THEMES.length)) * 30; // ロボ弾幕：撃破ノルマ
   if (ti === 8) return chaseSurviveSec(n); // ロボ大追跡：逃げきる秒数
   if (ti === 12) return 8; // もんだいゲート：問題8問に正しい方へ進めばゴール
   if (ti === 13) return 20; // タイピング：流れてくる英文20本を打ち込んで壊せばクリア（長め。速度は撃破数で上がるので終盤はギリギリ）
   if (ti === 14) return 40; // リズム：ノーツを40個ジャストで叩けばクリア（長めの面）
   if (ti === 15 || ti === 16 || ti === 17) return 8; // 勉強ステージ（漢字読み書き／社会・歴史／英単語・理科・計算）：問題8問に正しい方へ進めばゴール
+  if (ti === 18) return 8; // 計算いん石：正解のいん石を8個撃ち落とせばクリア
   return q;
 }
 function stageWarnText(ti, stage) {
@@ -6967,7 +6975,8 @@ function stageWarnText(ti, stage) {
     "リズムステージ！ ノーツが左の輪に重なった瞬間にタップ（またはスペース）！ 40個決めればクリア。外しすぎると1機減る！",
     "",
     "",
-    ""
+    "",
+    "計算いん石ステージ！ 落ちてくる式の答えの数字のいん石だけを撃ち落とせ！ まちがいのいん石をこわすと減点（2回こわすとその問題は失敗）、正解を落とすとその問題はやり直し！"
   ][ti] || "";
 }
 /* 環境ハザード（テーマごとの飛来物）。撃ち落とせるが、当たるとダメージ */
@@ -7055,16 +7064,16 @@ function newGameState(w, h) {
   var effShip = trialMode ? (trialShop.ship || "normal") : (gameRec.ship || "normal");
   var effCostume = trialMode ? (trialShop.costume || "none") : (gameRec.costume || "none");
   var effBulletSkin = trialMode ? (trialShop.bulletSkin || "normal") : (gameRec.bulletSkin || "normal");
-  var ti = (stage - 1) % STAGE_THEMES.length;
+  var ti = stageThemeIdx(stage);
   var st = {
     trial: !!trialMode,
     ship: effShip, shipSpd: effShip === "speed" ? 1.35 : effShip === "jet" ? 1.2 : effShip === "bolt" ? 1.1 : effShip === "power" ? 0.85 : 1, shipDmg: effShip === "power" ? 1 : 0, mgMul: effShip === "bolt" ? 0.72 : 1, costume: effCostume, bulletSkin: effBulletSkin,
     w: w, h: h, t: 0, last: 0, raf: 0, running: false, ending: false, slowT: 0, paused: false,
     stage: stage, theme: stageTheme(stage), quota: stageQuotaFor(stage), bossStage: isBossStage(stage),
     isSurvive: ti === 5 || ti === 8, surviveTotal: ti === 5 ? tetrisSurviveSec(stage) : ti === 8 ? chaseSurviveSec(stage) : 0, surviveLeft: ti === 5 ? tetrisSurviveSec(stage) : ti === 8 ? chaseSurviveSec(stage) : 0, survSecShown: -1,
-    themeIdx: ti, mode: ti === 7 ? "breakout" : ti === 10 ? "robot" : (ti === 12 || ti === 15 || ti === 16 || ti === 17) ? "quizgate" : ti === 13 ? "typing" : ti === 14 ? "rhythm" : "shoot",
+    themeIdx: ti, mode: ti === 7 ? "breakout" : ti === 10 ? "robot" : (ti === 12 || ti === 15 || ti === 16 || ti === 17) ? "quizgate" : ti === 13 ? "typing" : ti === 14 ? "rhythm" : ti === 18 ? "calcmeteor" : "shoot",
     hazards: [], hazardT: 3, blockT: 0, tetraT: 1.4, pillarT: 1.6, wallT: 1.4,
-    chaseX: -200, chaseLungeT: 6, chaseLunge: 0, chaseBeamT: 4.5, chaseBeam: null, chaseMissileT: 3, chaseMissiles: [], chaseStepT: 0, chaseFootT: 11, chaseFoot: null, chaseVanish: 0, bo: null, rb: null, tp: null,
+    chaseX: -200, chaseLungeT: 6, chaseLunge: 0, chaseBeamT: 4.5, chaseBeam: null, chaseMissileT: 3, chaseMissiles: [], chaseStepT: 0, chaseFootT: 11, chaseFoot: null, chaseVanish: 0, bo: null, rb: null, tp: null, cm: null,
     phase: "play", bossSpawned: false, bossRef: null, clearT: 0, introT: 2.2, scrollX: 0,
     px: 92, py: h / 2, tx: 92, ty: h / 2, tilt: 0, pointing: false, keys: {},
     hp: effShip === "wide" ? 3 : 2, inv: 0, kills: 0, score: 0, bombUsed: false, bombT: 0, puT: 0, flashMsg: "", flashT: 0,
@@ -7083,6 +7092,7 @@ function newGameState(w, h) {
   if (st.mode === "quizgate") setupQuizGate(st);
   if (st.mode === "typing") setupTyping(st);
   if (st.mode === "rhythm") setupRhythm(st);
+  if (st.mode === "calcmeteor") setupCalcMeteor(st);
   return st;
 }
 function burst(g, x, y, n, color) {
@@ -7878,6 +7888,7 @@ function stepGame(g, dt) {
   if (g.mode === "quizgate") { stepQuizGate(g, dt); return; }
   if (g.mode === "typing") { stepTyping(g, dt); return; }
   if (g.mode === "rhythm") { stepRhythm(g, dt); return; }
+  if (g.mode === "calcmeteor") { stepCalcMeteor(g, dt); return; }
   // ---- 移動（ドラッグ追随＋キー） ----
   var kdx = (g.keys.right ? 1 : 0) - (g.keys.left ? 1 : 0);
   var kdy = (g.keys.down ? 1 : 0) - (g.keys.up ? 1 : 0);
@@ -11005,6 +11016,370 @@ function drawQuizGate(g, ctx) {
   ctx.restore();
   drawIntroBanner(g, ctx);
 }
+/* ===== 計算いん石モード（計算式が出て、答えの数字を書いた隕石が落ちてくる面。
+   正しい答えの隕石だけを撃ち落とす。まちがいの隕石は硬めで、壊すと減点＋その問題の
+   ミスカウントが増え、2回壊すとその問題は失敗になる（流れ弾で即死しないための調整）。
+   正解の隕石を地面に落とす（または自機にぶつける）と、その問題はノーカウントで次へ。
+   問題は四則・負の数・累乗・平方根・分数を受験レベルでその場生成する） ===== */
+function cmRi(n) { return Math.floor(Math.random() * n); }
+function cmGcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+function cmFracLabel(num, den) {
+  var g0 = cmGcd(num, den), n = num / g0, d = den / g0;
+  return d === 1 ? String(n) : n + "/" + d;
+}
+/* 整数の答えに対する「それらしいまちがい」候補（±1・±10・符号反転・計算ミス系）から3つ選ぶ */
+function cmNumWrongs(ans, extra) {
+  var cand = [ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10, ans + 5, ans - 5, -ans, ans * 2, ans + 11, ans - 11, ans + 20, ans - 20];
+  if (extra) extra.forEach(function (v) { cand.unshift(v); });
+  var out = [];
+  for (var i = 0; i < cand.length && out.length < 3; i++) {
+    if (cand[i] !== ans && out.indexOf(cand[i]) < 0) out.push(cand[i]);
+  }
+  return out.map(function (v) { return String(v); });
+}
+function cmMakeQuestion() {
+  var kind = ["add", "sub", "mul", "div", "mix", "neg", "pow", "sqrt", "frac"][cmRi(9)];
+  var a, b, c, text, ans, extra = null;
+  if (kind === "add") {
+    a = 23 + cmRi(260); b = 18 + cmRi(250); ans = a + b;
+    text = a + " + " + b + " = ?"; extra = [ans + 9, ans - 9];
+  } else if (kind === "sub") {
+    if (Math.random() < 0.3) { a = 18 + cmRi(60); b = a + 5 + cmRi(50); } // 答えが負の数になることも
+    else { a = 64 + cmRi(280); b = 17 + cmRi(Math.max(10, a - 40)); }
+    ans = a - b; text = a + " − " + b + " = ?"; extra = [ans + 9, ans - 9];
+  } else if (kind === "mul") {
+    if (Math.random() < 0.5) { a = 3 + cmRi(7); b = 12 + cmRi(37); } else { a = 12 + cmRi(8); b = 3 + cmRi(6); }
+    ans = a * b; text = a + " × " + b + " = ?"; extra = [a * (b + 1), a * (b - 1), (a + 1) * b];
+  } else if (kind === "div") {
+    b = 3 + cmRi(10); var q = 4 + cmRi(12); a = b * q; ans = q;
+    text = a + " ÷ " + b + " = ?";
+  } else if (kind === "mix") {
+    a = 3 + cmRi(7); b = 3 + cmRi(7); c = 5 + cmRi(36);
+    var form = cmRi(4);
+    if (form === 0) { ans = a * b + c; text = a + " × " + b + " + " + c + " = ?"; }
+    else if (form === 1) { ans = a + b * c; text = a + " + " + b + " × " + c + " = ?"; }
+    else if (form === 2) { ans = (a + b) * c; text = "( " + a + " + " + b + " ) × " + c + " = ?"; }
+    else { ans = a * b - c; text = a + " × " + b + " − " + c + " = ?"; }
+  } else if (kind === "neg") {
+    var form2 = cmRi(4);
+    if (form2 === 0) { a = 3 + cmRi(13); b = 3 + cmRi(16); ans = b - a; text = "−" + a + " + " + b + " = ?"; }
+    else if (form2 === 1) { a = 3 + cmRi(13); b = 3 + cmRi(13); ans = -(a + b); text = "−" + a + " − " + b + " = ?"; }
+    else if (form2 === 2) { a = 3 + cmRi(7); b = 3 + cmRi(7); ans = a * b; text = "( −" + a + " ) × ( −" + b + " ) = ?"; }
+    else { a = 3 + cmRi(7); b = 4 + cmRi(9); ans = -a * b; text = a + " × ( −" + b + " ) = ?"; }
+  } else if (kind === "pow") {
+    if (Math.random() < 0.6) { a = 3 + cmRi(13); ans = a * a; text = a + "² = ?"; extra = [(a + 1) * (a + 1), (a - 1) * (a - 1), ans + a, ans - a]; }
+    else { a = 2 + cmRi(5); ans = a * a * a; text = a + "³ = ?"; extra = [a * a, ans + a * a]; }
+  } else if (kind === "sqrt") {
+    a = 3 + cmRi(13); ans = a; text = "√" + (a * a) + " = ?";
+  } else { // frac：分数のたし算・ひき算（同分母）と、分数×分数
+    var den = 2 + cmRi(8);
+    if (Math.random() < 0.45) {
+      var n1 = 1 + cmRi(3), d1 = 2 + cmRi(4), n2 = 1 + cmRi(3), d2 = 2 + cmRi(4);
+      var an = n1 * n2, ad = d1 * d2, ansL = cmFracLabel(an, ad), wout = [];
+      [[an + 1, ad], [an, ad + d1], [an + n1, ad], [n1 + n2, d1 * d2], [an - 1, ad]].forEach(function (p) {
+        if (p[0] > 0) { var L = cmFracLabel(p[0], p[1]); if (L !== ansL && wout.indexOf(L) < 0 && wout.length < 3) wout.push(L); }
+      });
+      if (wout.length < 3) return cmMakeQuestion();
+      return { text: n1 + "/" + d1 + " × " + n2 + "/" + d2 + " = ?", ans: ansL, wrongs: wout };
+    }
+    var m1 = 1 + cmRi(den + 3), m2 = 1 + cmRi(den + 2), sub = Math.random() < 0.45;
+    if (sub && m1 <= m2) { var tmp = m1; m1 = m2 + 1; m2 = tmp; }
+    var num = sub ? m1 - m2 : m1 + m2, ansL2 = cmFracLabel(num, den), wout2 = [];
+    [[num + 1, den], [num - 1, den], [num, den + 1], [num + 2, den], [num + 1, den + 1]].forEach(function (p) {
+      if (p[0] > 0) { var L = cmFracLabel(p[0], p[1]); if (L !== ansL2 && wout2.indexOf(L) < 0 && wout2.length < 3) wout2.push(L); }
+    });
+    if (wout2.length < 3) return cmMakeQuestion();
+    return { text: m1 + "/" + den + (sub ? " − " : " + ") + m2 + "/" + den + " = ?", ans: ansL2, wrongs: wout2 };
+  }
+  return { text: text, ans: String(ans), wrongs: cmNumWrongs(ans, extra) };
+}
+function setupCalcMeteor(g) {
+  g.cm = { total: g.quota || 8, meteors: [], queue: [], cur: null, waitT: 1.2, used: {}, goalT: 0, strikes: 0 };
+  g.px = 92; g.tx = 92; g.py = g.h / 2; g.ty = g.py;
+}
+function genCalcQuestion(g) {
+  var cm = g.cm, q = null;
+  for (var tries = 0; tries < 14; tries++) {
+    var cand = cmMakeQuestion();
+    if (cm.used[cand.text] && tries < 8) continue;
+    q = cand; break;
+  }
+  if (!q) return null;
+  cm.used[q.text] = true;
+  cm.strikes = 0;
+  var labels = [{ label: q.ans, correct: true }];
+  q.wrongs.forEach(function (w2) { labels.push({ label: w2, correct: false }); });
+  for (var i = labels.length - 1; i > 0; i--) { var j = cmRi(i + 1), t = labels[i]; labels[i] = labels[j]; labels[j] = t; }
+  var slots = [0.40, 0.58, 0.76, 0.93];
+  for (var s = slots.length - 1; s > 0; s--) { var j2 = cmRi(s + 1), t2 = slots[s]; slots[s] = slots[j2]; slots[j2] = t2; }
+  cm.queue = [];
+  labels.forEach(function (L, idx) {
+    cm.queue.push({ t: idx * 0.45, x: g.w * slots[idx] + (Math.random() - 0.5) * g.w * 0.05, label: L.label, correct: L.correct });
+  });
+  return { text: q.text };
+}
+/* 正解の隕石を落とした／ぶつけた：その問題はノーカウントで次へ */
+function cmMiss(g) {
+  var cm = g.cm;
+  cm.meteors.forEach(function (m) { burst(g, m.x, Math.min(m.y, g.h - GROUND_H - 4), 10, "#c9a37a"); });
+  cm.meteors = []; cm.queue = []; cm.cur = null; cm.waitT = 1.1;
+  gameFlash(g, "正解のいん石が落ちた…！ その問題はノーカウント");
+  gameBeep(150, 0.25, "sawtooth", 0.05);
+  updateGameHUD();
+}
+function cmCorrectDestroyed(g, m) {
+  var cm = g.cm;
+  g.kills++;
+  g.score += 300;
+  burst(g, m.x, m.y, 30, "#ffb84d");
+  burst(g, m.x, m.y, 16, "#7be495");
+  gameBeep(880, 0.1, "square", 0.045);
+  gameBeep(1174, 0.12, "square", 0.04, 0.09);
+  cm.meteors.forEach(function (o) { if (o !== m) burst(g, o.x, o.y, 10, "#c9a37a"); });
+  cm.meteors = []; cm.queue = []; cm.cur = null;
+  if (g.kills >= cm.total) { gameFlash(g, "全問正解！ クリア！！"); cm.goalT = 1.4; }
+  else { gameFlash(g, "正解！ あと " + (cm.total - g.kills) + " 問"); cm.waitT = 1.0; }
+  updateGameHUD();
+}
+function cmWrongDestroyed(g, m) {
+  var cm = g.cm;
+  burst(g, m.x, m.y, 24, "#f08a7d");
+  g.shakeT = 0.35;
+  g.score = Math.max(0, g.score - 200);
+  gameBeep(140, 0.3, "sawtooth", 0.06);
+  cm.strikes++;
+  if (cm.strikes >= 2 && cm.cur) {
+    gameFlash(g, "ちがう！ " + m.label + " じゃない！ 2回まちがえたので、この問題は失敗…");
+    cm.meteors.forEach(function (o) { burst(g, o.x, o.y, 10, "#c9a37a"); });
+    cm.meteors = []; cm.queue = []; cm.cur = null; cm.waitT = 1.1;
+  } else {
+    gameFlash(g, "ちがう！ " + m.label + " じゃない！ −200点（もう1回まちがえると、この問題は失敗）");
+  }
+  updateGameHUD();
+}
+function stepCalcMeteor(g, dt) {
+  var cm = g.cm, gy = g.h - GROUND_H;
+  // 移動（ドラッグ追随＋キー）。この面は地面・天井に当たってもダメージなし（押し戻すだけ）
+  var kdx = (g.keys.right ? 1 : 0) - (g.keys.left ? 1 : 0);
+  var kdy = (g.keys.down ? 1 : 0) - (g.keys.up ? 1 : 0);
+  if (kdx || kdy) { g.tx = g.px + kdx * 680 * dt; g.ty = g.py + kdy * 680 * dt; }
+  g.tx = Math.max(34, Math.min(g.w - 48, g.tx));
+  g.ty = Math.max(CEIL_H + 20, Math.min(gy - 2, g.ty));
+  var follow = Math.min(1, dt * 20 * (g.shipSpd || 1));
+  var oldPy = g.py;
+  g.px += (g.tx - g.px) * follow;
+  g.py += (g.ty - g.py) * follow;
+  g.py = Math.max(CEIL_H + 18, Math.min(gy - 1, g.py));
+  g.tilt = Math.max(-0.16, Math.min(0.16, (g.py - oldPy) * 0.012));
+  g.trail.unshift({ x: g.px, y: g.py });
+  if (g.trail.length > 40) g.trail.length = 40;
+  // 全問正解：ゴールの余韻を少し見せてからクリア
+  if (cm.goalT > 0) {
+    cm.goalT -= dt;
+    if (Math.random() < 0.3) burst(g, g.w * (0.3 + Math.random() * 0.55), g.h * (0.25 + Math.random() * 0.5), 8, ["#ffd76a", "#7be495", "#ffb84d"][Math.floor(Math.random() * 3)]);
+    updateParticles(g, dt);
+    if (cm.goalT <= 0) { winGame(); return; }
+    return;
+  }
+  // 次の問題を出す
+  if (!cm.cur) {
+    cm.waitT -= dt;
+    if (cm.waitT <= 0) {
+      cm.cur = genCalcQuestion(g);
+      if (!cm.cur) { winGame(); return; }
+      gameFlash(g, "計算いん石！ 正解のいん石だけ撃て！");
+    }
+  }
+  // 隕石の出現（1問につき4個：正解1＋まちがい3、少しずつずらして落とす）
+  if (cm.cur) {
+    for (var qi = cm.queue.length - 1; qi >= 0; qi--) {
+      var qq = cm.queue[qi];
+      qq.t -= dt;
+      if (qq.t <= 0) {
+        cm.queue.splice(qi, 1);
+        var fall = 60 + Math.random() * 16 + Math.min(26, Math.floor((g.stage - 1) / STAGE_THEMES.length) * 9);
+        cm.meteors.push({ x: qq.x, y: CEIL_H - 34, vx: (Math.random() - 0.5) * 16, vy: fall * (0.92 + Math.random() * 0.16), r: 27, hp: qq.correct ? 3 : 5, hitT: 0, label: qq.label, correct: qq.correct, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.8, seed: Math.random() * 10, t: 0 });
+      }
+    }
+  }
+  // 射撃（この面はマシンガン系のみ：装備中の銃の連射段階がそのまま効く）
+  g.fireT -= dt;
+  var interval = (g.wpn.mg >= 5 ? 0.09 : g.wpn.mg === 4 ? 0.105 : g.wpn.mg === 3 ? 0.12 : g.wpn.mg === 2 ? 0.135 : g.wpn.mg === 1 ? 0.17 : 0.21) * (g.mgMul || 1);
+  var bulletDmg = 1 + (g.shipDmg || 0);
+  while (g.fireT <= 0) {
+    g.fireT += interval;
+    var noseX = g.px + 28;
+    if (g.wpn.mg >= 1) {
+      g.bullets.push({ x: noseX, y: g.py - 14, vx: 660, vy: 0, r: 5.5, dmg: bulletDmg, pierce: false, hit: [] });
+      g.bullets.push({ x: noseX, y: g.py - 2, vx: 660, vy: 0, r: 5.5, dmg: bulletDmg, pierce: false, hit: [] });
+    } else {
+      g.bullets.push({ x: noseX, y: g.py - 8, vx: 640, vy: 0, r: 5.5, dmg: bulletDmg, pierce: false, hit: [] });
+    }
+    if (g.wpn.mg >= 3) g.bullets.push({ x: noseX, y: g.py - 8, vx: 680, vy: 0, r: 5.5, dmg: bulletDmg, pierce: false, hit: [] });
+    if (g.wpn.mg >= 5) {
+      g.bullets.push({ x: noseX, y: g.py - 14, vx: 640, vy: -110, r: 5.5, dmg: bulletDmg, pierce: false, hit: [] });
+      g.bullets.push({ x: noseX, y: g.py - 2, vx: 640, vy: 110, r: 5.5, dmg: bulletDmg, pierce: false, hit: [] });
+    }
+  }
+  // 弾の移動と隕石への命中
+  for (var bi = g.bullets.length - 1; bi >= 0; bi--) {
+    var b = g.bullets[bi];
+    b.x += b.vx * dt; b.y += (b.vy || 0) * dt;
+    if (b.x > g.w + 24 || b.y < -20 || b.y > g.h + 20) { g.bullets.splice(bi, 1); continue; }
+    for (var mj = cm.meteors.length - 1; mj >= 0; mj--) {
+      var mm = cm.meteors[mj];
+      var bdx = b.x - mm.x, bdy = b.y - mm.y, rr = mm.r + b.r;
+      if (bdx * bdx + bdy * bdy < rr * rr) {
+        g.bullets.splice(bi, 1);
+        mm.hp -= b.dmg;
+        mm.hitT = 0.18; // 当たった瞬間に色で知らせる（まちがい隕石を撃ち続けていないか気づけるように）
+        burst(g, b.x, b.y, 4, "#ffd76a");
+        if (mm.hp <= 0) {
+          cm.meteors.splice(mj, 1);
+          if (mm.correct) cmCorrectDestroyed(g, mm); else cmWrongDestroyed(g, mm);
+        } else {
+          gameBeep(520, 0.04, "square", 0.025);
+        }
+        break;
+      }
+    }
+  }
+  // 隕石の落下・地面への激突・自機との接触
+  for (var mi = cm.meteors.length - 1; mi >= 0; mi--) {
+    var m = cm.meteors[mi];
+    m.t += dt;
+    if (m.hitT > 0) m.hitT -= dt;
+    m.y += m.vy * dt;
+    m.x += (m.vx + Math.sin(m.t * 2.1 + m.seed) * 9) * dt;
+    m.rot += m.vr * dt;
+    if (Math.random() < 0.4) g.parts.push({ x: m.x + (Math.random() - 0.5) * 16, y: m.y - m.r - 4, vx: (Math.random() - 0.5) * 20, vy: -46 - Math.random() * 30, life: 0.32, max: 0.32, r: 2.4, color: "#ff9a3c" });
+    if (m.y + m.r * 0.75 >= gy) {
+      burst(g, m.x, gy - 4, 14, "#c9a37a");
+      gameBeep(95, 0.16, "sawtooth", 0.04);
+      cm.meteors.splice(mi, 1);
+      if (m.correct) { cmMiss(g); break; } // cmMissで配列が差し替わるのでループを抜ける
+      continue;
+    }
+    var pdx = m.x - g.px, pdy = m.y - (g.py - 8), pr = m.r * 0.72 + 15;
+    if (pdx * pdx + pdy * pdy < pr * pr) {
+      burst(g, m.x, m.y, 16, "#f08a7d");
+      cm.meteors.splice(mi, 1);
+      damagePlayer(g);
+      if (m.correct) { cmMiss(g); break; }
+      continue;
+    }
+  }
+  updateParticles(g, dt);
+}
+function drawCalcMeteor(g, ctx) {
+  var w = g.w, h = g.h, th = g.theme, gy = h - GROUND_H, cm = g.cm;
+  ctx.save();
+  if (g.shakeT > 0) ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
+  var grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, th.top); grad.addColorStop(0.62, th.mid); grad.addColorStop(1, th.bot);
+  ctx.fillStyle = grad; ctx.fillRect(-10, -10, w + 20, h + 20);
+  var layerSpd = [0.18, 0.45, 0.9];
+  if (g.starsBg) g.starsBg.forEach(function (s) {
+    var sx = s.x - (g.scrollX * layerSpd[s.layer]) % w;
+    if (sx < 0) sx += w;
+    ctx.globalAlpha = s.a;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(sx, s.y, s.sz, s.sz);
+  });
+  ctx.globalAlpha = 1;
+  // 地面と天井
+  var goff = -(g.scrollX % 46);
+  ctx.fillStyle = th.ground;
+  ctx.fillRect(0, gy, w, GROUND_H);
+  ctx.fillRect(0, 0, w, CEIL_H);
+  ctx.fillStyle = th.accent;
+  ctx.fillRect(0, gy, w, 2); ctx.fillRect(0, CEIL_H - 2, w, 2);
+  ctx.fillStyle = "rgba(255,255,255,0.13)";
+  for (var gx = goff; gx < w; gx += 46) { ctx.fillRect(gx, gy + 3, 22, 4); ctx.fillRect(gx, CEIL_H - 7, 22, 4); }
+  // 隕石（岩＋炎＋答えの数字バッジ）
+  if (cm) cm.meteors.forEach(function (m) {
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    var fl = 12 + Math.sin(g.t * 22 + m.seed * 7) * 4 + Math.random() * 3;
+    var fg = ctx.createLinearGradient(0, -m.r, 0, -m.r - fl * 2.2);
+    fg.addColorStop(0, "rgba(255,150,50,0.9)");
+    fg.addColorStop(1, "rgba(255,60,20,0)");
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.moveTo(-m.r * 0.62, -m.r * 0.55);
+    ctx.lineTo(0, -m.r - fl * 2.2);
+    ctx.lineTo(m.r * 0.62, -m.r * 0.55);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#6e5a49";
+    ctx.strokeStyle = "#3d2f24"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, 0, m.r, 0, 6.29); ctx.fill(); ctx.stroke();
+    ctx.save();
+    ctx.rotate(m.rot);
+    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    [[-9, -6, 6], [8, 4, 5], [-3, 10, 4], [11, -10, 3.4]].forEach(function (cr) {
+      ctx.beginPath(); ctx.arc(cr[0], cr[1], cr[2], 0, 6.29); ctx.fill();
+    });
+    ctx.restore();
+    ctx.fillStyle = "rgba(255,190,120,0.35)";
+    ctx.beginPath(); ctx.arc(-8, -11, 8, 0, 6.29); ctx.fill();
+    if (m.hitT > 0 || (!m.correct && m.hp <= 2)) {
+      // 被弾中／壊れそうなまちがい隕石は赤く光らせて「撃つのをやめろ」と知らせる
+      ctx.fillStyle = m.hitT > 0 ? "rgba(255,70,50,0.45)" : "rgba(255,70,50," + (0.22 + 0.14 * Math.sin(g.t * 10)) + ")";
+      ctx.beginPath(); ctx.arc(0, 0, m.r, 0, 6.29); ctx.fill();
+    }
+    ctx.restore();
+    var txt = m.label;
+    var fs = txt.length > 4 ? 15 : txt.length > 3 ? 17 : 20;
+    ctx.font = "900 " + fs + "px 'Zen Maru Gothic', sans-serif";
+    var tw = ctx.measureText(txt).width + 22;
+    ctx.fillStyle = "rgba(8,10,22,0.88)";
+    ctx.strokeStyle = th.accent; ctx.lineWidth = 2;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(m.x - tw / 2, m.y - 15, tw, 30, 9); else ctx.rect(m.x - tw / 2, m.y - 15, tw, 30); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(txt, m.x, m.y + 1);
+    ctx.textBaseline = "alphabetic";
+  });
+  // 自機弾
+  g.bullets.forEach(function (b) {
+    drawBulletShape(ctx, g.bulletSkin || "normal", b.x, b.y, b.r || 5.5, g.t || 0);
+  });
+  // 問題バナー（画面の真ん中上）
+  if (cm && cm.cur) {
+    var qtxt = cm.cur.text;
+    ctx.font = "900 21px 'Zen Maru Gothic', sans-serif";
+    var qw = Math.min(w - 30, ctx.measureText(qtxt).width + 90);
+    var qx = w / 2 - qw / 2, qy = CEIL_H + 10;
+    ctx.fillStyle = "rgba(8,12,26,0.88)";
+    ctx.strokeStyle = th.accent; ctx.lineWidth = 2;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(qx, qy, qw, 56, 12); else ctx.rect(qx, qy, qw, 56); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = th.accent;
+    ctx.font = "900 12px 'Zen Maru Gothic', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("計算　問題 " + Math.min(g.kills + 1, cm.total) + " / " + cm.total, w / 2, qy + 17);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 21px 'Zen Maru Gothic', sans-serif";
+    ctx.fillText(qtxt, w / 2, qy + 43);
+  } else if (cm && cm.goalT > 0) {
+    ctx.fillStyle = "#ffd76a";
+    ctx.font = "900 44px 'Zen Maru Gothic', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("GOAL!", w / 2, h * 0.42);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 18px 'Zen Maru Gothic', sans-serif";
+    ctx.fillText("計算いん石 ぜんぶ正解！", w / 2, h * 0.42 + 32);
+  }
+  // パーティクル
+  g.parts.forEach(function (p) {
+    ctx.globalAlpha = Math.max(0, p.life / p.max);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  if (!(g.ending && g.hp <= 0)) {
+    if (!(g.inv > 0 && Math.floor(g.t * 14) % 2 === 0)) drawPlayer(ctx, g.px, g.py, 0.78, g.tilt, g.t, 1);
+  }
+  ctx.restore();
+  drawIntroBanner(g, ctx);
+}
 /* ===== タイピングモード（右から流れてくる英文を打ち込む。全部打てば壊れる。左端に届くと1機減る） =====
    難易度はむずめ：流れが速く、後半は2本同時に流れる。説明は最小限（次のキーのハイライトだけ） */
 var typingWordCache = null;
@@ -11778,6 +12153,7 @@ function introSubText(g) {
   if (g.mode === "quizgate") return g.theme.name + "　問題" + g.quota + "問";
   if (g.mode === "typing") return g.theme.name + "　英文" + g.quota + "本 打ちこわせ！";
   if (g.mode === "rhythm") return g.theme.name + "　ノーツ" + g.quota + "個 リズムで叩け！";
+  if (g.mode === "calcmeteor") return g.theme.name + "　正解のいん石を" + g.quota + "個 撃ち落とせ！";
   if (g.themeIdx === 8) return g.theme.name + "　" + g.surviveTotal + "秒 逃げきれ！";
   if (g.themeIdx === 6) return g.theme.name + "　ブロックを" + g.quota + "個 崩して進め！";
   if (g.isSurvive) return g.theme.name + "　" + g.surviveTotal + "秒 生き残れ → ボス戦";
@@ -11846,6 +12222,7 @@ function drawGame(g) {
   if (g.mode === "quizgate") { drawQuizGate(g, ctx); return; }
   if (g.mode === "typing") { drawTyping(g, ctx); return; }
   if (g.mode === "rhythm") { drawRhythm(g, ctx); return; }
+  if (g.mode === "calcmeteor") { drawCalcMeteor(g, ctx); return; }
   DRAW_NECK = g.wpn.neck;
   ctx.save();
   if (g.shakeT > 0) ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
@@ -12313,7 +12690,7 @@ function updateGameHUD() {
   }
   var g = game;
   var isBoss = g.phase === "boss" && g.bossRef;
-  $("g-count").textContent = (isBoss ? ("STAGE " + g.stage + " ・ ボス戦") : (g.mode === "quizgate" || g.mode === "typing" || g.mode === "rhythm" ? ("STAGE " + g.stage + " ・ あと" + Math.max(0, g.quota - g.kills) + (g.mode === "typing" ? "本" : g.mode === "rhythm" ? "ノーツ" : "問")) : (g.isSurvive && g.phase === "play" ? ("STAGE " + g.stage + " ・ あと" + Math.max(0, Math.ceil(g.surviveLeft)) + "秒") : ("STAGE " + g.stage)))) + (g.trial ? " ・ 試し" : "");
+  $("g-count").textContent = (isBoss ? ("STAGE " + g.stage + " ・ ボス戦") : (g.mode === "quizgate" || g.mode === "typing" || g.mode === "rhythm" || g.mode === "calcmeteor" ? ("STAGE " + g.stage + " ・ あと" + Math.max(0, g.quota - g.kills) + (g.mode === "typing" ? "本" : g.mode === "rhythm" ? "ノーツ" : "問")) : (g.isSurvive && g.phase === "play" ? ("STAGE " + g.stage + " ・ あと" + Math.max(0, Math.ceil(g.surviveLeft)) + "秒") : ("STAGE " + g.stage)))) + (g.trial ? " ・ 試し" : "");
   renderLives(Math.max(0, g.hp), g.barrierHp);
   renderPowerChips(g);
   if (stageEl) stageEl.classList.toggle("pinch", g.hp === 1 && !isBoss);
@@ -12497,13 +12874,14 @@ function clearHowText(ti, kills) {
   if (ti === 16) return "社会・歴史8問ぜんぶ正しい方へ進んでゴールした！";
   if (ti === 17) return "英単語・理科・計算8問ぜんぶ正しい方へ進んでゴールした！";
   if (ti === 13) return "流れてくる英文を全部打ち込んで壊した！";
+  if (ti === 18) return "計算いん石" + kills + "問、正解のいん石だけを撃ち落とした！";
   return kills + "体たおしてボスも倒した！";
 }
 function finishClear() {
   var clearedStage = game ? game.stage : (gameRec.stage || 1);
   var clearKills = game ? game.kills : 0;
   var clearScore = game ? game.score : 0;
-  var clearHow = clearHowText((clearedStage - 1) % STAGE_THEMES.length, clearKills);
+  var clearHow = clearHowText(stageThemeIdx(clearedStage), clearKills);
   if (game && game.trial) {
     // 試しプレイ：報酬・記録・ステージ進行には一切触れない（保存も同期もしない）
     trialStage = clearedStage + 1;
