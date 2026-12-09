@@ -101,6 +101,9 @@
       .btn-primary:active { transform: scale(0.99); }
       .btn-ghost { background: var(--surface); color: var(--ink); border: 1.5px solid var(--line); }
       .btn-small { font-size: 15px; padding: 10px 14px; min-height: 46px; }
+      .btn-chatgpt { background: #10a37f; color: #fff; }
+      .btn-chatgpt:active { transform: scale(0.99); }
+      .btn-chatgpt small { display: block; font-size: 12.5px; font-weight: 700; opacity: 0.9; margin-top: 1px; }
       .note { font-size: 13.5px; color: var(--ink-soft); margin: 10px 0 0; }
       .subject-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
       .subject-btn {
@@ -1140,6 +1143,7 @@
         <div class="exp" id="xr-exp"></div>
         <div class="btn-stack">
           <button class="btn btn-primary" id="btn-xr-solve" type="button">解説を隠して、この問題を解く</button>
+          <button class="btn btn-chatgpt" id="btn-xr-chatgpt" type="button">ChatGPTにこの問題を聞く<small>アプリで開きます（短く聞きます）</small></button>
           <button class="btn btn-ghost" id="btn-xr-home" type="button">ホームに戻る（ふり返りの途中経過は保存されます）</button>
         </div>
       </section>
@@ -1473,6 +1477,7 @@
         <div class="exp" id="pr-exp"></div>
         <div class="btn-stack">
           <button class="btn btn-primary" id="btn-pr-solve" type="button">この問題を解き直す</button>
+          <button class="btn btn-chatgpt" id="btn-pr-chatgpt" type="button">ChatGPTにこの問題を聞く<small>アプリで開きます（短く聞きます）</small></button>
           <button class="btn btn-ghost" id="btn-pr-home" type="button">ホームに戻る（ふり返りの途中経過は保存されます）</button>
         </div>
       </section>
@@ -15447,7 +15452,52 @@ $("btn-x-submit").addEventListener("click", function () {
   }
   finishExam(false);
 });
+/* ---------- ChatGPTに聞く（振り返り解説画面だけ。試験中・解答中には置かない） ----------
+   https://chatgpt.com/?q= に短いプロンプトを渡す。長文は途中で消えることがあるため、
+   問題文は抜粋だけにして全体を短く保つ。スマホにアプリが入っていればアプリで開く。 */
+function cgClean(s) { return (s == null ? "" : String(s)).replace(/\s+/g, " ").trim(); }
+function cgShort(s, n) { s = cgClean(s); return s.length > n ? s.slice(0, n) + "…" : s; }
+function cgOpen(prompt) {
+  prompt = String(prompt || "").trim();
+  if (prompt.length > 600) prompt = prompt.slice(0, 600) + "…";
+  if (!prompt) return;
+  window.open("https://chatgpt.com/?q=" + encodeURIComponent(prompt), "_blank", "noopener");
+}
+function cgAskExamReview() {
+  if (!cyc || !cyc.queue.length) return;
+  var q = cyc.queue[0];
+  var parts = [];
+  parts.push("高校入試の" + SUBJECTS[cyc.subj].name + "の問題を、中学生に分かりやすく教えてください。");
+  if (q.f) parts.push("分野：" + cgShort(q.f, 40));
+  var pas = $("xr-passage");
+  if (pas && !pas.classList.contains("hidden")) { var pt = cgShort(pas.textContent, 100); if (pt) parts.push("本文：" + pt); }
+  parts.push("問題：" + cgShort($("xr-text").textContent, 200));
+  if (q.choices && q.choices[q.a] != null) parts.push("正解：" + LETTERS[q.a] + "：" + cgShort(q.choices[q.a], 60));
+  parts.push("なぜこの答えになるか、解き方のコツと間違えやすい点を教えてください。");
+  cgOpen(parts.join("\n"));
+}
+function cgAskPastReview() {
+  if (!pcyc || !pcyc.queue.length) return;
+  var it = PAST[pcyc.subj][pcyc.queue[0]];
+  if (!it) return;
+  var parts = [];
+  parts.push("神奈川県公立高校入試の過去問（" + (typeof PAST_ACTIVE_YEAR !== "undefined" ? PAST_ACTIVE_YEAR : "") + "）の" + SUBJECTS[pcyc.subj].name + "の問題を、中学生に分かりやすく教えてください。");
+  if (it.label) parts.push("問題番号：" + cgShort(it.label, 30));
+  var gw = $("pr-gwrap");
+  if (gw && !gw.classList.contains("hidden")) { var gt = cgShort($("pr-gtext").textContent, 100); if (gt) parts.push("共通文：" + gt); }
+  var qt = cgShort($("pr-qtext").textContent, 200);
+  if (qt) parts.push("問題：" + qt);
+  var ans = "";
+  try {
+    if (it.choices) ans = (it.a + 1) + "：" + cgShort(pastChoices(it)[it.a], 60);
+    else ans = (it.a + 1) + "番";
+  } catch (e) { ans = (it.a + 1) + "番"; }
+  parts.push("正解：" + ans);
+  parts.push("なぜこの答えになるか、解き方のコツと間違えやすい点を教えてください。");
+  cgOpen(parts.join("\n"));
+}
 $("btn-x-home").addEventListener("click", examGoHome);
+$("btn-xr-chatgpt").addEventListener("click", cgAskExamReview);
 $("btn-xr-solve").addEventListener("click", startSingle);
 $("btn-xr-home").addEventListener("click", examGoHome);
 $("btn-exam-cycle").addEventListener("click", startCycle);
@@ -17219,6 +17269,7 @@ $("btn-p-submit").addEventListener("click", function () {
   finishPast(false);
 });
 $("btn-p-home").addEventListener("click", pastGoHome);
+$("btn-pr-chatgpt").addEventListener("click", cgAskPastReview);
 $("btn-pr-solve").addEventListener("click", startPastSingle);
 $("btn-pr-home").addEventListener("click", pastGoHome);
 $("btn-past-cycle").addEventListener("click", startPastCycle);
