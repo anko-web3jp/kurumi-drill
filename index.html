@@ -6399,7 +6399,7 @@ var SHOP_WEAPONS = [
   { id: "mg", name: "マシンガン", glyph: "連", color: "#fb923c", desc: "連射が速いマシンガンを最初から装備。", spec: "性能：マシンガン Lv1 スタート", need: 3 },
   { id: "missile", name: "ミサイル", glyph: "ミ", color: "#f87171", desc: "追尾ミサイルを最初から装備。", spec: "性能：ミサイル Lv1 スタート", need: 3 },
   { id: "laser", name: "レーザー", glyph: "光", color: "#22d3ee", desc: "貫通レーザーを最初から装備。", spec: "性能：レーザー Lv1 スタート", need: 3 },
-  { id: "core", name: "周回コア", glyph: "核", color: "#f43f5e", desc: "周りをグルグル回るコアを最初から装備。", spec: "性能：コア ×1 スタート", need: 3 },
+  { id: "core", name: "周回コア", glyph: "核", color: "#f43f5e", desc: "周りをグルグル回るコアを最初から装備。コアに触れた敵弾は打ち消せる。", spec: "性能：コア ×1 スタート", need: 3 },
   { id: "option", name: "分身", glyph: "分", color: "#a78bfa", desc: "いっしょに撃つ分身を最初から装備。", spec: "性能：分身 ×1 スタート", need: 3 },
   { id: "boomerang", name: "ブーメラン", glyph: "ブ", color: "#b0893c", desc: "往復するブーメランを最初から装備。", spec: "性能：ブーメラン Lv1 スタート", need: 3 }
 ];
@@ -7825,7 +7825,7 @@ function optionPositions(g) {
   if (g.wpn.option >= 2 && g.trail.length > 10) pts.push(g.trail[Math.min(27, g.trail.length - 1)]);
   return pts;
 }
-/* 周回コア：自機の周りをグルグル回るコア（最大4個）。一緒に撃ち、当たった敵にもダメージ */
+/* 周回コア：自機の周りをグルグル回るコア（最大4個）。一緒に撃ち、当たった敵にもダメージ。触れた敵弾は打ち消す */
 function corePositions(g) {
   var pts = [];
   var n = g.wpn.core || 0;
@@ -9148,11 +9148,26 @@ function stepGame(g, dt) {
     }
   }
   // ---- 敵弾 ----
+  var cpsCancel = g.wpn.core > 0 ? corePositions(g) : null; // 周回コアは触れた敵弾を打ち消す
   for (var s2 = g.shots.length - 1; s2 >= 0; s2--) {
     if (frozen) break; // 時間停止中：敵弾も止まる
     var sh = g.shots[s2];
     sh.x += sh.vx * dt; sh.y += sh.vy * dt;
     if (sh.x < -12 || sh.x > g.w + 12 || sh.y < -12 || sh.y > g.h + 12) { g.shots.splice(s2, 1); continue; }
+    if (cpsCancel) {
+      var cancelled = false;
+      for (var csi = 0; csi < cpsCancel.length; csi++) {
+        var csdx = sh.x - cpsCancel[csi].x, csdy = sh.y - cpsCancel[csi].y;
+        if (csdx * csdx + csdy * csdy < 17 * 17) { cancelled = true; break; }
+      }
+      if (cancelled) {
+        g.shots.splice(s2, 1);
+        g.score += 5;
+        burst(g, sh.x, sh.y, 5, "#ff8fa8");
+        gameBeep(1320, 0.045, "square", 0.022);
+        continue;
+      }
+    }
     if (g.inv <= 0) {
       var sdx = sh.x - g.px, sdy = sh.y - (g.py - 8);
       var prad2 = 9 + g.sizeLv * 3;
@@ -10743,7 +10758,7 @@ function qgCalcPool() {
   return pool;
 }
 function setupQuizGate(g) {
-  g.qg = { total: g.quota || 8, gate: null, waitT: 1.2, used: {}, trapT: 0, goalT: 0 };
+  g.qg = { total: g.quota || 8, gate: null, waitT: 1.0, used: {}, trapT: 0, goalT: 0 };
   g.px = 92; g.tx = 92; g.py = g.h / 2; g.ty = g.py;
 }
 function qgNextQuestion(g) {
@@ -10817,7 +10832,7 @@ function stepQuizGate(g, dt) {
     return;
   }
   var gate = qg.gate;
-  var spd = 62 + Math.min(30, Math.max(0, g.stage - 13) * 2); // ゆっくり近づいてくる（進み遅め）
+  var spd = 84 + Math.min(40, Math.max(0, g.stage - 13) * 2.6); // 近づいてくる（少し速め）
   if (gate.judged) spd *= 4; // 判定後はすばやく退場して次の問題へ
   gate.x -= spd * dt;
   if (!gate.judged && gate.x <= g.px + 14) {
@@ -10840,7 +10855,7 @@ function stepQuizGate(g, dt) {
       if (g.trial) {
         gameFlash(g, "行き止まり！ そっちはちがう！（試しプレイなので助かった）");
         qg.gate = null;
-        qg.waitT = 1.4;
+        qg.waitT = 1.1;
       } else {
         gameFlash(g, "行き止まり！ そっちはちがう…！");
         qg.trapT = 1.1;
@@ -10848,7 +10863,7 @@ function stepQuizGate(g, dt) {
       updateGameHUD();
     }
   }
-  if (qg.gate && qg.gate.x < -400) { qg.gate = null; qg.waitT = 0.9; }
+  if (qg.gate && qg.gate.x < -400) { qg.gate = null; qg.waitT = 0.65; }
   updateParticles(g, dt);
 }
 function drawQuizGate(g, ctx) {
@@ -10993,7 +11008,7 @@ function typingSpawn(g) {
   tp.panels.push({
     text: w3.text, jp: w3.jp, typed: 0, errT: 0,
     x: g.w + 40, y: CEIL_H + 52 + Math.random() * Math.max(50, gy - CEIL_H - 250),
-    spd: 34 + g.stage * 1.15 + g.kills * 1.7 + Math.random() * 8
+    spd: 46 + g.stage * 1.5 + g.kills * 2.3 + Math.random() * 10
   });
 }
 function typeLetter(g, ch) {
@@ -11071,7 +11086,7 @@ function stepTyping(g, dt) {
   // パネルの出現（後半は2本同時）
   tp.spawnT -= dt;
   var maxPanels = g.kills >= 4 ? 2 : 1;
-  if (tp.panels.length < maxPanels && tp.spawnT <= 0) { typingSpawn(g); tp.spawnT = 2.4; }
+  if (tp.panels.length < maxPanels && tp.spawnT <= 0) { typingSpawn(g); tp.spawnT = 1.9; }
   for (var i = tp.panels.length - 1; i >= 0; i--) {
     var p = tp.panels[i];
     p.x -= p.spd * dt;
