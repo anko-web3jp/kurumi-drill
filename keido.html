@@ -1145,19 +1145,10 @@
       function lonCardHTML(lon) {
         return '<span class="char-big">' + lonLabel(lon) + "</span>";
       }
-      // クイズの経度選択肢用：従来どおり経度＋キャラ名＋都市名を出す（クイズ側は変更しない）
-      function lonCardFullHTML(lon) {
-        var city = null;
-        for (var i = 0; i < CITIES.length; i++) if (CITIES[i].lon === lon) city = CITIES[i];
-        var ch = city ? CHAR[city.name] : null;
-        var lonText = lon === 0 ? "0°" : (lon > 0 ? "東経 " : "西経 ") + Math.abs(lon) + "°";
-        var nameText = ch ? fullName(ch) : lonText;
-        var nlen = nameText.replace(/　/g, "").length;
-        var longCls = nlen >= 10 ? " xlong" : nlen >= 6 ? " long" : "";
-        return '<span class="lon-small">' + lonText + '</span>' +
-          '<span class="char-big' + longCls + '">' + nameText + "</span>" +
-          (city ? '<span class="city-mini">' + city.name + "</span>" : "");
-      }
+      // クイズの経度選択肢も、地図はめ側と同じく経度だけにする。
+      // 以前はキャラ名・都市名も出していたため、「バンコクは何度？」の問題で
+      // 「東 バンコク ヒャクゴ」と書かれたボタンがそのまま答えになっていた（ユーザー指摘）。
+      // どのクイズでも、経度の選択肢に都市名・国名・キャラ名は出さない。
 
       // 経度カード（下のボタン）を並べる
       var lonButtons = {};
@@ -1197,7 +1188,7 @@
             sfxGain.gain.value = 0.9;
             sfxGain.connect(masterGain);
             bgmGain = audioCtx.createGain();
-            bgmGain.gain.value = 0.5;
+            bgmGain.gain.value = 0.9;
             bgmGain.connect(masterGain);
           }
           if (audioCtx.state === "suspended") audioCtx.resume();
@@ -1262,57 +1253,90 @@
         tone(262, 0.3,  "sine", 0.28, sfxGain, 0.5);
       }
 
-      // ----- BGM：夜の学園をイメージしたオリジナルの短調ワルツ -----
-      // 著作曲ではない自作フレーズ。3拍子×8小節、オルゴール風の音色でループする
-      var BGM_STEP = 0.34; // 1拍の長さ（秒）
-      // メロディ（イ短調、1小節3拍×8小節＝24ステップ、0は休符）
-      var BGM_MELODY = [
-        440, 523, 659,
-        880, 659, 523,
-        698, 880, 698,
-        659, 494, 659,
-        440, 523, 659,
-        784, 659, 523,
-        587, 698, 880,
-        784, 659, 494
-      ];
-      // ベース（1小節ごとに1音）
-      var BGM_BASS = [110, 110, 87, 82, 110, 131, 147, 82];
+      // ----- BGM：場面で切り替わるオリジナル曲（Web Audioでその場で演奏、外部ファイルなし） -----
+      // どれも既存曲のコピーではない自作フレーズ。単一HTMLに書き出してもコードごと入るので必ず鳴る。
+      // 以前の不具合：曲はゲーム開始時しか始まらず、結果画面で止めたままノベルに入ると無音だった。
+      // さらにサイン波だけ・実効音量が小さく、スマホでは「音楽がついていない」ように聞こえた。
+      // academy=夜の学園ワルツ（ゲーム） / story=ノベルの静かな場面 / showdown=対抗戦・鍵クイズの緊張
+      // badend=バッドエンドの暗い場面 / reconcile=和解・クリアの明るい場面
+      var BGM_TRACKS = {
+        academy: {
+          step: 0.34, perBar: 3, melWave: "triangle", melVol: 0.34, sparkVol: 0.07, bassVol: 0.32, chordVol: 0.11, pulse: false,
+          melody: [440, 523, 659, 880, 659, 523, 698, 880, 698, 659, 494, 659, 440, 523, 659, 784, 659, 523, 587, 698, 880, 784, 659, 494],
+          bass: [110, 110, 87.31, 82.41, 110, 130.81, 146.83, 82.41]
+        },
+        story: {
+          step: 0.46, perBar: 3, melWave: "sine", melVol: 0.37, sparkVol: 0.08, bassVol: 0.26, chordVol: 0.08, pulse: false,
+          melody: [659, 0, 523, 587, 0, 440, 523, 0, 659, 784, 0, 659, 698, 0, 587, 659, 0, 523, 587, 0, 494, 523, 0, 0],
+          bass: [110, 87.31, 110, 130.81, 87.31, 110, 98, 82.41]
+        },
+        showdown: {
+          step: 0.25, perBar: 4, melWave: "triangle", melVol: 0.30, sparkVol: 0.04, bassVol: 0.30, chordVol: 0.09, pulse: true,
+          melody: [587, 0, 587, 698, 880, 0, 698, 587, 554, 0, 554, 622, 698, 0, 622, 554, 587, 0, 587, 698, 880, 0, 1047, 880, 466, 0, 440, 466, 523, 0, 440, 0],
+          bass: [73.42, 73.42, 58.27, 87.31, 73.42, 73.42, 98, 110]
+        },
+        badend: {
+          step: 0.56, perBar: 3, melWave: "triangle", melVol: 0.32, sparkVol: 0.03, bassVol: 0.30, chordVol: 0.06, pulse: false,
+          melody: [440, 0, 0, 415.30, 0, 0, 392, 0, 0, 349.23, 0, 0, 329.63, 0, 0, 293.66, 0, 0, 261.63, 0, 0, 246.94, 0, 0],
+          bass: [110, 98, 87.31, 82.41, 73.42, 65.41, 61.74, 55]
+        },
+        reconcile: {
+          step: 0.36, perBar: 3, melWave: "triangle", melVol: 0.34, sparkVol: 0.07, bassVol: 0.30, chordVol: 0.11, pulse: false,
+          melody: [523, 659, 784, 880, 784, 659, 698, 880, 1047, 880, 698, 659, 587, 698, 880, 784, 659, 587, 659, 784, 880, 784, 659, 587],
+          bass: [130.81, 98, 87.31, 98, 130.81, 110, 98, 98]
+        }
+      };
       var bgmTimer = null;
       var bgmStep = 0;
       var bgmNextTime = 0;
+      var bgmDesired = "academy"; // 今の場面で鳴らしたい曲
+      var bgmPlayingName = null;  // 実際に鳴っている曲
 
       function bgmTick() {
         if (!audioCtx || muted) return;
+        var tr = BGM_TRACKS[bgmPlayingName || bgmDesired];
+        if (!tr) return;
         // 少し先まで先行スケジュールして途切れを防ぐ
         while (bgmNextTime < audioCtx.currentTime + 0.35) {
           var delay = Math.max(0, bgmNextTime - audioCtx.currentTime);
-          var step = bgmStep % BGM_MELODY.length;
-          var note = BGM_MELODY[step];
+          var step = bgmStep % tr.melody.length;
+          var note = tr.melody[step];
           if (note) {
-            // オルゴール風：基音＋かすかな倍音
-            tone(note, 0.5, "sine", delay, bgmGain, 0.3);
-            tone(note * 2, 0.18, "sine", delay, bgmGain, 0.07);
+            // オルゴール風：主音＋かすかな倍音
+            tone(note, tr.step * 1.7, tr.melWave, delay, bgmGain, tr.melVol);
+            tone(note * 2, tr.step * 0.8, "sine", delay, bgmGain, tr.sparkVol);
           }
-          if (step % 3 === 0) {
-            tone(BGM_BASS[Math.floor(step / 3) % BGM_BASS.length], 0.9, "sine", delay, bgmGain, 0.3);
+          var bassNote = tr.bass[Math.floor(step / tr.perBar) % tr.bass.length];
+          if (step % tr.perBar === 0) {
+            tone(bassNote, tr.step * tr.perBar * 0.95, "sine", delay, bgmGain, tr.bassVol);
+            tone(bassNote * 2, tr.step * 1.2, "sine", delay, bgmGain, tr.chordVol);
+          } else if (tr.pulse) {
+            // 対抗戦は拍ごとに低い音を刻んで緊張感を出す
+            tone(bassNote * 2, tr.step * 0.7, "triangle", delay, bgmGain, 0.10);
           } else {
             // ワルツの2・3拍目に和音の気配だけそっと置く
-            tone(BGM_BASS[Math.floor(step / 3) % BGM_BASS.length] * 2, 0.3, "triangle", delay, bgmGain, 0.1);
+            tone(bassNote * 2, tr.step * 0.9, "triangle", delay, bgmGain, tr.chordVol);
           }
           bgmStep++;
-          bgmNextTime += BGM_STEP;
+          bgmNextTime += tr.step;
         }
       }
-      function startBgm() {
-        if (!ensureAudio() || muted || bgmTimer) return;
+      // 曲を指定して再生する（同じ曲が鳴っていればそのまま続ける）。タップなどの操作の流れで呼ぶこと
+      function playBgm(name) {
+        if (name && BGM_TRACKS[name]) bgmDesired = name;
+        if (muted) return;
+        if (!ensureAudio()) return;
+        if (bgmTimer && bgmPlayingName === bgmDesired) return;
+        bgmPlayingName = bgmDesired;
         bgmStep = 0;
         bgmNextTime = audioCtx.currentTime + 0.06;
         bgmTick();
-        bgmTimer = setInterval(bgmTick, 120);
+        if (!bgmTimer) bgmTimer = setInterval(bgmTick, 120);
       }
+      function startBgm() { playBgm(bgmDesired); }
       function stopBgm() {
         if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+        bgmPlayingName = null;
       }
 
       // ----- ミュート切り替え -----
@@ -1335,9 +1359,14 @@
           if (ensureAudio() && masterGain) {
             masterGain.gain.setTargetAtTime(0.5, audioCtx.currentTime, 0.03);
           }
-          if (playing) startBgm();
+          // ゲーム中かどうかに関係なく、今の場面の曲を再開する（以前はノベル中に戻しても無音だった）
+          startBgm();
         }
       });
+
+      // 自動再生制限対策：最初のタップ（どこでも）で、その場面の曲を鳴らし始める
+      document.addEventListener("pointerdown", function () { if (!muted) playBgm(bgmDesired); }, false);
+      document.addEventListener("click", function () { if (!muted) playBgm(bgmDesired); }, false);
 
       // ---------- ゲーム状態 ----------
       var queue = [];        // まだ出ていない都市
@@ -1383,7 +1412,7 @@
           "<h1>ツイス経度ワンダーランド</h1>" +
           "<p>夜の学園にようこそ。上からキャラと都市カードが落ちてくるよ。<br>下まで落ちるまえに、<b>正しい経度カード</b>をタップ！</p>" +
           "<p>正解すると都市が地図にはまる。ライフは3つ。<br>はめ終わったら<b>クイズ</b>にすすんで、最後は<b>完成地図</b>でキャラたちがしゃべるよ！</p>" +
-          "<p>♪ ゲーム中はワルツの音楽が流れるよ。消したいときは上の「🔊 音あり」ボタンで消せるよ。キャラの声は、紹介画面と結果画面でタップすると聞けるよ。</p>" +
+          "<p>♪ ゲームもお話（ノベル）も、場面に合わせて音楽が流れるよ（対抗戦では緊迫した曲、和解では明るい曲に変わるよ）。音は画面をタップしたところから鳴り始めるよ。消したいときは上の「🔊 音あり」ボタンで消せるよ。</p>" +
           (mapCleared
             ? "<p>🗺️ <b>地図はめゲームはクリア済み！</b><br>地図はめを遊ばなくても、下のボタンから<b>ノベルだけ</b>選んで読めるよ。</p>"
             : "<p>まずは<b>キャラ紹介</b>で全員の立ち絵と経度をチェックしよう！ 紹介のさいごの<b>「次へ」</b>を押すとゲームが始まるよ。<br>地図はめを1回クリアすると、次からは遊ばなくてもノベルだけ選べるようになるよ。</p>") +
@@ -1434,7 +1463,7 @@
         hideSheet();
         updateHud();
         playing = true;
-        startBgm();
+        playBgm("academy");
         nextCity();
       }
 
@@ -1648,6 +1677,7 @@
       var mapCleared = loadMapCleared();
       function gameClear() {
         playing = false;
+        playBgm("reconcile");
         markMapCleared();
         fallCard.hidden = true;
         beep(523, 0.12, "sine", 0); beep(659, 0.12, "sine", 0.12);
@@ -1667,6 +1697,7 @@
 
       function gameOver() {
         playing = false;
+        playBgm("badend");
         fallCard.hidden = true;
         showSheet(
           '<div class="big-emoji">💦</div>' +
@@ -1713,6 +1744,7 @@
       function goQuiz() {
         phase = "quiz";
         playing = false;
+        playBgm("academy");
         stage.classList.add("quiz-mode");
         hideSheet();
         lonSection.hidden = true;
@@ -1751,7 +1783,7 @@
             var btn = document.createElement("button");
             btn.type = "button";
             btn.className = "lon-btn";
-            btn.innerHTML = lonCardFullHTML(lon);
+            btn.innerHTML = lonCardHTML(lon);
             btn.setAttribute("aria-label", lonLabel(lon));
             btn.addEventListener("click", function () { quizPick(lon === q.city.lon, btn); });
             quizGrid.appendChild(btn);
@@ -1791,7 +1823,7 @@
         playing = false;
         markMapCleared();
         stage.classList.remove("quiz-mode");
-        stopBgm();
+        playBgm("reconcile");
         quizSection.hidden = true;
         novelSection.hidden = true;
         resultSection.hidden = false;
@@ -2412,7 +2444,21 @@
         var cls = (ch.house && ch.house.indexOf("緯度学園") >= 0) ? "lat" : "";
         return { name: nm, cls: cls, img: ch.img, city: { name: sp } };
       }
+      // ノベルの場面に合わせたBGM：通常は静かな曲、対抗戦・鍵クイズは緊迫した曲、
+      // バッドエンドは暗い曲、勝ち・和解の結末は明るい曲に切り替える
+      function novelBgmTrack() {
+        if (novelBadEnd) return "badend";
+        if (novelChapter === 1) {
+          if (novelIdx >= 32) return "reconcile"; // 鐘が戻った結末
+          if (novelIdx >= 14) return "showdown";  // ヴィラン登場〜鍵クイズ〜双子の扉
+          return "story";
+        }
+        if (novelIdx >= 24) return "reconcile";   // 対抗戦勝利〜和解の握手
+        if (novelIdx >= 16) return "showdown";    // 緯度クイズ対抗戦
+        return "story";
+      }
       function renderNovelNode(node) {
+        playBgm(novelBgmTrack());
         var s = novelSpeaker(node.sp);
         novelNameEl.textContent = s.name;
         novelNameEl.className = "novel-name" + (s.cls ? " " + s.cls : "");
@@ -2494,8 +2540,10 @@
         var cv = activeChoiceVoice()[String(novelIdx)];
         if (cv && cv[ci]) novelReply.voiceFile = cv[ci];
         if (c.ok === false) {
-          // 不正解：ヒントを挟んで同じ場面に戻る（novelIdxは進めない）
-          novelReply.stay = true;
+          // 不正解：同じ問題のやり直しはさせない（解き直しても正解に数えられない仕様だったため、
+          // やり直すだけ無駄になっていた。ユーザー指摘で変更）。
+          // 解説（reply）を読んだら次へ進み、敗北が確定した時点でバッドエンド判定へ進む。
+          novelReply.quizMiss = true;
         }
         renderNovelNode(novelReply);
       }
@@ -2538,40 +2586,38 @@
           novelSection.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       }
+      // バッドエンドへ進む（BGMは renderNovelNode の場面判定で暗い曲に切り替わる）
+      function enterBadEnd() {
+        novelBadEnd = true;
+        novelIdx = 0;
+        novelReply = null;
+        stingBadEnd();
+        renderNovelNode(curNovelList()[0]);
+      }
       function novelNext() {
         if (novelDone) return;
         var cur = novelReply || curNovelList()[novelIdx];
         if (cur.choices) return; // 選択肢がある場面はボタンで進まない
         if (novelReply) {
-          var stay = novelReply.stay;
+          var miss = novelReply.quizMiss;
           novelReply = null;
-          if (stay) { renderNovelNode(curNovelList()[novelIdx]); return; }
+          if (miss && !novelBadEnd) {
+            // やり直しは無し。敗北が確定した時点で、そのままバッドエンド判定へ進む
+            if (novelChapter === 1) { enterBadEnd(); return; } // 第一話は全問正解が条件なので1問落とせば確定
+            if (Object.keys(novel2Tainted).length >= 2) { enterBadEnd(); return; } // 第二話は2問落とすと3問正解に届かない
+          }
           novelIdx++;
         } else {
           novelIdx++;
         }
-        // 第一話：鍵クイズ3問が終わって1問でも落としていたらバッドエンドへ
+        // 第一話：鍵クイズ3問を全問正解で勝ち（落とした場合は上の即時判定でバッドエンド済み）
         if (novelChapter === 1 && !novelBadEnd && novelIdx === 26) {
-          if (novel1Correct < 3) {
-            novelBadEnd = true;
-            novelIdx = 0;
-            novelReply = null;
-            stingBadEnd();
-            renderNovelNode(NOVEL1_BAD[0]);
-            return;
-          }
+          if (novel1Correct < 3) { enterBadEnd(); return; }
           stingWin();
         }
         // 第二話：4問終わって3問未満なら本編には進まずバッドエンドへ
         if (novelChapter === 2 && !novelBadEnd && novelIdx === 24) {
-          if (novel2Correct < 3) {
-            novelBadEnd = true;
-            novelIdx = 0;
-            novelReply = null;
-            stingBadEnd();
-            renderNovelNode(NOVEL2_BAD[0]);
-            return;
-          }
+          if (novel2Correct < 3) { enterBadEnd(); return; }
           stingWin(); // 3問以上で勝ち：和解エンドへ入る前にファンファーレ
         }
         if (novelBadEnd && novelIdx >= curNovelList().length) {
@@ -2642,7 +2688,7 @@
       // タイトルに戻る：開始画面を出し直す（クリア済みならノベル選択が出る）
       function goTitle() {
         stopVoice();
-        stopBgm();
+        playBgm("academy");
         playing = false;
         phase = "fall";
         novelSection.hidden = true;
