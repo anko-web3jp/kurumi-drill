@@ -1387,19 +1387,23 @@
           (mapCleared
             ? "<p>🗺️ <b>地図はめゲームはクリア済み！</b><br>地図はめを遊ばなくても、下のボタンから<b>ノベルだけ</b>選んで読めるよ。</p>"
             : "<p>まずは<b>キャラ紹介</b>で全員の立ち絵と経度をチェックしよう！ 紹介のさいごの<b>「次へ」</b>を押すとゲームが始まるよ。<br>地図はめを1回クリアすると、次からは遊ばなくてもノベルだけ選べるようになるよ。</p>") +
-          '<button class="start-btn" id="introBtn">👀 キャラ紹介へすすむ</button><br>' +
-          '<button class="start-btn" id="testNovelBtn">📖 第一話' + (mapCleared ? "だけ読む" : "をすぐ読む") + '</button><br>' +
-          '<button class="start-btn" id="testNovel2Btn">📖 第二話「赤道の対抗戦」' + (mapCleared ? "だけ読む" : "をすぐ読む") + "</button>"
+          '<button class="start-btn" id="introBtn">👀 キャラ紹介へすすむ</button>' +
+          (mapCleared
+            ? '<br><button class="start-btn" id="testNovelBtn">📖 第一話だけ読む</button><br>' +
+              '<button class="start-btn" id="testNovel2Btn">📖 第二話「赤道の対抗戦」だけ読む</button>'
+            : "")
         );
         document.getElementById("introBtn").addEventListener("click", function () {
           hideSheet();
           introSection.scrollIntoView({ behavior: "smooth", block: "start" });
         });
-        document.getElementById("testNovelBtn").addEventListener("click", function () {
+        var testNovelBtn = document.getElementById("testNovelBtn");
+        if (testNovelBtn) testNovelBtn.addEventListener("click", function () {
           hideSheet();
           goNovel();
         });
-        document.getElementById("testNovel2Btn").addEventListener("click", function () {
+        var testNovel2Btn = document.getElementById("testNovel2Btn");
+        if (testNovel2Btn) testNovel2Btn.addEventListener("click", function () {
           hideSheet();
           goNovel(2);
         });
