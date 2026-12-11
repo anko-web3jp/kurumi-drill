@@ -1,0 +1,26 @@
+name: rename-nengo
+on:
+  push:
+    branches: [anko-web3jp-patch-1]
+    paths: [".github/workflows/rename-nengo.yml"]
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: anko-web3jp-patch-1
+          sparse-checkout: |
+            nengo-single.html
+            nengo.html
+            nengo-renamed.html
+          sparse-checkout-cone-mode: false
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git mv -f nengo-single.html nengo.html
+          git rm -f --ignore-unmatch nengo-renamed.html
+          git commit -m "はくしの読み修正"
+          git push origin HEAD:anko-web3jp-patch-1
