@@ -1,0 +1,22 @@
+name: rename-nengo
+on:
+  push:
+    branches:
+      - replace-nengo-20261211
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: replace-nengo-20261211
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mv nengo-single.html nengo.html
+          rm .github/workflows/rename-nengo.yml
+          git add -A
+          git commit -m "nengo.htmlを置き換え"
+          git push origin HEAD:replace-nengo-20261211
