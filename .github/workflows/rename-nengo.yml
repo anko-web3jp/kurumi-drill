@@ -1,0 +1,17 @@
+name: Rename nengo
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace nengo.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git mv -f nian-hao-gemu.html nengo.html
+          git rm .github/workflows/rename-nengo.yml
+          git commit -m "nengo.htmlを新しい内容に置き換える"
+          git push
