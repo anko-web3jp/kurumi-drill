@@ -832,6 +832,7 @@
           <span class="corner-label label-mock">模試事前対策</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">絶対に出る型だけ50問（5教科×10問）</p>
           <button class="btn btn-primary" id="btn-moshitaisaku" type="button">模試事前対策をはじめる</button>
+          <p class="note" id="mt-status" style="margin-top:10px"></p>
         </div>
 
         <div class="card card-game" id="game-card">
@@ -5933,7 +5934,19 @@ Object.keys(dailyLedger.days).forEach(function (k) { sum += dailyLedger.days[k] 
 return sum;
 }
 /* ---------- ホーム最上部の累計お小遣い（毎日のご褒美累計＋お小遣い稼ぎ＋本番模試） ---------- */
-function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0); }
+/* 模試事前対策のご褒美（2026-12-12ユーザー指定：50問通し1回ごとに正解1問1円、通算10回まで。
+   間違えた問題の解き直しは0円。回数と獲得累計は kurumi-moshitaisaku-v1 に保存） */
+function moshitaisakuRec() {
+try { var d = JSON.parse(localStorage.getItem("kurumi-moshitaisaku-v1") || "null"); if (d && typeof d === "object") return d; } catch (e) {}
+return {};
+}
+function moshitaisakuEarned() { var d = moshitaisakuRec(); return (typeof d.earnedYen === "number") ? d.earnedYen : 0; }
+function moshitaisakuSnapshot() {
+var d = moshitaisakuRec();
+var runs = (typeof d.runs === "number") ? d.runs : 0;
+return { runs: runs, earnedYen: moshitaisakuEarned(), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof d.last === "number" ? d.last : null), best: (typeof d.best === "number" ? d.best : null) };
+}
+function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned(); }
 function refreshTotal() {
 var el = $("total-yen");
 if (!el) return;
@@ -5981,6 +5994,8 @@ var mp = [];
 MOCK_SUBJECTS.forEach(function (s) { var r = mockRec[s]; mp.push(SUBJECTS[s].name + (r.attempts ? " ベスト" + r.best + "点" : " 未受験")); });
 lines.push("鬼連チャン：" + (oniCleared ? "クリア済み（1,000円）" : "未クリア（最高 " + oniBest + " 問連続正解）"));
 lines.push("本番模試のご褒美：" + mockTotalEarned() + "円");
+var mts = moshitaisakuSnapshot();
+lines.push("模試事前対策：" + (mts.runs ? mts.runs + "回実施（最高 " + mts.best + "／50）" : "未実施") + "（ご褒美 " + mts.earnedYen + "円、あと" + mts.remainingRewardRuns + "回まで1問1円）");
 lines.push("本番模試：" + mp.join("、"));
 var pp = [];
 var pastRecFor26 = (typeof pastRec26 !== "undefined") ? pastRec26 : pastRec;
@@ -6112,7 +6127,8 @@ core.study = { date: studyDate, min: Math.floor(studySec / 60), sec: Math.floor(
 core.gameTime = { date: (typeof gameDate !== "undefined" ? gameDate : studyDate), min: Math.floor(((typeof gameSec === "number") ? gameSec : 0) / 60), sec: Math.floor((typeof gameSec === "number") ? gameSec : 0) };
 core.studyTimeMin = core.study.min;
 core.gameTimeMin = core.gameTime.min;
-core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0 };
+core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0, moshitaisaku: moshitaisakuEarned() };
+core.moshitaisaku = moshitaisakuSnapshot();
 core.game = (typeof gameSnapshot === "function") ? gameSnapshot() : null;
 if (core.game) { core.game.timeMin = core.gameTime.min; core.game.timeSec = core.gameTime.sec; core.game.studyTimeMin = core.study.min; }
 if (officialResults) {
@@ -19896,6 +19912,15 @@ for(var i=0;i<10;i++)ma.push(mathQ(i));
 return en.concat(ma,sc,so,ja);
 }
 var state=null;
+function loadRec(){try{var d=JSON.parse(localStorage.getItem(LS)||"null");if(d&&typeof d==="object")return d;}catch(e){}return {};}
+function saveRec(d){try{localStorage.setItem(LS,JSON.stringify(d));}catch(e){}}
+function rewardLeft(rec){var runs=(typeof rec.runs==="number")?rec.runs:0;return Math.max(0,10-runs);}
+function refreshHomeStatus(){
+var elx=document.getElementById("mt-status");if(!elx)return;
+var rec=loadRec();var left=rewardLeft(rec);
+var earned=(typeof rec.earnedYen==="number")?rec.earnedYen:0;
+elx.textContent=left>0?("正解1問1円（あと"+left+"回まで）"+(earned>0?"　獲得済み "+earned+"円":"")):("1問1円の回数は終了（獲得済み "+earned+"円）。練習は何回でもOK");
+}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function main(){return document.getElementById("mt-main");}
 function showIntro(){
@@ -19903,14 +19928,16 @@ var m=main();m.innerHTML="";
 var best=null;try{best=JSON.parse(localStorage.getItem(LS)||"null");}catch(e){}
 m.appendChild(el("p","qtext","絶対に出る型だけ50問（5教科×10問）"));
 m.appendChild(el("p","note","英語→数学→理科→社会→国語の順。数学は開くたび数値が変わる。答えたらすぐ解説が出る。"));
+var leftIntro=rewardLeft(best||{});
+m.appendChild(el("p","note",leftIntro>0?("正解1問につき1円（あと"+leftIntro+"回まで）。間違えた問題の解き直しは0円。"):"1問1円の回数は終了。練習として何回でもできる。解き直しは0円。"));
 if(best&&best.best!=null)m.appendChild(el("p","note","前回 "+best.last+"／50　・　最高 "+best.best+"／50"));
 var stack=el("div","btn-stack");
 var b=el("button","btn btn-primary","50問をはじめる");b.type="button";
-b.onclick=function(){start(buildSet());};
+b.onclick=function(){start(buildSet(),true);};
 var back=el("button","btn btn-ghost","ホームにもどる");back.type="button";back.onclick=goHome;
 stack.appendChild(b);stack.appendChild(back);m.appendChild(stack);
 }
-function start(qs){state={qs:qs,i:0,results:[]};showQ();}
+function start(qs,isFull){state={qs:qs,i:0,results:[],isFull:!!isFull,rewarded:false,yenEarned:0};showQ();}
 function showQ(){
 var m=main();m.innerHTML="";var q=state.qs[state.i];
 var head=el("div","quiz-head");
@@ -19958,9 +19985,25 @@ var subs=["英語","数学","理科","社会","国語"];var per={};
 state.qs.forEach(function(q,i){per[q.sub]=per[q.sub]||[0,0];per[q.sub][1]++;if(state.results[i])per[q.sub][0]++;});
 m.appendChild(el("p","verdict ok","結果 "+total+" ／ "+state.qs.length));
 subs.forEach(function(s){if(per[s])m.appendChild(el("p","note",s+"　"+per[s][0]+"／"+per[s][1]));});
-if(state.qs.length===50){
-try{var prev=JSON.parse(localStorage.getItem(LS)||"null")||{};
-localStorage.setItem(LS,JSON.stringify({last:total,best:Math.max(total,prev.best||0),at:new Date().toISOString()}));}catch(e){}
+var recNow=loadRec();
+if(state.isFull&&!state.rewarded){
+state.rewarded=true;
+var runsBefore=(typeof recNow.runs==="number")?recNow.runs:0;
+state.rewardRun=runsBefore<10;
+state.yenEarned=state.rewardRun?total:0;
+recNow.runs=runsBefore+1;
+recNow.earnedYen=((typeof recNow.earnedYen==="number")?recNow.earnedYen:0)+state.yenEarned;
+recNow.last=total;
+recNow.best=Math.max(total,recNow.best||0);
+recNow.at=new Date().toISOString();
+saveRec(recNow);
+if(typeof refreshTotal==="function"){try{refreshTotal();}catch(e){}}
+}
+var leftAfter=rewardLeft(recNow);
+if(state.isFull){
+m.appendChild(el("p","note",state.rewardRun?("今回のご褒美 "+state.yenEarned+"円（正解"+total+"問×1円）。累計お小遣いに加わりました。あと"+leftAfter+"回まで1問1円。"):("今回のご褒美 0円（1問1円の10回は終了）。練習おつかれさま。")));
+}else{
+m.appendChild(el("p","note","解き直しは0円。あと"+leftAfter+"回まで、50問通しで1問1円。"));
 }
 var missed=state.qs.filter(function(q,i){return!state.results[i];});
 if(missed.length){
@@ -19976,10 +20019,10 @@ m.appendChild(el("p","qtext","全問正解！模試もこの調子。"));
 var stack=el("div","btn-stack");
 if(missed.length){
 var rb=el("button","btn btn-primary","間違えた"+missed.length+"問だけ解き直す");rb.type="button";
-rb.onclick=function(){start(missed);};stack.appendChild(rb);
+rb.onclick=function(){start(missed,false);};stack.appendChild(rb);
 }
 var again=el("button","btn btn-ghost","もう一度50問（数学の数値は変わる）");again.type="button";
-again.onclick=function(){start(buildSet());};stack.appendChild(again);
+again.onclick=function(){start(buildSet(),true);};stack.appendChild(again);
 var back=el("button","btn btn-ghost","ホームにもどる");back.type="button";back.onclick=goHome;
 stack.appendChild(back);m.appendChild(stack);
 window.scrollTo(0,0);
@@ -19987,9 +20030,11 @@ window.scrollTo(0,0);
 function goHome(){
 document.getElementById("screen-moshitaisaku").classList.add("hidden");
 document.getElementById("screen-home").classList.remove("hidden");
+refreshHomeStatus();
 window.scrollTo(0,0);
 }
 document.addEventListener("DOMContentLoaded",function(){
+refreshHomeStatus();
 var btn=document.getElementById("btn-moshitaisaku");
 if(!btn)return;
 btn.addEventListener("click",function(){
