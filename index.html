@@ -828,6 +828,12 @@
           <p class="note hidden" id="pd-status" style="margin-top:10px"></p>
         </div>
 
+        <div class="card card-mock" id="moshitaisaku-card">
+          <span class="corner-label label-mock">模試事前対策</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">絶対に出る型だけ50問（5教科×10問）</p>
+          <button class="btn btn-primary" id="btn-moshitaisaku" type="button">模試事前対策をはじめる</button>
+        </div>
+
         <div class="card card-game" id="game-card">
           <div class="daily-head">
             <span class="corner-label label-game">毎日チャレンジ</span>
@@ -1531,6 +1537,13 @@
           <button class="btn btn-ghost" id="btn-past-home">ホームにもどる</button>
         </div>
       </section>
+    <!-- 模試事前対策 2026-12-12 -->
+<section id="screen-moshitaisaku" class="hidden">
+<div class="card">
+<span class="corner-label label-mock">模試事前対策</span>
+<div id="mt-main"></div>
+</div>
+</section>
     </main>
 
     <script>
@@ -19781,6 +19794,210 @@ document.addEventListener("visibilitychange", function () {
     var host = document.getElementById(t.id);
     if (host) createScratch(host);
   });
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var LS="kurumi-moshitaisaku-v1";
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
+function frac(n,d){var g=gcd(n,d);n/=g;d/=g;return d===1?String(n):n+"/"+d;}
+function sgn(n){return n<0?"−"+Math.abs(n):String(n);}
+function term(c,v){if(c===0)return "";var s=(c<0?"−":"＋");var a=Math.abs(c);return s+(a===1&&v?"":a)+v;}
+function quad(a,b,c){var s=(a===1?"":a=== -1?"−":a)+"x²";s+=term(b,"x");s+=term(c,"");return s;}
+// 固定問題 [教科,型,指示,問題,選択肢,正解index,解説]
+var FIXED=[
+["英語","現在完了（since/for）","（　）に入る最も適切なものを選びなさい。","I have lived in Yokohama (　) 2020.",["for","since","from","at"],1,"since＋起点の年。forは「〜年間」と長さにつく。"],
+["英語","受動態","（　）に入る最も適切なものを選びなさい。","This bridge was (　) in 1998.",["build","builds","building","built"],3,"be動詞＋過去分詞で受け身。builtが過去分詞。"],
+["英語","関係代名詞","（　）に入る最も適切なものを選びなさい。","The girl (　) is playing the piano is my sister.",["which","whose","who","whom"],2,"先行詞が人で、後ろに動詞が続くのでwho。"],
+["英語","動名詞（enjoy）","（　）に入る最も適切なものを選びなさい。","I enjoyed (　) soccer with my friends yesterday.",["playing","to play","play","played"],0,"enjoyの後ろは動名詞（〜ing）。finish・stopも同じ型。"],
+["英語","最上級","（　）に入る最も適切なものを選びなさい。","Mt. Fuji is (　) mountain in Japan.",["higher","the highest","high","highest"],1,"in Japanと範囲があるので最上級。theを忘れない。"],
+["英語","接続詞if（条件）","（　）に入る最も適切なものを選びなさい。","If it (　) tomorrow, we will stay home.",["will rain","rain","rained","rains"],3,"ifの文では未来のことでも現在形。主語itでrains。"],
+["英語","疑問詞How long","対話が成り立つように、（　）に入るものを選びなさい。","A: How long have you studied English?\nB: (　)",["Three years ago.","Since three years.","For three years.","In three years."],2,"How longには長さで答える。for＋期間。"],
+["英語","前置詞（時刻）","（　）に入る最も適切なものを選びなさい。","Our class starts (　) nine in the morning.",["in","on","to","at"],3,"時刻の前はat。日付はon、月・年はin。"],
+["英語","会話表現（申し出）","対話が成り立つように、（　）に入るものを選びなさい。","A: Shall I open the window?\nB: (　) It's hot in here.",["Yes, I shall.","Yes, please.","No, I don't.","Yes, you are."],1,"Shall I〜?への承諾はYes, please.が定番。"],
+["英語","短文読解（内容一致）","英文を読んで、質問に答えなさい。","Ken wanted to read a book about space, so he went to the library after school. The book was not there, but the librarian told him it would come back next Monday. Ken decided to come again on Monday.\n\nWhy will Ken go to the library again on Monday?",["To return a book about space.","To meet the librarian there.","To borrow the book about space.","To study space after school."],2,"本が月曜に戻るので、借りに再び行く。would come backが手がかり。"],
+["理科","光合成とヨウ素液","次の問いに答えなさい。","日光を当てた葉を脱色してヨウ素液をかけると、青紫色になった。このことから葉にできていたと分かる物質はどれか。",["タンパク質","でんぷん","脂肪","塩分"],1,"ヨウ素液が青紫色＝でんぷん。光合成の確認実験の定番。"],
+["理科","消化酵素","次の問いに答えなさい。","だ液に含まれるアミラーゼが分解するものはどれか。",["脂肪","タンパク質","でんぷん","ビタミン"],2,"アミラーゼはでんぷんを糖に変える。胃液のペプシンはタンパク質。"],
+["理科","地震の波","次の問いに答えなさい。","地震で最初に届く小さなゆれ（初期微動）を伝える波はどれか。",["S波","表面波","津波","P波"],3,"P波が先に届いて初期微動、S波が後で主要動。「Pが先」と覚える。"],
+["理科","寒冷前線","次の問いに答えなさい。","寒冷前線が通過した直後の天気の変化として正しいものはどれか。",["気温が下がり、北寄りの風になる","気温が上がり、南寄りの風になる","気温が上がり、雨が長く降り続く","気温は変わらず、風だけが止まる"],0,"寒冷前線の通過後は寒気が入り気温低下。温暖前線はその逆。"],
+["理科","オームの法則","次の問いに答えなさい。","抵抗2Ωの電熱線に6Vの電圧をかけたとき、流れる電流は何Aか。",["12A","4A","3A","0.33A"],2,"I＝V÷R＝6÷2＝3A。V＝IRの変形を即答できるように。"],
+["理科","化学反応式","次の問いに答えなさい。","水素が燃えて水ができる反応式として正しいものはどれか。",["H₂＋O₂→H₂O","2H₂＋O₂→2H₂O","H₂＋2O₂→2H₂O","2H₂＋2O₂→H₂O"],1,"両辺の原子の数をそろえる。Hは4個、Oは2個で一致。"],
+["理科","酸性・アルカリ性","次の問いに答えなさい。","pHが3の水溶液の性質として正しいものはどれか。",["強いアルカリ性","中性","弱いアルカリ性","酸性"],3,"pH7が中性、7より小さいと酸性、大きいとアルカリ性。"],
+["理科","圧力","次の問いに答えなさい。","同じ重さの物体をスポンジの上に置くとき、へこみが最も大きくなるのはどれか。",["底面積が最も小さいとき","底面積が最も大きいとき","底面積が中くらいのとき","底面積によらず同じ"],0,"圧力＝力÷面積。面積が小さいほど圧力は大きい。"],
+["理科","遺伝（分離の法則）","次の問いに答えなさい。","遺伝子型Aaの個体どうしを交配したとき、子にaaが現れる割合はどれか。",["1/2","1/4","3/4","0"],1,"AA：Aa：aa＝1：2：1。aaは4分の1。"],
+["理科","月の満ち欠け","次の問いに答えなさい。","満月が見えるとき、太陽・地球・月の位置関係として正しいものはどれか。",["太陽―月―地球の順に並ぶ","月―太陽―地球の順に並ぶ","太陽―地球―月の順に並ぶ","地球―太陽―月の順に並ぶ"],2,"満月は地球をはさんで太陽と反対側。新月は太陽―月―地球。"],
+["社会","時差","次の問いに答えなさい。","日本（東経135度）が正午12時のとき、経度0度のロンドンは何時か。",["午前3時","午前9時","午後3時","午後9時"],0,"135÷15＝9時間。日本の方が進んでいるので12−9＝3時。"],
+["社会","日本の気候","次の問いに答えなさい。","冬に日本海側で雪が多く降る主な理由として正しいものはどれか。",["太平洋からの湿った南東風のため","大陸からの季節風が日本海で水蒸気を含むため","台風が日本海側を通過するため","偏西風が雪雲を直接運んでくるため"],1,"北西の季節風＋対馬暖流で水蒸気→山地にぶつかり雪。"],
+["社会","世界の気候","次の問いに答えなさい。","赤道付近に広がり、一年中高温で雨が多い気候帯はどれか。",["乾燥帯","温帯","寒帯","熱帯"],3,"赤道付近は熱帯。緯度が高いほど寒くなるのが基本。"],
+["社会","古代の政治改革","次の問いに答えなさい。","645年に中大兄皇子と中臣鎌足らが始めた政治改革はどれか。",["大化の改新","律令の制定","平城京への遷都","遣唐使の派遣"],0,"645＝大化の改新（むしご）。年号とセットで即答。"],
+["社会","江戸幕府の大名統制","次の問いに答えなさい。","江戸幕府が大名に江戸と領地を1年交代で往復させた制度はどれか。",["鎖国","参勤交代","武家諸法度","五人組"],1,"参勤交代は大名の経済力を弱める統制策。"],
+["社会","明治の改革","次の問いに答えなさい。","明治政府の地租改正の内容として正しいものはどれか。",["年貢を米で納めるようにした","土地の所有を禁止した","地価の3％を現金で納めるようにした","農民の土地売買を禁止した"],2,"地租改正＝現金納税。政府の収入安定が目的。"],
+["社会","日本国憲法","次の問いに答えなさい。","日本国憲法が施行された年はどれか。",["1945年","1946年","1947年","1951年"],2,"1946年公布、1947年施行（いくよな）。公布と施行を区別。"],
+["社会","三権分立","次の問いに答えなさい。","立法・行政・司法の三権を分ける目的として最も適切なものはどれか。",["政治を速く進めるため","権力の集中を防ぎ、国民の権利を守るため","選挙の回数を減らすため","地方自治をなくすため"],1,"三権分立の目的は権力集中の防止。理由を問う問題が頻出。"],
+["社会","国会の役割","次の問いに答えなさい。","憲法で「国の唯一の立法機関」と定められているのはどれか。",["内閣","最高裁判所","国会","天皇"],2,"立法＝国会、行政＝内閣、司法＝裁判所。"],
+["社会","円高・円安","次の問いに答えなさい。","円高が進んだとき、一般に有利になるのはどれか。",["輸出する企業","輸入する企業","海外旅行に行く人には不利","国内で売るだけの店"],1,"円高＝円の価値が上がる。輸入品が安くなり輸入・海外旅行に有利。"],
+["国語","漢字の読み","次の漢字の読みとして正しいものを選びなさい。","「相殺」",["そうさつ","あいさつ","そうさい","しょうさい"],2,"相殺＝そうさい。入試頻出の読み間違いやすい漢字。"],
+["国語","漢字の書き","（　）に入る漢字として正しいものを選びなさい。","彼は歴史に（きょうみ）を持っている。",["教味","協味","強味","興味"],3,"興味の「興」は「おこる・さかん」の意味。"],
+["国語","対義語","次の語の対義語として正しいものを選びなさい。","「抽象」",["具体","主観","理想","現実"],0,"抽象↔具体。主観↔客観、理想↔現実もセットで覚える。"],
+["国語","品詞","次の文の下線部の品詞として正しいものを選びなさい。","この花は。",["動詞","形容詞","形容動詞","副詞"],1,"「い」で終わり言い切れる自立語は形容詞。「静かだ」は形容動詞。"],
+["国語","敬語","次の文の敬語の種類として正しいものを選びなさい。","先生がそう。",["謙譲語","丁寧語","尊敬語","美化語"],2,"相手の動作を高めるのが尊敬語。自分の動作をへりくだるのが謙譲語。"],
+["国語","歴史的仮名遣い","次の古文の言葉を現代仮名遣いに直したものとして正しいものを選びなさい。","「いふ」",["いう","いふ","ゆう","いおう"],0,"は行転呼：「ふ」は「う」に直す。いふ→いう。"],
+["国語","漢文の返り点","次の問いに答えなさい。","漢文でレ点が付いた字の読み方として正しいものはどれか。",["その字を読み飛ばす","すぐ下の字から先に読む","二度読む","最初に読む"],1,"レ点は下の字を先に読んでから戻る。一二点も同じ考え方。"],
+["国語","接続語","（　）に入る接続語として最も適切なものを選びなさい。","彼は一生懸命練習した。（　）、試合には負けてしまった。",["だから","そして","しかし","たとえば"],2,"前後が逆の内容なので逆接の「しかし」。"],
+["国語","文学的文章（心情）","文章を読んで、質問に答えなさい。","「もう行くね」と彼女は笑って手を振った。でも、その手は少し震えていた。\n\nこのときの彼女の心情として最も適切なものはどれか。",["何も感じていない","本当は不安や寂しさを感じている","怒りをこらえている","眠くて仕方がない"],1,"笑顔と「震える手」のずれが心情の手がかり。描写に注目。"],
+["国語","表現技法","次の文で使われている表現技法として正しいものを選びなさい。","「風が歌い、木々が踊る」",["比喩（直喩）","倒置法","擬人法","体言止め"],2,"人でないものを人のように表すのが擬人法。"]
+];
+// 数学：開くたび数値が変わる生成問題
+function mathQ(n){
+var a,b,c,d,x,y,ans,cs,q,ex,type;
+function mk(type,q,ans,distr,ex){
+var set=[String(ans).replace(/-/g,"−")];distr.forEach(function(v){v=String(v).replace(/-/g,"−");if(set.indexOf(v)<0)set.push(v);});
+var k=1;while(set.length<4){var v=String(Number(ans)+k);if(set.indexOf(v)<0)set.push(v);k++;}
+set=shuffle(set.slice(0,4));
+return {sub:"数学",type:type,inst:"次の問いに答えなさい。",q:q,choices:set,ans:set.indexOf(String(ans).replace(/-/g,"−")),ex:ex.replace(/-/g,"−")};
+}
+if(n===0){a=ri(3,9);b=ri(2,8);c=ri(2,9);ans=a-b*c;
+return mk("正負の数の四則計算",a+" − "+b+" × "+c+" を計算しなさい。",ans,[a+b*c,(a-b)*c,ans+1],"かけ算を先に計算する。"+b+"×"+c+"＝"+(b*c)+"、"+a+"−"+(b*c)+"＝"+ans+"。");}
+if(n===1){a=ri(2,7);b=ri(2,7);if(b===a)b++;ans=a+b;var p=a*b;
+var cs2=[quad(1,a+b,p),quad(1,a-b,-p),quad(1,-(a+b),p),quad(1,a*b,a+b)];cs2=shuffle(cs2);
+return {sub:"数学",type:"文字式の展開",inst:"次の問いに答えなさい。",q:"(x＋"+a+")(x＋"+b+") を展開しなさい。",choices:cs2,ans:cs2.indexOf(quad(1,a+b,p)),ex:"xの係数は和"+a+"＋"+b+"、定数項は積"+a+"×"+b+"。"};}
+if(n===2){x=ri(-6,9);if(x===0)x=3;a=ri(2,6);c=ri(1,5);if(c===a)c++;b=ri(-9,9);d=(a-c)*x+b;
+return mk("一次方程式",a+"x "+(b<0?"− "+Math.abs(b):"＋ "+b)+" ＝ "+c+"x "+(d<0?"− "+Math.abs(d):"＋ "+d)+" を解きなさい。",x,[x+1,-x,x-2],"xの項を左、数を右へ移項して、xの係数で割る。答えx＝"+x+"。");}
+if(n===3){x=ri(3,8);y=ri(3,8);if(y===x)y++;var s=x+y,df=x-y;
+var cs3=[["x＝"+x+"、y＝"+y],["x＝"+y+"、y＝"+x],["x＝"+(x+2)+"、y＝"+(y-2)],["x＝"+(x-2)+"、y＝"+(y+2)]].map(function(v){return v[0];});
+   cs3=cs3.filter(function(v,j){return cs3.indexOf(v)===j;});[[x+3,y-3],[x-3,y+3],[x+1,y+1]].forEach(function(pr){var v="x＝"+pr[0]+"、y＝"+pr[1];if(cs3.length<4&&cs3.indexOf(v)<0)cs3.push(v);});cs3=shuffle(cs3);
+return {sub:"数学",type:"連立方程式",inst:"次の問いに答えなさい。",q:"x＋y＝"+s+"、x−y＝"+sgn(df)+" のとき、xとyの値を求めなさい。",choices:cs3,ans:cs3.indexOf("x＝"+x+"、y＝"+y),ex:"2式を足すと2x＝"+(2*x)+"でx＝"+x+"、代入してy＝"+y+"。"};}
+if(n===4){a=ri(2,6);b=pick([2,3,5,6,7]);var inside=a*a*b;
+var cs4=[a+"√"+b,(a+1)+"√"+b,a+"√"+(b+1),(a*a)+"√"+b];cs4=shuffle(cs4);
+return {sub:"数学",type:"平方根の変形",inst:"次の問いに答えなさい。",q:"√"+inside+" を a√b の形に変形しなさい。",choices:cs4,ans:cs4.indexOf(a+"√"+b),ex:inside+"＝"+(a*a)+"×"+b+"なので、√"+(a*a)+"＝"+a+"を外に出す。"};}
+if(n===5){a=ri(1,7);b=ri(1,8);if(b===a)b++;
+var cs5=["x＝"+a+"、x＝"+b,"x＝−"+a+"、x＝−"+b,"x＝"+a+"、x＝−"+b,"x＝−"+a+"、x＝"+b];cs5=shuffle(cs5);
+return {sub:"数学",type:"二次方程式（因数分解）",inst:"次の問いに答えなさい。",q:quad(1,-(a+b),a*b)+" ＝ 0 を解きなさい。",choices:cs5,ans:cs5.indexOf("x＝"+a+"、x＝"+b),ex:"(x−"+a+")(x−"+b+")＝0と因数分解できる。積が"+(a*b)+"、和が"+(a+b)+"の2数を探す。"};}
+if(n===6){a=pick([-3,-2,2,3,4]);b=ri(-5,6);x=ri(-4,5);ans=a*x+b;
+return mk("一次関数の値","y＝"+a+"x"+term(b,"")+" のとき、x＝"+x+" におけるyの値を求めなさい。",ans,[ans+a,ans-a,-ans],"xに"+x+"を代入するだけ。y＝"+a+"×"+sgn(x)+term(b,"")+"＝"+ans+"。");}
+if(n===7){a=ri(2,5);ans=frac(6-a+1,6);
+   var cs7=[frac(7-a,6),frac(a,6),frac(a-1,6)];cs7=cs7.filter(function(v,j){return cs7.indexOf(v)===j;});["1/6","5/6","1/3","1/2","2/3"].forEach(function(v){if(cs7.length<4&&cs7.indexOf(v)<0)cs7.push(v);});cs7=shuffle(cs7);
+return {sub:"数学",type:"確率（さいころ）",inst:"次の問いに答えなさい。",q:"さいころを1回投げるとき、"+a+"以上の目が出る確率を求めなさい。",choices:cs7,ans:cs7.indexOf(frac(7-a,6)),ex:a+"以上の目は"+(7-a)+"通り。全体6通りで割って約分する。"};}
+if(n===8){a=pick([2,3,4,5,6]);x=ri(2,6);y=a*x;
+return mk("比例の式","yはxに比例し、x＝"+x+"のときy＝"+y+"である。比例定数を求めなさい。",a,[a+1,x,frac(x,y)],"y＝axに代入してa＝y÷x＝"+y+"÷"+x+"＝"+a+"。");}
+var t=pick([[3,4,5],[6,8,10],[5,12,13],[9,12,15]]);var k=ri(1,3);
+ans=t[2]*k;
+return mk("三平方の定理","直角三角形の直角をはさむ2辺が"+(t[0]*k)+"cmと"+(t[1]*k)+"cmのとき、斜辺の長さを求めなさい。",ans+"cm",[(ans+k)+"cm",(t[0]*k+t[1]*k)+"cm",(ans-k)+"cm"],"斜辺²＝"+(t[0]*k)+"²＋"+(t[1]*k)+"²＝"+(ans*ans)+"。斜辺は"+ans+"cm。");
+}
+function buildSet(){
+var qs=FIXED.map(function(f){return {sub:f[0],type:f[1],inst:f[2],q:f[3],choices:f[4].slice(),ans:f[5],ex:f[6]};});
+// 教科順：英語→数学→理科→社会→国語、各10問
+var en=qs.slice(0,10),sc=qs.slice(10,20),so=qs.slice(20,30),ja=qs.slice(30,40),ma=[];
+for(var i=0;i<10;i++)ma.push(mathQ(i));
+return en.concat(ma,sc,so,ja);
+}
+var state=null;
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function main(){return document.getElementById("mt-main");}
+function showIntro(){
+var m=main();m.innerHTML="";
+var best=null;try{best=JSON.parse(localStorage.getItem(LS)||"null");}catch(e){}
+m.appendChild(el("p","qtext","絶対に出る型だけ50問（5教科×10問）"));
+m.appendChild(el("p","note","英語→数学→理科→社会→国語の順。数学は開くたび数値が変わる。答えたらすぐ解説が出る。"));
+if(best&&best.best!=null)m.appendChild(el("p","note","前回 "+best.last+"／50　・　最高 "+best.best+"／50"));
+var stack=el("div","btn-stack");
+var b=el("button","btn btn-primary","50問をはじめる");b.type="button";
+b.onclick=function(){start(buildSet());};
+var back=el("button","btn btn-ghost","ホームにもどる");back.type="button";back.onclick=goHome;
+stack.appendChild(b);stack.appendChild(back);m.appendChild(stack);
+}
+function start(qs){state={qs:qs,i:0,results:[]};showQ();}
+function showQ(){
+var m=main();m.innerHTML="";var q=state.qs[state.i];
+var head=el("div","quiz-head");
+head.appendChild(el("span","badge",q.sub));
+head.appendChild(el("span","qcount",(state.i+1)+" / "+state.qs.length));
+head.appendChild(el("span","qfield",q.type));
+m.appendChild(head);
+m.appendChild(el("p","note",q.inst));
+var qt=el("p","qtext");qt.style.whiteSpace="pre-line";qt.textContent=q.q;m.appendChild(qt);
+var box=el("div","choices");var marks=["ア","イ","ウ","エ"];
+q.choices.forEach(function(c,idx){
+var btn=el("button","choice");btn.type="button";
+btn.appendChild(el("span","mark",marks[idx]));
+btn.appendChild(el("span",null,c));
+btn.onclick=function(){answer(idx,box);};
+box.appendChild(btn);
+});
+m.appendChild(box);
+m.appendChild(el("div",null)).id="mt-feedback";
+window.scrollTo(0,0);
+}
+function answer(idx,box){
+var q=state.qs[state.i];var ok=idx===q.ans;
+state.results[state.i]=ok;
+Array.prototype.forEach.call(box.children,function(btn,j){
+btn.disabled=true;
+if(j===q.ans)btn.classList.add("correct");
+else if(j===idx)btn.classList.add("wrong");
+else btn.classList.add("dim");
+});
+var fb=document.getElementById("mt-feedback");fb.innerHTML="";
+fb.appendChild(el("p","verdict "+(ok?"ok":"ng"),ok?"正解！":"不正解… 正解は「"+q.choices[q.ans]+"」"));
+fb.appendChild(el("p","note",q.ex));
+var stack=el("div","btn-stack");
+var last=state.i>=state.qs.length-1;
+var nb=el("button","btn btn-primary",last?"結果を見る":"次の問題へ");nb.type="button";
+nb.onclick=function(){if(last)showResult();else{state.i++;showQ();}};
+stack.appendChild(nb);fb.appendChild(stack);
+nb.focus();
+}
+function showResult(){
+var m=main();m.innerHTML="";
+var total=state.results.filter(Boolean).length;
+var subs=["英語","数学","理科","社会","国語"];var per={};
+state.qs.forEach(function(q,i){per[q.sub]=per[q.sub]||[0,0];per[q.sub][1]++;if(state.results[i])per[q.sub][0]++;});
+m.appendChild(el("p","verdict ok","結果 "+total+" ／ "+state.qs.length));
+subs.forEach(function(s){if(per[s])m.appendChild(el("p","note",s+"　"+per[s][0]+"／"+per[s][1]));});
+if(state.qs.length===50){
+try{var prev=JSON.parse(localStorage.getItem(LS)||"null")||{};
+localStorage.setItem(LS,JSON.stringify({last:total,best:Math.max(total,prev.best||0),at:new Date().toISOString()}));}catch(e){}
+}
+var missed=state.qs.filter(function(q,i){return!state.results[i];});
+if(missed.length){
+m.appendChild(el("p","qtext","間違えた問題（"+missed.length+"問）"));
+missed.forEach(function(q){
+var p=el("p","note");p.style.whiteSpace="pre-line";
+p.textContent=""+q.q+"\n正解："+q.choices[q.ans]+"　"+q.ex;
+m.appendChild(p);
+});
+}else{
+m.appendChild(el("p","qtext","全問正解！模試もこの調子。"));
+}
+var stack=el("div","btn-stack");
+if(missed.length){
+var rb=el("button","btn btn-primary","間違えた"+missed.length+"問だけ解き直す");rb.type="button";
+rb.onclick=function(){start(missed);};stack.appendChild(rb);
+}
+var again=el("button","btn btn-ghost","もう一度50問（数学の数値は変わる）");again.type="button";
+again.onclick=function(){start(buildSet());};stack.appendChild(again);
+var back=el("button","btn btn-ghost","ホームにもどる");back.type="button";back.onclick=goHome;
+stack.appendChild(back);m.appendChild(stack);
+window.scrollTo(0,0);
+}
+function goHome(){
+document.getElementById("screen-moshitaisaku").classList.add("hidden");
+document.getElementById("screen-home").classList.remove("hidden");
+window.scrollTo(0,0);
+}
+document.addEventListener("DOMContentLoaded",function(){
+var btn=document.getElementById("btn-moshitaisaku");
+if(!btn)return;
+btn.addEventListener("click",function(){
+document.getElementById("screen-home").classList.add("hidden");
+document.getElementById("screen-moshitaisaku").classList.remove("hidden");
+showIntro();window.scrollTo(0,0);
+});
+});
 })();
 </script>
 </body>
