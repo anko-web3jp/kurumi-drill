@@ -3150,6 +3150,8 @@
 #ep4 .bar.top{top:0}#ep4 .bar.bot{bottom:0}
 #ep4.open .bar{height:7vh}
 #ep4 .scene{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s ease}
+#ep4 button{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#ep4 .bar{pointer-events:none}
 #ep4 .scene.on{opacity:1}
 #ep4 .bgimg{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:brightness(.75) saturate(1.1)}
 #ep4 .zoom{animation:ep4zoom 7s ease-out forwards}
@@ -3235,7 +3237,8 @@
   }
   function startMusic(){
     try{
-      actx=new (window.AudioContext||window.webkitAudioContext)();
+      if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+      if(actx.state==="suspended")actx.resume();
       var t0=actx.currentTime+0.08, beat=60/142;
       // コード進行（オリジナル）：Dm - Bb - F - A / Gm - Dm - A - Dm
       var chords=[[146.83,220,293.66,349.23],[116.54,174.61,233.08,293.66],[87.31,174.61,220,349.23],[110,164.81,220,277.18],
@@ -3279,6 +3282,18 @@
   }
   function imgOf(name){try{return cutoutOf(CHAR[name]);}catch(e){return "";}}
   function bgOf(k){try{return NOVEL_BG_FILES[k];}catch(e){return "";}}
+  // モバイルのタッチでも確実に反応させる（click/touchend/pointerupを重複なく1回だけ）
+  function bindTap(el,fn){if(!el)return;var last=0;
+    function h(e){var now=Date.now();if(now-last<700)return;last=now;if(e&&e.cancelable)e.preventDefault();fn(e);}
+    el.addEventListener("touchend",h,{passive:false});
+    el.addEventListener("pointerup",h);
+    el.addEventListener("click",h);}
+  // タップの瞬間にAudioContextを作って再開しておく（後から作るとモバイルで無音になる）
+  function unlockAudio(){try{
+    if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended")actx.resume();
+    var b=actx.createBuffer(1,1,22050),src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start(0);
+  }catch(e){}}
   async function run(){
     var g=++gen;playing=true;overlay.hidden=false;overlay.classList.remove("open");
     if(typeof stopVoice==="function")try{stopVoice();}catch(e){}
@@ -3348,13 +3363,13 @@
     for(var i=0;i<26;i++){var sp=document.createElement("div");sp.className="spark";
       sp.style.left=(8+Math.random()*84)+"%";sp.style.top=(55+Math.random()*35)+"%";
       sp.style.animationDelay=(Math.random()*1.4)+"s";stage.firstChild.appendChild(sp);}
-    var ec=document.getElementById("ep4EndClose");if(ec)ec.addEventListener("click",closeEp4);
+    bindTap(document.getElementById("ep4EndClose"),closeEp4);
     playing=false;
   }
   function closeEp4(){stopAll();overlay.hidden=true;stage.innerHTML="";
     if(typeof playBgm==="function")try{playBgm("academy");}catch(e){}}
-  document.getElementById("ep4Close").addEventListener("click",closeEp4);
-  document.getElementById("ep4Skip").addEventListener("click",function(){
+  bindTap(document.getElementById("ep4Close"),closeEp4);
+  bindTap(document.getElementById("ep4Skip"),function(){unlockAudio();
     // スキップ：タイトルまで一気に
     stopAll();overlay.hidden=false;overlay.classList.add("open");
     try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
@@ -3364,11 +3379,11 @@
       '<div class="tsuzuku">つづく</div></div>'+
       '<button type="button" class="closebtn" id="ep4EndClose2">とじる</button>');
     titleSting();shake();
-    var ec=document.getElementById("ep4EndClose2");if(ec)ec.addEventListener("click",closeEp4);
+    bindTap(document.getElementById("ep4EndClose2"),closeEp4);
   });
-  window.startEp4=function(){stopAll();run();};
-  var c4=document.getElementById("chap4Btn");if(c4)c4.addEventListener("click",window.startEp4);
-  var r4=document.getElementById("resultNovel4Btn");if(r4)r4.addEventListener("click",window.startEp4);
+  window.startEp4=function(){stopAll();unlockAudio();run();};
+  bindTap(document.getElementById("chap4Btn"),window.startEp4);
+  bindTap(document.getElementById("resultNovel4Btn"),window.startEp4);
   // 仮プレイ用：?ep4 で開くとマップクイズを飛ばして直接第四話へ
   // （音声・音楽の自動再生制限対策として、第四話画面で1タップして開始）
   try{
@@ -3378,8 +3393,7 @@
         '<div class="titlewrap"><div class="ep4label">第四話　最終回</div>'+
         '<div class="maintitle">名探偵くるみ</div>'+
         '<button type="button" id="ep4GateStart" style="margin-top:5vh;background:linear-gradient(180deg,#8e2a4e,#5e1733);color:#fff;border:2px solid #e8cf8f;border-radius:999px;padding:16px 44px;font-size:20px;font-weight:900;cursor:pointer">▶ タップしてはじめる</button></div>');
-      var gs=document.getElementById("ep4GateStart");
-      if(gs)gs.addEventListener("click",window.startEp4);
+      bindTap(document.getElementById("ep4GateStart"),window.startEp4);
     }
   }catch(e){}
 })();
