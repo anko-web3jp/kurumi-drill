@@ -3369,6 +3369,19 @@
   window.startEp4=function(){stopAll();run();};
   var c4=document.getElementById("chap4Btn");if(c4)c4.addEventListener("click",window.startEp4);
   var r4=document.getElementById("resultNovel4Btn");if(r4)r4.addEventListener("click",window.startEp4);
+  // 仮プレイ用：?ep4 で開くとマップクイズを飛ばして直接第四話へ
+  // （音声・音楽の自動再生制限対策として、第四話画面で1タップして開始）
+  try{
+    if(new URLSearchParams(window.location.search).has("ep4")){
+      overlay.hidden=false;overlay.classList.remove("open");
+      scene('<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#2b2150 0%,#000 68%)"></div>'+
+        '<div class="titlewrap"><div class="ep4label">第四話　最終回</div>'+
+        '<div class="maintitle">名探偵くるみ</div>'+
+        '<button type="button" id="ep4GateStart" style="margin-top:5vh;background:linear-gradient(180deg,#8e2a4e,#5e1733);color:#fff;border:2px solid #e8cf8f;border-radius:999px;padding:16px 44px;font-size:20px;font-weight:900;cursor:pointer">▶ タップしてはじめる</button></div>');
+      var gs=document.getElementById("ep4GateStart");
+      if(gs)gs.addEventListener("click",window.startEp4);
+    }
+  }catch(e){}
 })();
 </script>
 
