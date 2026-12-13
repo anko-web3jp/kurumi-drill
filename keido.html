@@ -411,6 +411,7 @@
         min-height: 3.2rem;
       }
       .start-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #4d1030; }
+      .novel-select-btn { width: min(100%, 340px); padding-left: 16px; padding-right: 16px; }
       .review {
         text-align: left;
         margin: 12px auto 0;
@@ -3355,6 +3356,31 @@
         stage.scrollIntoView({ behavior: "smooth", block: "start" });
       });
       document.getElementById("novelReplayBtn").addEventListener("click", startGame);
+      // ?novel 直開き用：地図はめをクリアしていなくても、話数選択へ直行する
+      function showNovelSelect() {
+        playing = false;
+        phase = "novel-select";
+        novelSection.hidden = true;
+        resultSection.hidden = true;
+        quizSection.hidden = true;
+        showSheet(
+          '<div class="big-emoji">📖🌙🗝️</div>' +
+          "<h1>ツイス経度ワンダーランド</h1>" +
+          "<p>読みたい話を選んでね。地図はめゲームを遊ばなくても大丈夫だよ。</p>" +
+          '<button class="start-btn novel-select-btn" id="novelSelect1Btn">📖 第一話　経度編</button><br>' +
+          '<button class="start-btn novel-select-btn" id="novelSelect2Btn">📖 第二話　赤道・対抗戦編</button><br>' +
+          '<button class="start-btn novel-select-btn" id="novelSelect3Btn">📖 第三話　双子の喧嘩編</button><br>' +
+          '<button class="start-btn novel-select-btn" id="novelSelect4Btn">🎬 第四話　最終回</button>'
+        );
+        [1, 2, 3, 4].forEach(function (chapter) {
+          document.getElementById("novelSelect" + chapter + "Btn").addEventListener("click", function () {
+            goNovel(chapter);
+          });
+        });
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+      window.showNovelSelect = showNovelSelect;
+
       // タイトルに戻る：開始画面を出し直す（クリア済みならノベル選択が出る）
       function goTitle() {
         stopVoice();
@@ -3376,7 +3402,9 @@
 
       updateHud();
       buildIntro();
-      startScreen();
+      var novelDirect = false;
+      try { novelDirect = new URLSearchParams(window.location.search).has("novel"); } catch (e) {}
+      if (novelDirect) showNovelSelect(); else startScreen();
     </script>
   <!-- ===== 第四話（最終回）冒頭：映画オープニング風 ===== -->
 <style>
