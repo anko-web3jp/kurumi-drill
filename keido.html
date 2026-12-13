@@ -845,6 +845,15 @@
       @media (prefers-reduced-motion: reduce) {
         .marker, .flash-msg.show, .stage.shake, .fall-card.wrong, .lon-btn.bad { animation: none; }
       }
+      /* 第四話OPムービー（本編前に全画面再生） */
+      #ep4Op { position: fixed; inset: 0; z-index: 400; background: #000; color: #fff; }
+      #ep4Op[hidden] { display: none; }
+      #ep4OpVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+      #ep4OpSkip { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: calc(env(safe-area-inset-right, 0px) + 14px); z-index: 2; min-height: 48px; padding: 12px 20px; border: 2px solid #e8cf8f; border-radius: 999px; background: rgba(0,0,0,.65); color: #ffe9a8; font-size: 16px; font-weight: 900; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+      #ep4OpSkip:active { transform: scale(.97); }
+      #ep4OpPlay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; min-height: 64px; padding: 16px 30px; border: 3px solid #e8cf8f; border-radius: 999px; background: rgba(94,23,51,.92); color: #fff; font-size: 20px; font-weight: 900; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+      #ep4OpPlay[hidden], #ep4OpMsg[hidden] { display: none; }
+      #ep4OpMsg { position: absolute; left: 5%; right: 5%; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); z-index: 2; text-align: center; font-size: 16px; font-weight: 700; text-shadow: 0 2px 0 #000, 0 0 12px #000; }
     </style>
   </head>
   <body>
@@ -1090,6 +1099,14 @@
     </div>
 
     <div class="voice-toast" id="voiceToast" hidden></div>
+
+    <!-- 第四話OP：第四話を選んだら本編の前に再生（終わるかスキップで本編へ） -->
+    <div id="ep4Op" hidden role="dialog" aria-modal="true" aria-label="第四話オープニングムービー">
+      <video id="ep4OpVideo" playsinline webkit-playsinline controls preload="none"></video>
+      <button type="button" id="ep4OpSkip">スキップ ▶▶ 本編へ</button>
+      <button type="button" id="ep4OpPlay" hidden>▶ OPを再生する</button>
+      <div id="ep4OpMsg" hidden></div>
+    </div>
 
     <script>
       // テストに出る主要都市（経度は授業で習った値）
@@ -3211,7 +3228,72 @@
         }
         renderNovelNode(curNovelList()[novelIdx]);
       }
-      function goNovel(chapter) {
+      // ---------- 第四話OPムービー ----------
+      // 第四話を選んだら、まず ep4-movie15.mp4 を全画面で再生し、
+      // 再生終了／スキップのどちらでも本編（goNovel(4, true)）へ進む。
+      // 読み込みに失敗しても閉じ込めず、スキップで本編へ進める。
+      var ep4OpEl = document.getElementById("ep4Op");
+      var ep4OpVideo = document.getElementById("ep4OpVideo");
+      var ep4OpSkipBtn = document.getElementById("ep4OpSkip");
+      var ep4OpPlayBtn = document.getElementById("ep4OpPlay");
+      var ep4OpMsg = document.getElementById("ep4OpMsg");
+      var ep4OpActive = false;
+      var ep4OpLoadFailed = false;
+      function finishEp4Op() {
+        if (!ep4OpActive) return;
+        ep4OpActive = false;
+        try { ep4OpVideo.pause(); } catch (e) {}
+        ep4OpVideo.removeAttribute("src");
+        try { ep4OpVideo.load(); } catch (e) {}
+        ep4OpEl.hidden = true;
+        ep4OpPlayBtn.hidden = true;
+        ep4OpMsg.hidden = true;
+        window.__ep4Active = false;
+        goNovel(4, true);
+      }
+      function tryPlayEp4Op() {
+        ep4OpPlayBtn.hidden = true;
+        ep4OpMsg.hidden = true;
+        var p = null;
+        try { p = ep4OpVideo.play(); } catch (e) {}
+        if (p && p.catch) p.catch(function () {
+          if (!ep4OpActive || ep4OpLoadFailed) return; // 読み込み失敗の案内を上書きしない
+          // ?ep4 直開きなど、タップなしでは音あり再生が止められる場合の受け皿
+          ep4OpPlayBtn.hidden = false;
+          ep4OpMsg.textContent = "タップするとOPがはじまるよ";
+          ep4OpMsg.hidden = false;
+        });
+      }
+      function startEp4Op() {
+        if (ep4OpActive) return;
+        ep4OpActive = true;
+        ep4OpLoadFailed = false;
+        window.__ep4Active = true; // OP中はタップで通常BGMが鳴り出さないようにする
+        stopBgm();
+        stopVoice();
+        hideSheet();
+        ep4OpVideo.muted = !!muted;
+        if (!ep4OpVideo.getAttribute("src")) ep4OpVideo.src = "ep4-movie15.mp4";
+        ep4OpEl.hidden = false;
+        tryPlayEp4Op();
+      }
+      ep4OpSkipBtn.addEventListener("click", finishEp4Op);
+      ep4OpPlayBtn.addEventListener("click", tryPlayEp4Op);
+      ep4OpVideo.addEventListener("ended", finishEp4Op);
+      ep4OpVideo.addEventListener("error", function () {
+        if (!ep4OpActive) return;
+        ep4OpLoadFailed = true;
+        ep4OpPlayBtn.hidden = true;
+        ep4OpMsg.textContent = "OPムービーを読み込めなかったよ。スキップで本編へすすんでね";
+        ep4OpMsg.hidden = false;
+      }, true);
+      document.addEventListener("keydown", function (e) {
+        if (ep4OpActive && e.key === "Escape") finishEp4Op();
+      });
+      function goNovel(chapter, skipEp4Op) {
+        // 第四話はOPを見せてから本編。話数ボタン・結果画面・第三話の続き・
+        // もう一度読む・?ep4 直開きのどれから来てもここを通る。
+        if (chapter === 4 && !skipEp4Op) { startEp4Op(); return; }
         hideSheet();
         novelChapter = chapter === 4 ? 4 : chapter === 3 ? 3 : chapter === 2 ? 2 : 1;
         phase = "novel";
