@@ -694,6 +694,31 @@
       .intro-card .bubble { font-size: .92rem; padding: 6px 10px; margin-top: 4px; }
       .intro-card .char-note { margin-top: 2px; }
       .intro-start { text-align: center; margin-top: 16px; }
+      /* キャラ画面の話数選択：好きな話から直接読める */
+      .intro-novel {
+        background: var(--panel);
+        color: var(--panel-ink);
+        border: 2px solid var(--gold);
+        border-radius: 16px;
+        padding: 12px 14px 14px;
+        box-shadow: 0 5px 0 var(--shadow), inset 0 0 0 3px rgba(201,168,106,.18);
+        margin-bottom: 10px;
+      }
+      .intro-novel-head { font-weight: 900; font-size: 1.05rem; margin-bottom: 4px; }
+      .intro-novel .hint { font-size: .82rem; font-weight: 700; opacity: .85; }
+      .intro-novel-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .intro-novel-btn {
+        width: 100%;
+        font-size: 1rem;
+        padding: 10px 8px;
+        min-height: 3rem;
+        line-height: 1.3;
+      }
 
       /* 声の再生状態を画面に出すトースト（無音のままにしない） */
       .voice-toast {
@@ -919,6 +944,16 @@
 
       <div id="introSection">
         <div class="intro-head">とうじょうキャラ紹介<span class="hint">ゲームの前に、みんなの顔と経度をおぼえよう！ カードをタップすると、自分の名前を言うよ</span></div>
+        <div class="intro-novel">
+          <div class="intro-novel-head">📖 お話を選んで読む</div>
+          <span class="hint">好きな話から読めるよ。第四話はOPムービーから始まるよ</span>
+          <div class="intro-novel-grid">
+            <button type="button" class="start-btn intro-novel-btn" id="introNovel1Btn">📖 第一話　経度編</button>
+            <button type="button" class="start-btn intro-novel-btn" id="introNovel2Btn">📖 第二話　赤道・対抗戦編</button>
+            <button type="button" class="start-btn intro-novel-btn" id="introNovel3Btn">📖 第三話　双子の喧嘩編</button>
+            <button type="button" class="start-btn intro-novel-btn" id="introNovel4Btn">🎬 第四話　最終回</button>
+          </div>
+        </div>
         <div class="house-guide">
           <p><span class="char-house house-west">西家</span> 西経を守る家（ロサンゼルス・ニューヨーク）。</p>
           <p><span class="char-house house-east">東家</span> 東経を守る家（パリ〜東京・シドニー）。</p>
@@ -1555,7 +1590,8 @@
           (mapCleared
             ? '<br><button class="start-btn" id="testNovelBtn">📖 第一話だけ読む</button><br>' +
               '<button class="start-btn" id="testNovel2Btn">📖 第二話「赤道の対抗戦」だけ読む</button><br>' +
-              '<button class="start-btn" id="testNovel3Btn">📖 第三話「双子の喧嘩」だけ読む</button>'
+              '<button class="start-btn" id="testNovel3Btn">📖 第三話「双子の喧嘩」だけ読む</button><br>' +
+              '<button class="start-btn" id="testNovel4Btn">🎬 第四話（最終回）「名探偵くるみ」だけ読む</button>'
             : "")
         );
         document.getElementById("introBtn").addEventListener("click", function () {
@@ -1576,6 +1612,11 @@
         if (testNovel3Btn) testNovel3Btn.addEventListener("click", function () {
           hideSheet();
           goNovel(3);
+        });
+        var testNovel4Btn = document.getElementById("testNovel4Btn");
+        if (testNovel4Btn) testNovel4Btn.addEventListener("click", function () {
+          hideSheet();
+          goNovel(4);
         });
       }
 
@@ -3346,6 +3387,11 @@
       if (cb2) cb2.addEventListener("click", function () { goNovel(2); });
       if (cb3) cb3.addEventListener("click", function () { goNovel(3); });
       if (cb4) cb4.addEventListener("click", function () { goNovel(4); });
+      // キャラ画面の話数選択（第四話は goNovel 経由でOP再生→本編）
+      [1, 2, 3, 4].forEach(function (chapter) {
+        var ib = document.getElementById("introNovel" + chapter + "Btn");
+        if (ib) ib.addEventListener("click", function () { goNovel(chapter); });
+      });
       var rnb4 = document.getElementById("resultNovel4Btn");
       if (rnb4) rnb4.addEventListener("click", function () { goNovel(4); });
       document.getElementById("novelMapBtn").addEventListener("click", function () {
