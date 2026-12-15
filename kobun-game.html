@@ -16,11 +16,11 @@ main{max-width:560px;margin:0 auto;padding:0 0 18px;position:relative}
 .particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .particles i{position:absolute;bottom:-6px;border-radius:50%;background:radial-gradient(circle,#ffe9a8,rgba(255,200,80,0) 70%);animation:rise linear infinite;opacity:0}
 @keyframes rise{0%{transform:translateY(0) translateX(0);opacity:0}12%{opacity:.9}100%{transform:translateY(-52dvh) translateX(24px);opacity:0}}
-.fighter{position:absolute;bottom:7%;z-index:3;filter:drop-shadow(0 10px 14px rgba(0,0,0,.65))}
-.fighter img{display:block;height:100%;width:auto}
-#hero{left:1%;height:66%;animation:bob 2.6s ease-in-out infinite}
-#enemy{right:0;height:62%;max-width:64%;animation:bob 3.1s ease-in-out infinite reverse}
-#enemy.boss{height:74%}
+.fighter{position:absolute;bottom:11%;z-index:3;filter:drop-shadow(0 10px 14px rgba(0,0,0,.65))}
+.fighter img{display:block;height:100%;width:100%;object-fit:contain;object-position:center bottom}
+#hero{left:1%;height:58%;width:42%;animation:bob 2.6s ease-in-out infinite}
+#enemy{right:0;height:54%;width:54%;animation:bob 3.1s ease-in-out infinite reverse}
+#enemy.boss{height:64%}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 .shadow{position:absolute;bottom:4.5%;height:16px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.75),transparent 70%);z-index:2}
 #heroShadow{left:4%;width:30%}#enemyShadow{right:4%;width:42%}
@@ -153,7 +153,8 @@ main{height:100dvh;display:flex;flex-direction:column;padding:0}
 .stats{margin:10px 0 2px}
 .stats div{padding:7px 4px}
 .stats b{font-size:18px}
-/* 回答後も1画面：本文・選択肢を圧縮して解説と次へボタンまで収める */
+/* 回答後も1画面：バトルを少し縮め、本文・選択肢を圧縮して解説と次へボタンまで収める */
+main:has(.panel.answered) .scene{height:28dvh;min-height:205px}
 .panel.answered .passage{padding:6px 10px}
 .panel.answered .passage .line{font-size:14px;line-height:1.45}
 .panel.answered .passage .anno{display:none}
@@ -279,7 +280,7 @@ function showScene(bubble){
   var hero=el("div","fighter");hero.id="hero";
   var hi=el("img");hi.src="assets-kobun/hero.webp";hi.alt="クーちゃん";hero.appendChild(hi);box.appendChild(hero);
   var enemy=el("div","fighter"+(en.boss?" boss":""));enemy.id="enemy";
-  enemy.style.height=(62*en.scale)+"%";
+  enemy.style.height=(54*en.scale)+"%";
   var ei=el("img");ei.src=en.img;ei.alt=en.name;enemy.appendChild(ei);box.appendChild(enemy);
   var slash=el("div","slash");slash.id="slash";box.appendChild(slash);
   var dmg=el("div","dmg");dmg.id="dmg";box.appendChild(dmg);
