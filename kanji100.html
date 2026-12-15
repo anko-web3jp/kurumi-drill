@@ -47,6 +47,10 @@ function main(){return document.getElementById("main");}
 function loadRec(){try{var d=JSON.parse(localStorage.getItem(LS)||"null");if(d&&typeof d==="object")return d;}catch(e){}return {};}
 function saveRec(d){try{localStorage.setItem(LS,JSON.stringify(d));}catch(e){}}
 function clearedCount(rec){return Object.keys(rec.cleared||{}).length;}
+/* 報酬：通常セットで正解し、まだ報酬をもらっていない字だけ1円。最大100円。
+   間違いの解き直し（苦手だけ／間違えた字だけ）は0円で、クリアにはなるが報酬済みにはならない。
+   あとで通常セットで正解すれば、そのときに1円もらえる。同じ字で二重にはもらえない。 */
+function earnedCount(rec){return Math.min(100,Object.keys(rec.paid||{}).length);}
 function mistakeList(rec){
 var ms=rec.mistakes||{};var arr=[];
 Object.keys(ms).forEach(function(w){arr.push({word:w,reading:ms[w].reading,count:ms[w].count});});
@@ -60,8 +64,9 @@ var rec=loadRec();
 var cleared=clearedCount(rec);
 var m=main();m.innerHTML="";
 m.appendChild(el("h1",null,"頻出漢字100字"));
-m.appendChild(el("p","note","入試頻出の読み100字。1セット20問×5セット。報酬なし。間違えた字は記録されて、苦手だけ解き直せる。"));
+m.appendChild(el("p","note","入試頻出の読み100字。1セット20問×5セット。正解1問1円（同じ字は1回だけ、100字で最大100円）。間違えた字の解き直しは0円。"));
 m.appendChild(el("p","verdict "+(cleared>=100?"ok":"ng"),"クリア "+cleared+"／100字"));
+m.appendChild(el("p","mode-note","獲得済み "+earnedCount(rec)+"円／100円"));
 var bar=el("div","bar");var inner=el("div");inner.style.width=cleared+"%";bar.appendChild(inner);m.appendChild(bar);
 for(var s=0;s<5;s++){
 (function(set){
@@ -70,7 +75,8 @@ var setCleared=ITEMS.slice(set*20,set*20+20).filter(function(it){return (rec.cle
 var b=el("button","btn btn-primary","セット"+(set+1)+"（20問）をはじめる");
 b.onclick=function(){startSet(set);};
 m.appendChild(b);
-m.appendChild(el("p","mode-note","クリア "+setCleared+"／20字"+(d.best!=null?("　前回 "+d.last+"／20・最高 "+d.best+"／20"):"")));
+var setPaid=ITEMS.slice(set*20,set*20+20).filter(function(it){return (rec.paid||{})[it[0]];}).length;
+m.appendChild(el("p","mode-note","クリア "+setCleared+"／20字　獲得 "+setPaid+"／20円"+(d.best!=null?("　前回 "+d.last+"／20・最高 "+d.best+"／20"):"")));
 })(s);
 }
 var ml=mistakeList(rec).filter(function(x){return !(rec.cleared||{})[x.word];});
@@ -92,12 +98,12 @@ ans:order.indexOf(it[4]),reading:it[3][it[4]],explain:it[5]};
 });
 }
 function startSet(set){
-state={set:set,qs:makeQs(ITEMS.slice(set*20,set*20+20)),i:0,results:[]};
+state={set:set,qs:makeQs(ITEMS.slice(set*20,set*20+20)),i:0,results:[],isRetry:false,earnedThisRun:0};
 showQ();
 }
 function startRetry(words){
 var items=ITEMS.filter(function(it){return words.indexOf(it[0])>=0;});
-state={set:null,qs:makeQs(items),i:0,results:[]};
+state={set:null,qs:makeQs(items),i:0,results:[],isRetry:true,earnedThisRun:0};
 showQ();
 }
 function showQ(){
@@ -125,12 +131,17 @@ window.scrollTo(0,0);
 function answer(idx,box){
 var q=state.qs[state.i];
 var ok=(idx===q.ans);
-state.results.push({q:q,ok:ok});
+state.results.push({q:q,ok:ok,yen:0});
 /* 記録：正解でクリア、間違いは回数つきで記録（同期で把握できる形） */
 var rec=loadRec();
-rec.cleared=rec.cleared||{};rec.mistakes=rec.mistakes||{};
+rec.cleared=rec.cleared||{};rec.mistakes=rec.mistakes||{};rec.paid=rec.paid||{};
 rec.totalAttempts=(rec.totalAttempts||0)+1;
-if(ok){rec.cleared[q.word]=true;rec.totalCorrect=(rec.totalCorrect||0)+1;}
+var yen=0;
+if(ok){
+rec.cleared[q.word]=true;rec.totalCorrect=(rec.totalCorrect||0)+1;
+if(!state.isRetry&&!rec.paid[q.word]){rec.paid[q.word]=true;yen=1;state.earnedThisRun++;}
+rec.earnedYen=earnedCount(rec);
+}
 else{
 var mm=rec.mistakes[q.word]||{reading:q.reading,count:0};
 mm.reading=q.reading;mm.count++;mm.lastAt=new Date().toISOString();
@@ -138,6 +149,7 @@ rec.mistakes[q.word]=mm;
 }
 rec.at=new Date().toISOString();
 saveRec(rec);
+state.results[state.results.length-1].yen=yen;
 var btns=box.children;
 for(var i=0;i<btns.length;i++){
 btns[i].disabled=true;
@@ -146,7 +158,7 @@ else if(i===idx)btns[i].classList.add("wrong");
 else btns[i].classList.add("dim");
 }
 var m=main();
-m.appendChild(el("p","verdict "+(ok?"ok":"ng"),ok?"正解！":"不正解… 正解は「"+q.reading+"」"));
+m.appendChild(el("p","verdict "+(ok?"ok":"ng"),ok?("正解！"+(yen?"　+1円":(state.isRetry?"　（解き直しは0円）":"　（この字は獲得済み）"))):"不正解… 正解は「"+q.reading+"」"));
 var ex=el("div","explain");
 ex.appendChild(el("p",null,q.explain));
 m.appendChild(ex);
@@ -170,6 +182,11 @@ var m=main();m.innerHTML="";
 m.appendChild(el("h1",null,"結果"));
 m.appendChild(el("p","verdict "+(total>=16?"ok":"ng"),total+"／"+state.qs.length+"問 正解"));
 m.appendChild(el("p","note","クリア "+clearedCount(rec)+"／100字"));
+if(state.isRetry){
+m.appendChild(el("p","note","解き直しは0円。獲得済み "+earnedCount(rec)+"円／100円（通常セットで正解すると1円もらえる字が残っている場合があります）。"));
+}else{
+m.appendChild(el("p","note","今回のご褒美 "+state.earnedThisRun+"円。獲得済み "+earnedCount(rec)+"円／100円。累計お小遣いに加わりました。"));
+}
 var missed=state.results.filter(function(r){return !r.ok;});
 if(missed.length){
 m.appendChild(el("p","note","間違えた字："+missed.map(function(r){return r.q.word+"（"+r.q.reading+"）";}).join("、")));
