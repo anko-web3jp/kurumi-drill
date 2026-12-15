@@ -849,6 +849,13 @@
           <p class="note" id="km-status" style="margin-top:10px"></p>
         </div>
 
+        <div class="card card-mock" id="math-moshi-card">
+          <span class="corner-label label-mock">数学模試直前対策</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">弱点だけ50問（関数・方程式20・図形15・計算15）</p>
+          <a class="btn btn-primary" href="math-moshi.html" style="text-decoration:none">数学模試直前対策をはじめる</a>
+          <p class="note" id="mm-status" style="margin-top:10px"></p>
+        </div>
+
         <div class="card card-mock" id="bunpo-card">
           <span class="corner-label label-mock">国語特訓</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">文法20問・漢字の読み20問（仕分け練習）</p>
@@ -6021,6 +6028,17 @@ var d = kokugoMoshiRec();
 var runs = (typeof d.runs === "number") ? d.runs : 0;
 return { runs: runs, earnedYen: kokugoMoshiEarned(), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof d.last === "number" ? d.last : null), best: (typeof d.best === "number" ? d.best : null) };
 }
+/* 数学模試直前対策（2026-12-16追加：弱点50問、国語版と同じく正解1問1円・通算10回まで。
+   記録は math-moshi.html 側が kurumi-math-moshi-v1 に保存） */
+function mathMoshiRec() {
+try { var d = JSON.parse(localStorage.getItem("kurumi-math-moshi-v1") || "null"); if (d && typeof d === "object") return d; } catch (e) {}
+return {};
+}
+function mathMoshiEarned() { var d = mathMoshiRec(); return (typeof d.earnedYen === "number") ? d.earnedYen : 0; }
+function mathMoshiSnapshot() {
+var d = mathMoshiRec(); var runs = (typeof d.runs === "number") ? d.runs : 0;
+return { runs: runs, earnedYen: mathMoshiEarned(), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof d.last === "number" ? d.last : null), best: (typeof d.best === "number" ? d.best : null) };
+}
 /* 国語特訓（2026-12-15追加：文法20問・漢字の読み20問、各モード正解1問1円・通算10回まで。
    記録は bunpo.html 側が kurumi-bunpo-v1 に保存） */
 function bunpoRec() {
@@ -6094,7 +6112,7 @@ var mistakes = Object.keys(mm).map(function (k) { var x = mm[k] || {}; return { 
 mistakes.sort(function (a, b) { return b.count - a.count; });
 return { plays: d.plays || 0, clears: d.clears || 0, bestFloor: d.bestFloor || 0, best: (typeof d.best === "number" ? d.best : null), last: d.last || null, mistakes: mistakes };
 }
-function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + bunpoEarned() + kanji100Earned() + chishikiEarned(); }
+function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + mathMoshiEarned() + bunpoEarned() + kanji100Earned() + chishikiEarned(); }
 function refreshTotal() {
 var el = $("total-yen");
 if (!el) return;
@@ -6148,6 +6166,8 @@ var ems = englishMoshiSnapshot();
 lines.push("英語模試直前対策：" + (ems.runs ? ems.runs + "回実施（最高 " + ems.best + "／50）" : "未実施") + "（ご褒美 " + ems.earnedYen + "円、あと" + ems.remainingRewardRuns + "回まで1問1円）");
 var kms = kokugoMoshiSnapshot();
 lines.push("国語模試直前対策：" + (kms.runs ? kms.runs + "回実施（最高 " + kms.best + "／50）" : "未実施") + "（ご褒美 " + kms.earnedYen + "円、あと" + kms.remainingRewardRuns + "回まで1問1円）");
+var mms = mathMoshiSnapshot();
+lines.push("数学模試直前対策：" + (mms.runs ? mms.runs + "回実施（最高 " + mms.best + "／50）" : "未実施") + "（ご褒美 " + mms.earnedYen + "円、あと" + mms.remainingRewardRuns + "回まで1問1円）");
 var bps = bunpoSnapshot();
 var k100 = kanji100Snapshot();
 lines.push("頻出漢字100字：クリア " + k100.cleared + "／100字（ご褒美 " + k100.earnedYen + "円）" + (k100.mistakes.length ? "、間違い " + k100.mistakes.slice(0, 10).map(function (x) { return x.word + "（" + x.reading + "）×" + x.count; }).join("、") : ""));
@@ -6289,10 +6309,11 @@ core.study = { date: studyDate, min: Math.floor(studySec / 60), sec: Math.floor(
 core.gameTime = { date: (typeof gameDate !== "undefined" ? gameDate : studyDate), min: Math.floor(((typeof gameSec === "number") ? gameSec : 0) / 60), sec: Math.floor((typeof gameSec === "number") ? gameSec : 0) };
 core.studyTimeMin = core.study.min;
 core.gameTimeMin = core.gameTime.min;
-core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0, moshitaisaku: moshitaisakuEarned(), englishMoshi: englishMoshiEarned(), kokugoMoshi: kokugoMoshiEarned(), bunpo: bunpoEarned(), kanji100: kanji100Earned(), chishiki: chishikiEarned() };
+core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0, moshitaisaku: moshitaisakuEarned(), englishMoshi: englishMoshiEarned(), kokugoMoshi: kokugoMoshiEarned(), mathMoshi: mathMoshiEarned(), bunpo: bunpoEarned(), kanji100: kanji100Earned(), chishiki: chishikiEarned() };
 core.moshitaisaku = moshitaisakuSnapshot();
 core.englishMoshi = englishMoshiSnapshot();
 core.kokugoMoshi = kokugoMoshiSnapshot();
+core.mathMoshi = mathMoshiSnapshot();
 core.bunpo = bunpoSnapshot();
 core.kanji100 = kanji100Snapshot();
 core.chishiki = chishikiSnapshot();
@@ -20295,6 +20316,19 @@ window.addEventListener("pageshow",refresh);
 function refresh(){
 var elx=document.getElementById("km-status");if(!elx)return;
 var rec={};try{rec=JSON.parse(localStorage.getItem("kurumi-kokugo-moshi-v1")||"{}")||{};}catch(e){}
+var runs=(typeof rec.runs==="number")?rec.runs:0;var left=Math.max(0,10-runs);
+var earned=(typeof rec.earnedYen==="number")?rec.earnedYen:0;
+elx.textContent=left>0?("正解1問1円・1回最大50円（あと"+left+"回まで）"+(earned>0?"　獲得済み "+earned+"円":"")):("1問1円の回数は終了（獲得済み "+earned+"円）。練習は何回でもOK");
+}
+document.addEventListener("DOMContentLoaded",refresh);
+window.addEventListener("pageshow",refresh);
+})();
+</script>
+<script>
+(function(){
+function refresh(){
+var elx=document.getElementById("mm-status");if(!elx)return;
+var rec={};try{rec=JSON.parse(localStorage.getItem("kurumi-math-moshi-v1")||"{}")||{};}catch(e){}
 var runs=(typeof rec.runs==="number")?rec.runs:0;var left=Math.max(0,10-runs);
 var earned=(typeof rec.earnedYen==="number")?rec.earnedYen:0;
 elx.textContent=left>0?("正解1問1円・1回最大50円（あと"+left+"回まで）"+(earned>0?"　獲得済み "+earned+"円":"")):("1問1円の回数は終了（獲得済み "+earned+"円）。練習は何回でもOK");
