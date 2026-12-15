@@ -877,6 +877,13 @@
           <p class="note" id="kg-status" style="margin-top:10px"></p>
         </div>
 
+        <div class="card card-mock" id="kobun-game-card">
+          <span class="corner-label label-mock">古文塔バトル</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">敵が古文で喋る全10階バトル。10階ラスボスは古文で喋るあんこ</p>
+          <a class="btn btn-primary" href="kobun-game.html" style="text-decoration:none">古文塔バトルをはじめる</a>
+          <p class="note" id="kbg-status" style="margin-top:10px"></p>
+        </div>
+
         <div class="card card-game" id="game-card">
           <div class="daily-head">
             <span class="corner-label label-game">毎日チャレンジ</span>
@@ -6074,6 +6081,19 @@ var mistakes = Object.keys(mm).map(function (k) { var x = mm[k] || {}; return { 
 mistakes.sort(function (a, b) { return b.count - a.count; });
 return { plays: d.plays || 0, clears: d.clears || 0, best: (typeof d.best === "number" ? d.best : null), last: d.last || null, mistakes: mistakes };
 }
+/* 古文塔バトル（2026-12-15追加：全10階、各階3問・ラスボスあんこ5問、報酬なし。
+   記録は kobun-game.html 側が kurumi-kobun-game-v1 に保存。間違い記録も同期スナップショットに載せる） */
+function kobunGameRec() {
+try { var d = JSON.parse(localStorage.getItem("kurumi-kobun-game-v1") || "null"); if (d && typeof d === "object") return d; } catch (e) {}
+return {};
+}
+function kobunGameSnapshot() {
+var d = kobunGameRec();
+var mm = (d.mistakes && typeof d.mistakes === "object") ? d.mistakes : {};
+var mistakes = Object.keys(mm).map(function (k) { var x = mm[k] || {}; return { kind: x.kind, question: x.question, answer: x.answer, count: x.count || 0, cleared: !!x.cleared }; });
+mistakes.sort(function (a, b) { return b.count - a.count; });
+return { plays: d.plays || 0, clears: d.clears || 0, bestFloor: d.bestFloor || 0, best: (typeof d.best === "number" ? d.best : null), last: d.last || null, mistakes: mistakes };
+}
 function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + bunpoEarned() + kanji100Earned() + chishikiEarned(); }
 function refreshTotal() {
 var el = $("total-yen");
@@ -6136,6 +6156,8 @@ var css = chishikiSnapshot();
 lines.push("国語知識系特訓：四字熟語" + (css.yoji.runs ? css.yoji.runs + "回実施（最高 " + css.yoji.best + "／20）" : "未実施") + "・古文単語" + (css.kobun.runs ? css.kobun.runs + "回実施（最高 " + css.kobun.best + "／20）" : "未実施") + "・敬語" + (css.keigo.runs ? css.keigo.runs + "回実施（最高 " + css.keigo.best + "／20）" : "未実施") + "（ご褒美 " + css.earnedYen + "円）" + (css.mistakes.length ? "、間違い " + css.mistakes.slice(0, 10).map(function (x) { return x.question + "→" + x.answer + "×" + x.count; }).join("、") : ""));
 var kgs = keigoGameSnapshot();
 lines.push("ママに敬語ゲーム：" + (kgs.plays ? kgs.plays + "回プレイ・クリア " + kgs.clears + "回（最高 " + kgs.best + "／18問正解）" : "未プレイ") + (kgs.mistakes.length ? "、間違い " + kgs.mistakes.slice(0, 10).map(function (x) { return x.question + "→" + x.answer + "×" + x.count; }).join("、") : ""));
+var kbgs = kobunGameSnapshot();
+lines.push("古文塔バトル：" + (kbgs.plays ? kbgs.plays + "回プレイ・クリア " + kbgs.clears + "回（最高 " + kbgs.bestFloor + "階）" : "未プレイ") + (kbgs.mistakes.length ? "、間違い " + kbgs.mistakes.slice(0, 10).map(function (x) { return x.question + "→" + x.answer + "×" + x.count; }).join("、") : ""));
 lines.push("本番模試：" + mp.join("、"));
 var pp = [];
 var pastRecFor26 = (typeof pastRec26 !== "undefined") ? pastRec26 : pastRec;
@@ -6275,6 +6297,7 @@ core.bunpo = bunpoSnapshot();
 core.kanji100 = kanji100Snapshot();
 core.chishiki = chishikiSnapshot();
 core.keigoGame = keigoGameSnapshot();
+core.kobunGame = kobunGameSnapshot();
 core.game = (typeof gameSnapshot === "function") ? gameSnapshot() : null;
 if (core.game) { core.game.timeMin = core.gameTime.min; core.game.timeSec = core.gameTime.sec; core.game.studyTimeMin = core.study.min; }
 if (officialResults) {
@@ -20330,6 +20353,19 @@ var rec={};try{rec=JSON.parse(localStorage.getItem("kurumi-keigo-game-v1")||"{}"
 if(!rec.plays){elx.textContent="報酬なし。ママを怒らせずに18問クリアできるか";return;}
 var ms=(rec.mistakes&&typeof rec.mistakes==="object")?Object.keys(rec.mistakes).filter(function(k){return !rec.mistakes[k].cleared;}).length:0;
 elx.textContent="プレイ "+rec.plays+"回・クリア "+(rec.clears||0)+"回"+(rec.best!=null?("（最高 "+rec.best+"／18問正解）"):"")+(ms?("　苦手な問題 "+ms+"問"):"");
+}
+document.addEventListener("DOMContentLoaded",refresh);
+window.addEventListener("pageshow",refresh);
+})();
+</script>
+<script>
+(function(){
+function refresh(){
+var elx=document.getElementById("kbg-status");if(!elx)return;
+var rec={};try{rec=JSON.parse(localStorage.getItem("kurumi-kobun-game-v1")||"{}")||{};}catch(e){}
+if(!rec.plays){elx.textContent="報酬なし。全10階、ラスボスあんこを倒して帰還できるか";return;}
+var ms=(rec.mistakes&&typeof rec.mistakes==="object")?Object.keys(rec.mistakes).filter(function(k){return !rec.mistakes[k].cleared;}).length:0;
+elx.textContent="プレイ "+rec.plays+"回・クリア "+(rec.clears||0)+"回（最高 "+(rec.bestFloor||0)+"階）"+(ms?("　苦手な問題 "+ms+"問"):"");
 }
 document.addEventListener("DOMContentLoaded",refresh);
 window.addEventListener("pageshow",refresh);
