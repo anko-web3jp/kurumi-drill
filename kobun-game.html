@@ -166,6 +166,49 @@ main:has(.panel.answered) .scene{height:28dvh;min-height:205px}
 .panel.answered .explain{padding:6px 10px;margin-top:6px}
 .panel.answered .explain p{font-size:12.5px;line-height:1.5}
 .panel.answered .btn{padding:10px;margin-top:8px;font-size:15px}
+.fighter.revive img{animation:reviveglow 1.4s ease-out}
+@keyframes reviveglow{0%{filter:brightness(.4) grayscale(1)}35%{filter:brightness(3.2) saturate(.4) drop-shadow(0 0 26px #f5d97e)}70%{filter:brightness(1.9) drop-shadow(0 0 18px #f5d97e)}100%{filter:none}}
+.revive-flash{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 24% 62%,rgba(255,233,168,.95),rgba(245,217,126,.35) 42%,transparent 72%)}
+.revive-flash.go{animation:rflash 1.3s ease-out}
+@keyframes rflash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.badge.revive{background:linear-gradient(180deg,#92400e,#451a03);color:#fde68a}
+/* 表情・剣振り・爆散・背景アニメ */
+.scene .bg{animation:bgdrift 26s ease-in-out infinite alternate;transform:scale(1.12)}
+@keyframes bgdrift{0%{transform:scale(1.12) translateX(-1.6%) translateY(0)}100%{transform:scale(1.18) translateX(1.6%) translateY(-1.2%)}}
+.fog{position:absolute;left:-30%;width:160%;height:34%;pointer-events:none;z-index:2;opacity:.5;
+ background:radial-gradient(ellipse at 30% 50%,rgba(200,190,255,.34),transparent 55%),radial-gradient(ellipse at 70% 50%,rgba(170,160,230,.28),transparent 55%);
+ filter:blur(14px);animation:fogmove 18s ease-in-out infinite alternate}
+.fog.f1{bottom:6%}.fog.f2{bottom:34%;opacity:.32;animation-duration:26s;animation-direction:alternate-reverse}
+@keyframes fogmove{0%{transform:translateX(-4%)}100%{transform:translateX(4%)}}
+.lantern-glow{position:absolute;width:120px;height:120px;border-radius:50%;pointer-events:none;z-index:2;
+ background:radial-gradient(circle,rgba(255,190,90,.5),rgba(255,150,50,.16) 45%,transparent 70%);mix-blend-mode:screen;
+ animation:flicker 3.4s ease-in-out infinite}
+.lantern-glow.g1{left:-24px;top:6%}.lantern-glow.g2{right:-24px;top:4%;animation-delay:1.7s}
+@keyframes flicker{0%,100%{opacity:.75;transform:scale(1)}28%{opacity:1;transform:scale(1.09)}52%{opacity:.6;transform:scale(.96)}76%{opacity:.95;transform:scale(1.05)}}
+.moon-glow{position:absolute;left:50%;top:-70px;width:230px;height:230px;margin-left:-115px;border-radius:50%;pointer-events:none;z-index:1;
+ background:radial-gradient(circle,rgba(220,225,255,.34),transparent 65%);mix-blend-mode:screen;animation:flicker 7s ease-in-out infinite}
+#hero.swing{animation:swing .55s cubic-bezier(.3,.7,.3,1)}
+@keyframes swing{0%{transform:translateX(0) rotate(0)}28%{transform:translateX(-12px) rotate(-4deg)}55%{transform:translateX(58px) rotate(5deg)}78%{transform:translateX(44px) rotate(2deg)}100%{transform:translateX(0) rotate(0)}}
+#enemy.elunge{animation:elunge .5s cubic-bezier(.3,.7,.3,1)}
+@keyframes elunge{0%{transform:translateX(0)}40%{transform:translateX(-52px) rotate(-3deg)}100%{transform:translateX(0)}}
+.arc{position:absolute;z-index:6;width:250px;height:250px;pointer-events:none;opacity:0;border-radius:50%;
+ background:conic-gradient(from 200deg,transparent 0deg,rgba(160,225,255,.0) 10deg,rgba(190,240,255,.85) 42deg,rgba(255,255,255,.95) 58deg,rgba(120,200,255,.25) 82deg,transparent 105deg);
+ -webkit-mask:radial-gradient(circle,transparent 52%,#000 60%,#000 82%,transparent 92%);
+ mask:radial-gradient(circle,transparent 52%,#000 60%,#000 82%,transparent 92%);
+ filter:drop-shadow(0 0 14px rgba(125,211,252,.9))}
+.arc.go{animation:arcswing .5s ease-out}
+@keyframes arcswing{0%{opacity:0;transform:rotate(-95deg) scale(.75)}25%{opacity:1}100%{opacity:0;transform:rotate(55deg) scale(1.18)}}
+.boom{position:absolute;z-index:7;pointer-events:none;border-radius:50%}
+.boom.go{animation:boomfly .95s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes boomfly{0%{opacity:1;transform:translate(0,0) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.25)}}
+.boom-ring{position:absolute;z-index:6;pointer-events:none;border-radius:50%;border:4px solid rgba(255,225,150,.95);
+ box-shadow:0 0 30px rgba(245,197,66,.8),inset 0 0 30px rgba(245,197,66,.5);opacity:0}
+.boom-ring.go{animation:ringout .8s ease-out}
+@keyframes ringout{0%{opacity:1;transform:scale(.25)}100%{opacity:0;transform:scale(1.9)}}
+.fighter.pinch img{animation:pinchpulse 1s ease-in-out infinite}
+@keyframes pinchpulse{0%,100%{filter:none}50%{filter:brightness(1.25) sepia(.55) hue-rotate(-18deg)}}
+.fighter.expr-hurt img{filter:saturate(.75) brightness(.92)}
+
 @media (max-height:700px){
   .scene{height:36dvh;min-height:215px}
   .passage .line{font-size:15px;line-height:1.45}
@@ -214,6 +257,7 @@ function saveRec(d){try{localStorage.setItem(LS,JSON.stringify(d));}catch(e){}}
 var state=null;
 ENEMIES.forEach(function(en){var i=new Image();i.src=en.img;});
 var heroImg=new Image();heroImg.src="assets-kobun/hero.webp";
+["hero-win","hero-hurt","anko-hurt","anko-lose"].forEach(function(n){var i=new Image();i.src="assets-kobun/"+n+".webp";});
 
 /* ---------- 音 ---------- */
 var muted=false,audioCtx=null;
@@ -264,12 +308,15 @@ function muteBtn(){
 }
 
 /* ---------- バトル画面 ---------- */
-function showScene(bubble){
+function showScene(bubble,expr){
   var floor=state?state.floor:1,en=ENEMIES[floor-1];
   var s=document.getElementById("scene");s.innerHTML="";
   var box=el("div","scene");box.id="battle";
   var bg=el("img","bg");bg.src="assets-kobun/bg.webp";bg.alt="";bg.style.filter=TIER_FILTER[floor];
   box.appendChild(bg);box.appendChild(el("div","veil"));
+  box.appendChild(el("div","moon-glow"));
+  box.appendChild(el("div","lantern-glow g1"));box.appendChild(el("div","lantern-glow g2"));
+  box.appendChild(el("div","fog f1"));box.appendChild(el("div","fog f2"));
   var pt=el("div","particles");
   for(var i=0;i<16;i++){var p=el("i");var sz=3+Math.random()*6;
     p.style.width=sz+"px";p.style.height=sz+"px";p.style.left=(Math.random()*100)+"%";
@@ -277,14 +324,22 @@ function showScene(bubble){
   box.appendChild(pt);
   box.appendChild(el("div","shadow"));box.lastChild.id="heroShadow";
   box.appendChild(el("div","shadow"));box.lastChild.id="enemyShadow";
-  var hero=el("div","fighter");hero.id="hero";
-  var hi=el("img");hi.src="assets-kobun/hero.webp";hi.alt="クーちゃん";hero.appendChild(hi);box.appendChild(hero);
-  var enemy=el("div","fighter"+(en.boss?" boss":""));enemy.id="enemy";
+  expr=expr||{};
+  var heroExpr=expr.hero||(state&&state.hp>0&&state.hp<=30?"pinch":"normal");
+  var hero=el("div","fighter"+(heroExpr==="pinch"?" pinch":"")+(heroExpr==="hurt"?" expr-hurt":""));hero.id="hero";
+  var hi=el("img");hi.src=heroExpr==="win"?"assets-kobun/hero-win.webp":(heroExpr==="hurt"||heroExpr==="pinch")?"assets-kobun/hero-hurt.webp":"assets-kobun/hero.webp";
+  hi.alt="クーちゃん";hero.appendChild(hi);box.appendChild(hero);
+  var enemyExpr=expr.enemy||(state&&state.enemyLeft===1?"pinch":"normal");
+  var enemy=el("div","fighter"+(en.boss?" boss":"")+(enemyExpr==="pinch"?" pinch":"")+(enemyExpr==="hurt"?" expr-hurt":""));enemy.id="enemy";
   enemy.style.height=(54*en.scale)+"%";
-  var ei=el("img");ei.src=en.img;ei.alt=en.name;enemy.appendChild(ei);box.appendChild(enemy);
+  var ei=el("img");
+  ei.src=en.boss&&enemyExpr==="lose"?"assets-kobun/anko-lose.webp":en.boss&&(enemyExpr==="hurt"||enemyExpr==="pinch")?"assets-kobun/anko-hurt.webp":en.img;
+  ei.alt=en.name;enemy.appendChild(ei);box.appendChild(enemy);
   var slash=el("div","slash");slash.id="slash";box.appendChild(slash);
+  var arc=el("div","arc");arc.id="arc";box.appendChild(arc);
   var dmg=el("div","dmg");dmg.id="dmg";box.appendChild(dmg);
   var vh=el("div","vignette-hit");vh.id="vh";box.appendChild(vh);
+  var rf=el("div","revive-flash");rf.id="rflash";box.appendChild(rf);
   if(bubble){
     var b=el("div","bubble");
     b.appendChild(el("span","who",floor+"階　"+en.name));
@@ -304,25 +359,54 @@ function showScene(bubble){
   }
   s.appendChild(box);
 }
+function fxBoom(cx,cy,box,big){
+  var colors=["#f5d97e","#f59e0b","#fff7d6","#a855f7","#7dd3fc","#fca5a5"];
+  var n=big?64:40;
+  for(var i=0;i<n;i++){
+    var p=el("div","boom");var sz=4+Math.random()*(big?13:10);
+    p.style.width=sz+"px";p.style.height=sz+"px";
+    p.style.left=(cx-sz/2)+"px";p.style.top=(cy-sz/2)+"px";
+    var c=colors[Math.floor(Math.random()*colors.length)];
+    p.style.background="radial-gradient(circle,#fff,"+c+" 55%,transparent 75%)";
+    p.style.boxShadow="0 0 12px "+c;
+    var ang=Math.random()*Math.PI*2,dist=(big?90:65)+Math.random()*(big?170:120);
+    p.style.setProperty("--dx",(Math.cos(ang)*dist)+"px");
+    p.style.setProperty("--dy",(Math.sin(ang)*dist-30)+"px");
+    p.style.animationDelay=(Math.random()*.12)+"s";
+    box.appendChild(p);
+    requestAnimationFrame(function(pp){return function(){pp.classList.add("go");};}(p));
+    setTimeout(function(pp){return function(){pp.remove();};}(p),1300);
+  }
+  var ring=el("div","boom-ring");var rs=big?210:160;
+  ring.style.width=rs+"px";ring.style.height=rs+"px";
+  ring.style.left=(cx-rs/2)+"px";ring.style.top=(cy-rs/2)+"px";
+  box.appendChild(ring);requestAnimationFrame(function(){ring.classList.add("go");});
+  setTimeout(function(){ring.remove();},900);
+}
 function fxHit(down){
   var hero=document.getElementById("hero"),enemy=document.getElementById("enemy"),
-      slash=document.getElementById("slash"),dmg=document.getElementById("dmg"),box=document.getElementById("battle");
+      slash=document.getElementById("slash"),arc=document.getElementById("arc"),dmg=document.getElementById("dmg"),box=document.getElementById("battle");
   if(!enemy)return;
-  hero.classList.add("lunge");
+  hero.classList.add("swing");
+  var hr=hero.getBoundingClientRect(),br0=box.getBoundingClientRect();
+  arc.style.left=(hr.left-br0.left+hr.width/2-70)+"px";arc.style.top=(hr.top-br0.top+hr.height/2-150)+"px";
+  setTimeout(function(){arc.classList.add("go");},140);
   var er=enemy.getBoundingClientRect(),br=box.getBoundingClientRect();
   slash.style.left=(er.left-br.left+er.width/2-95)+"px";slash.style.top=(er.top-br.top+er.height/2-95)+"px";
   dmg.style.left=(er.left-br.left+er.width/2-40)+"px";dmg.style.top=(er.top-br.top+10)+"px";
   dmg.textContent=down?"撃破！":(900+Math.floor(Math.random()*400));
   setTimeout(function(){
     enemy.classList.add("hit","knock");slash.classList.add("go");dmg.classList.add("go");
-    if(down)setTimeout(function(){enemy.classList.add("down");},350);
-  },170);
+    if(down){fxBoom(er.left-br.left+er.width/2,er.top-br.top+er.height/2,box,state&&state.floor>=10);
+      setTimeout(function(){enemy.classList.add("down");},420);}
+  },230);
 }
 function fxHurt(dmgVal){
   var hero=document.getElementById("hero"),box=document.getElementById("battle"),
       vh=document.getElementById("vh"),dmg=document.getElementById("dmg");
   if(!hero)return;
   box.classList.add("shake");vh.classList.add("go");hero.classList.add("hit","knock");
+  var enemyEl=document.getElementById("enemy");if(enemyEl)enemyEl.classList.add("elunge");
   var hr=hero.getBoundingClientRect(),br=box.getBoundingClientRect();
   dmg.style.left=(hr.left-br.left+hr.width/2-34)+"px";dmg.style.top=(hr.top-br.top+6)+"px";
   dmg.style.color="#fca5a5";dmg.textContent="-"+dmgVal;dmg.classList.add("go");
@@ -353,7 +437,7 @@ function showHome(){
   tw.appendChild(el("h1","game-title","古文塔バトル"));
   tw.appendChild(el("p","game-sub","全 十 階 ・ あ ん こ 戦"));
   panel.appendChild(tw);
-  panel.appendChild(el("p","note","平安時代にタイムスリップしてしまった。塔の敵が古文で喋ってくる。意味や返し方を正しく選ぶと攻撃が当たり、間違えると反撃を受ける。各階3問正解で敵を倒して上へ。10階のラスボスは古文で喋るあんこ、5問正解で倒せる。倒せば現代に帰れる。"));
+  panel.appendChild(el("p","note","平安時代にタイムスリップしてしまった。塔の敵が古文で喋ってくる。意味や返し方を正しく選ぶと攻撃が当たり、間違えると反撃を受ける。各階3問正解で敵を倒して上へ。10階のラスボスは古文で喋るあんこ、5問正解で倒せる。倒せば現代に帰れる。HPが0になっても、そのプレイで間違えた問題を1問正解すればHP半分で1回だけ復活できる。"));
   panel.appendChild(el("p","note","敵のセリフは竹取物語・枕草子・徒然草・平家物語・宇治拾遺物語から。注釈を見ながら読んでいい。"));
   var rec=loadRec();
   if(rec.plays){
@@ -372,7 +456,7 @@ function showHome(){
 }
 function start(){
   state={floor:1,hp:100,enemyLeft:needFor(1),enemyMax:needFor(1),
-    pool:shuffle(BANK.q),bossPool:shuffle(BANK.boss),qi:0,bi:0,results:[],correct:0,answered:0};
+    pool:shuffle(BANK.q),bossPool:shuffle(BANK.boss),qi:0,bi:0,results:[],correct:0,answered:0,reviveUsed:false,wrongQs:[]};
   startBgm();
   floorBanner(showQ);
 }
@@ -432,28 +516,100 @@ function answer(idx,box,panel){
     if(state.enemyLeft<=0){down=true;if(state.floor>=10)clear=true;}
   }else{
     state.hp-=dmgVal;
+    if(!state.wrongQs.some(function(w){return w.src===q.src&&w.text===q.text;}))state.wrongQs.push(q);
     if(state.hp<=0){state.hp=0;over=true;}
   }
+  var canRevive=over&&!state.reviveUsed&&state.wrongQs.length>0;
   var lines=en.boss?(ok?BOSS_OK:BOSS_NG):(ok?OK_LINES:NG_LINES);
   var line=clear?"見事じゃ……汝の勝ちなり。帰るがよい。":over?(en.boss?"汝もここまでなり。また来るがよい。":"ここまでじゃな……。"):lines[Math.floor(Math.random()*lines.length)];
   /* 場面を更新してから演出（HPバーも最新に） */
-  showScene(line);
+  showScene(line,ok?{hero:down?"win":"win",enemy:down?"lose":"hurt"}:{hero:"hurt",enemy:"normal"});
   if(ok){se(down?"down":"hit");fxHit(down);}
   else{se("hurt");fxHurt(dmgVal);}
   panel.appendChild(el("p","verdict "+(ok?"ok":"ng"),
     ok?(down?(clear?"あんこを倒した！":"敵を倒した！次の階へ"):("攻撃が当たった！あと"+state.enemyLeft+"問"))
-      :("反撃を受けた！HPが"+dmgVal+"減った")));
+      :(over?(canRevive?"倒れた……でも、まだ復活のチャンスがある！":"倒れた……"):"反撃を受けた！HPが"+dmgVal+"減った")));
   var ex=el("div","explain");
   ex.appendChild(el("p",null,"正解：「"+q.answerText+"」"));
   ex.appendChild(el("p",null,q.explain));
   panel.appendChild(ex);
-  var b=el("button","btn btn-primary",(over||clear)?"結果を見る":down?(state.floor+1)+"階へ上る":"つぎの攻撃");
+  var b=el("button","btn btn-primary",canRevive?"復活チャレンジへ":(over||clear)?"結果を見る":down?(state.floor+1)+"階へ上る":"つぎの攻撃");
   b.onclick=function(){b.disabled=true;
-    if(over||clear)showResult(clear);
+    if(canRevive)showRevive();
+    else if(over||clear)showResult(clear);
     else if(down){state.floor++;state.enemyLeft=needFor(state.floor);state.enemyMax=state.enemyLeft;
       state.hp=Math.min(100,state.hp+10);startBgm();floorBanner(showQ);}
     else showQ();
   };
+  panel.appendChild(b);
+}
+function showRevive(){
+  var src=state.wrongQs[Math.floor(Math.random()*state.wrongQs.length)];
+  var choices=shuffle(src.choices);
+  var q={src:src.src,line:src.line,anno:src.anno,text:src.text,choices:choices,
+    ans:choices.indexOf(src.answerText),answerText:src.answerText,explain:src.explain};
+  state.q=q;
+  showScene("まだ終わりではない……間違えた問題に答えよ！",{hero:"hurt"});
+  var hero=document.getElementById("hero");if(hero)hero.style.filter="grayscale(.85) brightness(.55)";
+  var m=main();m.innerHTML="";
+  var panel=el("div","panel");
+  var head=el("div","head");
+  head.appendChild(el("span","badge revive","復活チャレンジ"));
+  head.appendChild(el("span","qcount","正解でHP50復活"));
+  head.appendChild(muteBtn());panel.appendChild(head);
+  panel.appendChild(pips());
+  panel.appendChild(el("p","note","このプレイで間違えた問題。正解したらHP半分で同じ階から再開。間違えたらゲームオーバー。復活は1回だけ。"));
+  var p=el("div","passage");
+  p.appendChild(el("div","line","「"+q.line+"」"));
+  p.appendChild(el("div","anno","注釈："+q.anno+"（"+q.src+"）"));
+  panel.appendChild(p);
+  panel.appendChild(el("p","qtext",q.text));
+  var box=el("div","choices");var marks=["ア","イ","ウ","エ"];
+  q.choices.forEach(function(c,idx){
+    var b=el("button","choice");
+    b.appendChild(el("span","mark",marks[idx]));
+    b.appendChild(el("span",null,c));
+    b.onclick=function(){answerRevive(idx,box,panel);};
+    box.appendChild(b);
+  });
+  panel.appendChild(box);
+  m.appendChild(panel);
+  window.scrollTo(0,0);
+}
+function answerRevive(idx,box,panel){
+  panel.classList.add("answered");
+  var q=state.q,ok=(idx===q.ans);
+  var btns=box.children;
+  for(var i=0;i<btns.length;i++){btns[i].disabled=true;
+    if(i===q.ans)btns[i].classList.add("correct");
+    else if(i===idx)btns[i].classList.add("wrong");
+    else btns[i].classList.add("dim");}
+  if(ok){
+    state.reviveUsed=true;state.hp=50;state.correct++;state.answered++;
+    state.results.push({q:q,ok:true,floor:state.floor});
+    state.wrongQs=state.wrongQs.filter(function(w){return !(w.src===q.src&&w.text===q.text);});
+    showScene("見事じゃ……復活を認めよう。",{hero:"win"});
+    se("clear");
+    var hero=document.getElementById("hero"),rf=document.getElementById("rflash"),dmg=document.getElementById("dmg"),boxEl=document.getElementById("battle");
+    if(hero){hero.classList.add("revive");
+      var hr=hero.getBoundingClientRect(),br=boxEl.getBoundingClientRect();
+      dmg.style.left=(hr.left-br.left+hr.width/2-52)+"px";dmg.style.top=(hr.top-br.top+2)+"px";
+      dmg.style.color="#fde68a";dmg.textContent="復活！";dmg.classList.add("go");}
+    if(rf)rf.classList.add("go");
+    startBgm();
+  }else{
+    showScene("ここまでじゃな……。",{hero:"hurt"});
+    se("hurt");fxHurt(0);
+    var dmg2=document.getElementById("dmg");if(dmg2)dmg2.textContent="×";
+  }
+  panel.appendChild(el("p","verdict "+(ok?"ok":"ng"),
+    ok?"正解！HP50で復活した！":"不正解……復活できなかった"));
+  var ex=el("div","explain");
+  ex.appendChild(el("p",null,"正解：「"+q.answerText+"」"));
+  ex.appendChild(el("p",null,q.explain));
+  panel.appendChild(ex);
+  var b=el("button","btn btn-primary",ok?state.floor+"階で再開する":"結果を見る");
+  b.onclick=function(){b.disabled=true;if(ok)showQ();else showResult(false);};
   panel.appendChild(b);
 }
 function showResult(clear){
@@ -472,7 +628,7 @@ function showResult(clear){
       cur.count=(cur.count||0)+1;cur.cleared=false;rec.mistakes[key]=cur;}
   });
   saveRec(rec);
-  showScene(clear?"見事じゃ。現代へ帰るがよい、クーちゃん。":"また塔に来るがよい。古文を読んでからな。");
+  showScene(clear?"見事じゃ。現代へ帰るがよい、クーちゃん。":"また塔に来るがよい。古文を読んでからな。",clear?{hero:"win",enemy:"lose"}:{hero:"hurt"});
   if(clear){var e=document.getElementById("enemy");if(e)e.classList.add("down");}
   var m=main();m.innerHTML="";
   var panel=el("div","panel");
