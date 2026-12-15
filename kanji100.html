@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>頻出漢字100字</title>
+<style>
+:root{--ink:#222;--accent:#b91c1c;--ok:#15803d;--ng:#dc2626;--card:#fff;--bg:#fdf6f0}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:16px;padding:20px 18px;box-shadow:0 2px 10px rgba(0,0,0,.08);margin:20px 0}
+.label{display:inline-block;background:#b91c1c;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+h1{font-size:20px;margin:10px 0 4px}.note{color:#555;font-size:14px;line-height:1.7}
+.quiz-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.badge{background:#fee2e2;color:#991b1b;font-weight:700;font-size:13px;border-radius:8px;padding:3px 10px}
+.qcount{font-weight:700}.score{margin-left:auto;font-weight:700;color:#991b1b;font-size:13px}
+.qtext{font-size:19px;font-weight:700;line-height:1.75;white-space:pre-line;margin:14px 0;word-break:break-word}
+.choices{display:grid;gap:10px;margin:14px 0}
+.choice{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:16.5px;line-height:1.6;padding:14px;border:2px solid #cbd5e1;border-radius:12px;background:#fff;cursor:pointer;width:100%;color:var(--ink)}
+.choice .mark{font-weight:700;color:var(--accent);flex:none}
+.choice.correct{border-color:var(--ok);background:#dcfce7}.choice.wrong{border-color:var(--ng);background:#fee2e2}.choice.dim{opacity:.45}
+.btn{display:block;width:100%;font-size:17px;font-weight:700;padding:14px;border:0;border-radius:12px;cursor:pointer;margin-top:10px;text-align:center;text-decoration:none}
+.btn-primary{background:var(--accent);color:#fff}.btn-ghost{background:#e2e8f0;color:var(--ink)}
+.verdict{font-size:18px;font-weight:800}.verdict.ok{color:var(--ok)}.verdict.ng{color:var(--ng)}
+.explain{background:#f8fafc;border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;margin:10px 0}
+.explain p{margin:6px 0;font-size:15px;line-height:1.75}
+.mode-note{font-size:13.5px;color:#555;margin:4px 0 0}
+.bar{height:12px;background:#fee2e2;border-radius:999px;overflow:hidden;margin:8px 0}
+.bar>div{height:100%;background:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+<span class="label">頻出漢字100字</span>
+<div id="main"></div>
+</div>
+</main>
+<script>
+"use strict";
+var LS="kurumi-kanji100-v1";
+/* [言葉, 分類, 問題文, 選択肢, 正解index, 解説] 5セット×20問（配列順） */
+var ITEMS=[["牙", "訓読み", "鋭い「牙」がある。", ["きば", "が", "きは", "きわ"], 0, "牙＝きば。"], ["抽象", "音読み", "「抽象」的な表現が多い。", ["ちゅうしょう", "ちゅうぞう", "ちゅうじょう", "しゅうしょう"], 0, "抽象＝ちゅうしょう。共通点を取り出すこと。具体の反対。"], ["今朝", "熟字訓", "「今朝」は寒かった。", ["けさ", "こんちょう", "いまあさ", "きんちょう"], 0, "今朝＝けさ。熟字訓。"], ["混乱", "音読み", "会場が「混乱」した。", ["こんらん", "こんない", "ごんらん", "こんれん"], 0, "混乱＝こんらん。入り乱れて収まらないこと。"], ["矛盾", "音読み", "二つの意見が「矛盾」している。", ["むじゅん", "むとん", "ぼうじゅん", "むしゅん"], 0, "矛盾＝むじゅん。つじつまが合わないこと。"], ["顕著", "音読み", "効果が「顕著」に表れた。", ["けんちょ", "けんしょ", "げんちょ", "けんちゃく"], 0, "顕著＝けんちょ。はっきり目立つこと。"], ["措置", "音読み", "適切な「措置」を取る。", ["そち", "しょち", "そじ", "さち"], 0, "措置＝そち。「措」はソ。"], ["懸念", "音読み", "将来への「懸念」が広がる。", ["けねん", "けんねん", "かねん", "けんい"], 0, "懸念＝けねん。心配すること。「懸」はケン、「念」はネン。"], ["称える", "訓読み", "功績を「称える」。", ["たたえる", "しょうえる", "となえる", "たたまる"], 0, "称える＝たたえる。ほめて評価すること。"], ["募集", "音読み", "参加者を「募集」する。", ["ぼしゅう", "ぼうしゅう", "ぼじゅう", "もしゅう"], 0, "募集＝ぼしゅう。集めること。"], ["紅葉", "熟字訓", "山の「紅葉」が美しい。", ["もみじ", "こうよう", "べにば", "こうば"], 0, "紅葉＝もみじ（色づく葉）。「こうよう」とも読む。"], ["大人", "熟字訓", "「大人」の入場料。", ["おとな", "だいにん", "たいじん", "おおひと"], 0, "大人＝おとな。熟字訓。"], ["梅雨", "熟字訓", "「梅雨」の季節になった。", ["つゆ", "ばいう", "うめあめ", "ばいゆ"], 0, "梅雨＝つゆ。熟字訓。「ばいう」とも読むが季節は「つゆ」。"], ["報酬", "音読み", "努力への「報酬」を受け取る。", ["ほうしゅう", "ほうじゅう", "ぼうしゅう", "ほうしゅ"], 0, "報酬＝ほうしゅう。働きへのお礼・対価。"], ["委ねる", "訓読み", "判断を「委ねる」。", ["ゆだねる", "いねる", "まかせる", "ゆだめる"], 0, "委ねる＝ゆだねる。任せること。"], ["嘘", "訓読み", "「嘘」をついてはいけない。", ["うそ", "きょ", "うそつき", "そら"], 0, "嘘＝うそ。"], ["恩恵", "音読み", "自然の「恩恵」を受ける。", ["おんけい", "おんえ", "おんけ", "おんめぐみ"], 0, "恩恵＝おんけい。「恵」はケイ。"], ["闇", "訓読み", "「闇」の中を歩く。", ["やみ", "あん", "くらやみ", "やん"], 0, "闇＝やみ。"], ["緩和", "音読み", "規制が「緩和」された。", ["かんわ", "かんか", "ゆるわ", "かんば"], 0, "緩和＝かんわ。ゆるめること。"], ["枠", "訓読み", "写真の「枠」を作る。", ["わく", "かく", "わぎ", "わ"], 0, "枠＝わく。"], ["触れる", "訓読み", "そっと「触れる」。", ["ふれる", "さわれる", "しょくれる", "ふれるる"], 0, "触れる＝ふれる。"], ["臆病", "音読み", "彼は「臆病」な性格だ。", ["おくびょう", "おくひょう", "いくびょう", "おくびょ"], 0, "臆病＝おくびょう。気が弱く怖がること。"], ["模様", "音読み", "花の「模様」が描かれている。", ["もよう", "もぞう", "ぼよう", "もやう"], 0, "模様＝もよう。柄・デザインのこと。"], ["串", "訓読み", "焼き鳥の「串」を持つ。", ["くし", "かん", "くじ", "ぐし"], 0, "串＝くし。"], ["覆す", "訓読み", "定説を「覆す」。", ["くつがえす", "ふくす", "ひっくりかえす", "くつがえる"], 0, "覆す＝くつがえす。ひっくり返すこと。"], ["匂い", "訓読み", "花の「匂い」がする。", ["におい", "にほい", "きゅうい", "にお"], 0, "匂い＝におい。"], ["挑む", "訓読み", "強敵に「挑む」。", ["いどむ", "ちょうむ", "いどめる", "のぞむ"], 0, "挑む＝いどむ。立ち向かうこと。"], ["曖昧", "音読み", "説明が「曖昧」で分かりにくい。", ["あいまい", "あんまい", "あいばい", "えいまい"], 0, "曖昧＝あいまい。はっきりしないこと。入試頻出。"], ["今年", "熟字訓", "「今年」の目標を立てる。", ["ことし", "こんねん", "いまとし", "きんねん"], 0, "今年＝ことし。熟字訓。"], ["妨げる", "訓読み", "進歩を「妨げる」。", ["さまたげる", "ぼうげる", "さまたく", "じゃまげる"], 0, "妨げる＝さまたげる。邪魔をすること。"], ["土産", "熟字訓", "旅行の「土産」を買う。", ["みやげ", "どさん", "つちさん", "どざん"], 0, "土産＝みやげ。熟字訓。"], ["一人", "熟字訓", "「一人」で出かける。", ["ひとり", "いちにん", "ひとびと", "いちじん"], 0, "一人＝ひとり。熟字訓。二人は「ふたり」。"], ["慎む", "訓読み", "言動を「慎む」。", ["つつしむ", "しんむ", "つつむ", "ひかえる"], 0, "慎む＝つつしむ。注意して控えること。"], ["特殊", "音読み", "「特殊」な事情がある。", ["とくしゅ", "とくじゅ", "とくす", "どくしゅ"], 0, "特殊＝とくしゅ。特別で他と違うこと。"], ["妥当", "音読み", "それは「妥当」な判断だ。", ["だとう", "たとう", "だどう", "あんとう"], 0, "妥当＝だとう。「妥」はダ。妥協（だきょう）も同じ。"], ["歓迎", "音読み", "客を「歓迎」する。", ["かんげい", "かんえい", "がんげい", "かんぎょう"], 0, "歓迎＝かんげい。喜んで迎えること。"], ["懸命", "音読み", "「懸命」に働く。", ["けんめい", "けんみょう", "かんめい", "けんまい"], 0, "懸命＝けんめい。命がけで努力すること。一生懸命。"], ["遂行", "音読み", "計画を「遂行」する。", ["すいこう", "ついこう", "ずいこう", "すいぎょう"], 0, "遂行＝すいこう。「遂」はスイ。"], ["慎重", "音読み", "「慎重」に判断する。", ["しんちょう", "しんじゅう", "ちんちょう", "しんとう"], 0, "慎重＝しんちょう。「慎」はシン。"], ["著しい", "訓読み", "進歩が「著しい」。", ["いちじるしい", "あらわしい", "ちょしい", "いちじらしい"], 0, "著しい＝いちじるしい。はっきり目立つこと。"], ["妥協", "音読み", "両者は「妥協」して合意した。", ["だきょう", "たきょう", "だごう", "あんきょう"], 0, "妥協＝だきょう。「妥」はダ。"], ["覗く", "訓読み", "窓から「覗く」。", ["のぞく", "うかがう", "のぞむ", "みる"], 0, "覗く＝のぞく。"], ["剥がす", "訓読み", "シールを「剥がす」。", ["はがす", "はくす", "むがす", "はがれる"], 0, "剥がす＝はがす。"], ["建立", "音読み", "寺院を「建立」する。", ["こんりゅう", "けんりつ", "こんりつ", "けんりゅう"], 0, "建立＝こんりゅう。寺院などを建てること。特殊な読み。"], ["浴衣", "熟字訓", "夏祭りに「浴衣」を着る。", ["ゆかた", "よくい", "ゆくい", "よくた"], 0, "浴衣＝ゆかた。熟字訓。"], ["犠牲", "音読み", "大きな「犠牲」を払った。", ["ぎせい", "ぎしょう", "きせい", "ぎぜい"], 0, "犠牲＝ぎせい。大切なものを失うこと。"], ["脇", "訓読み", "「脇」に本を抱える。", ["わき", "きょう", "わぎ", "わ"], 0, "脇＝わき。"], ["眼鏡", "熟字訓", "「眼鏡」をかける。", ["めがね", "がんきょう", "めきょう", "がんけい"], 0, "眼鏡＝めがね。熟字訓。"], ["衰える", "訓読み", "体力が「衰える」。", ["おとろえる", "すいえる", "おとえる", "よわえる"], 0, "衰える＝おとろえる。弱くなること。"], ["概念", "音読み", "新しい「概念」を学ぶ。", ["がいねん", "かいねん", "がいれん", "がねん"], 0, "概念＝がいねん。物事の大まかな意味・考え方。"], ["抱える", "訓読み", "荷物を「抱える」。", ["かかえる", "だかえる", "ほうえる", "かかれる"], 0, "抱える＝かかえる。"], ["抵抗", "音読み", "「抵抗」を受ける。", ["ていこう", "ていごう", "ていきょう", "ていかん"], 0, "抵抗＝ていこう。逆らうこと。"], ["顧みる", "訓読み", "過去を「顧みる」。", ["かえりみる", "こみる", "ふりかえる", "かえす"], 0, "顧みる＝かえりみる。振り返って考えること。"], ["境内", "音読み", "神社の「境内」に入る。", ["けいだい", "きょうない", "けいない", "きょうだい"], 0, "境内＝けいだい。神社・寺の敷地内。特殊な読み。"], ["七夕", "熟字訓", "「七夕」に願いを書く。", ["たなばた", "しちせき", "ななゆう", "しちゆう"], 0, "七夕＝たなばた。熟字訓。"], ["閲覧", "音読み", "資料を「閲覧」する。", ["えつらん", "えつれん", "けつらん", "えいらん"], 0, "閲覧＝えつらん。読んで見ること。"], ["模索", "音読み", "解決策を「模索」する。", ["もさく", "もぞく", "ぼさく", "もさ"], 0, "模索＝もさく。手探りで探すこと。「模」はモ。"], ["供養", "音読み", "故人を「供養」する。", ["くよう", "きょうよう", "くよ", "ぐよう"], 0, "供養＝くよう。死者の冥福を祈ること。"], ["雪崩", "熟字訓", "「雪崩」が発生した。", ["なだれ", "せつほう", "ゆきくずれ", "せっぽう"], 0, "雪崩＝なだれ。熟字訓。"], ["挨拶", "音読み", "朝の「挨拶」をする。", ["あいさつ", "あいざつ", "えいさつ", "あいせつ"], 0, "挨拶＝あいさつ。入試頻出。"], ["抑制", "音読み", "感情を「抑制」する。", ["よくせい", "よくてい", "おくせい", "よくしょう"], 0, "抑制＝よくせい。抑えつけること。"], ["隔てる", "訓読み", "川が町を「隔てる」。", ["へだてる", "かくてる", "へだたる", "さえぎる"], 0, "隔てる＝へだてる。間を置いて分けること。"], ["懐かしい", "訓読み", "故郷が「懐かしい」。", ["なつかしい", "なつしい", "かいかしい", "なつかし"], 0, "懐かしい＝なつかしい。"], ["行方", "熟字訓", "彼の「行方」が分からない。", ["ゆくえ", "こうほう", "いくかた", "ぎょうほう"], 0, "行方＝ゆくえ。特殊な訓読み。"], ["培う", "訓読み", "力を「培う」。", ["つちかう", "そだてる", "ばいう", "つちこう"], 0, "培う＝つちかう。育てて身につけること。"], ["模範", "音読み", "「模範」的な生徒。", ["もはん", "もばん", "ぼはん", "もほん"], 0, "模範＝もはん。手本になること。"], ["衰退", "音読み", "産業が「衰退」している。", ["すいたい", "すいてい", "おとろたい", "すいた"], 0, "衰退＝すいたい。勢いが弱まること。"], ["拳", "訓読み", "「拳」を握る。", ["こぶし", "けん", "こぶ", "げんこつ"], 0, "拳＝こぶし。"], ["推薦", "音読み", "候補者を「推薦」する。", ["すいせん", "すいぜん", "しゅいせん", "すいせい"], 0, "推薦＝すいせん。良いとして勧めること。"], ["眉", "訓読み", "「眉」をひそめる。", ["まゆ", "び", "まみ", "まゆげ"], 0, "眉＝まゆ。眉毛は「まゆげ」。"], ["搭載", "音読み", "荷物を「搭載」する。", ["とうさい", "とうざい", "どうさい", "とうせい"], 0, "搭載＝とうさい。積み込むこと。"], ["吹雪", "熟字訓", "「吹雪」で前が見えない。", ["ふぶき", "すいせつ", "ふきゆき", "すいぶき"], 0, "吹雪＝ふぶき。熟字訓。"], ["貢献", "音読み", "社会に「貢献」する。", ["こうけん", "こうげん", "くけん", "こうけい"], 0, "貢献＝こうけん。力を尽くして役立つこと。"], ["餌", "訓読み", "犬に「餌」をやる。", ["えさ", "じ", "え", "えだ"], 0, "餌＝えさ。"], ["是正", "音読み", "不公平を「是正」する。", ["ぜせい", "しせい", "ぜいせい", "せいせい"], 0, "是正＝ぜせい。「是」はゼ。是非（ぜひ）も同じ。"], ["田舎", "熟字訓", "「田舎」へ帰省する。", ["いなか", "でんしゃ", "たや", "いなや"], 0, "田舎＝いなか。熟字訓。"], ["崖", "訓読み", "「崖」から海を見下ろす。", ["がけ", "がい", "きし", "がき"], 0, "崖＝がけ。"], ["崩壊", "音読み", "建物が「崩壊」した。", ["ほうかい", "ぼうかい", "ほうけ", "ほうえ"], 0, "崩壊＝ほうかい。崩れて壊れること。"], ["具体", "音読み", "「具体」的な例を挙げる。", ["ぐたい", "くたい", "ぐだい", "ぐてい"], 0, "具体＝ぐたい。「具」はグ。"], ["完璧", "音読み", "「完璧」な仕上がりだ。", ["かんぺき", "かんへき", "かんぺい", "がんぺき"], 0, "完璧＝かんぺき。欠点がないこと。"], ["滞る", "訓読み", "仕事が「滞る」。", ["とどこおる", "たいる", "おくれる", "とどまる"], 0, "滞る＝とどこおる。進まなくなること。"], ["漠然", "音読み", "「漠然」とした不安がある。", ["ばくぜん", "ばくねん", "まくぜん", "ばくせん"], 0, "漠然＝ばくぜん。はっきりしない様子。"], ["促す", "訓読み", "注意を「促す」。", ["うながす", "そくす", "すすめる", "うながめる"], 0, "促す＝うながす。するように働きかけること。"], ["掲載", "音読み", "記事を「掲載」する。", ["けいさい", "けいざい", "げいさい", "けいせい"], 0, "掲載＝けいさい。載せること。"], ["深刻", "音読み", "問題は「深刻」だ。", ["しんこく", "しんかく", "じんこく", "しんこ"], 0, "深刻＝しんこく。重大で切実なこと。"], ["携わる", "訓読み", "教育に「携わる」。", ["たずさわる", "けいわる", "たずさえる", "かかわる"], 0, "携わる＝たずさわる。仕事に関わること。"], ["椅子", "熟字訓", "「椅子」に座る。", ["いす", "いし", "きす", "いず"], 0, "椅子＝いす。熟字訓。"], ["促進", "音読み", "運動を「促進」する。", ["そくしん", "そくじん", "しょくしん", "そくせい"], 0, "促進＝そくしん。進むようにうながすこと。"], ["参詣", "音読み", "神社へ「参詣」する。", ["さんけい", "さんけ", "ざんけい", "さんげい"], 0, "参詣＝さんけい。神社・寺にお参りすること。"], ["秩序", "音読み", "「秩序」を守る。", ["ちつじょ", "ちつしょ", "じつじょ", "ちつじょう"], 0, "秩序＝ちつじょ。物事の正しい順序・決まり。"], ["繁栄", "音読み", "町が「繁栄」する。", ["はんえい", "はんよう", "ばんえい", "はんえ"], 0, "繁栄＝はんえい。栄えること。"], ["憧れる", "訓読み", "先輩に「憧れる」。", ["あこがれる", "あこがる", "しょうれる", "あこがえる"], 0, "憧れる＝あこがれる。強く心が引かれること。"], ["潤う", "訓読み", "心が「潤う」。", ["うるおう", "じゅんう", "うるむ", "うるおえる"], 0, "潤う＝うるおう。豊かになること。"], ["頬", "訓読み", "「頬」が赤くなる。", ["ほお", "きょう", "ほ", "ほおずき"], 0, "頬＝ほお。"], ["憂鬱", "音読み", "「憂鬱」な気分になる。", ["ゆううつ", "ゆうくつ", "ううつ", "ゆういち"], 0, "憂鬱＝ゆううつ。気分が晴れないこと。"], ["頻繁", "音読み", "バスが「頻繁」に来る。", ["ひんぱん", "びんぱん", "ひんはん", "しきぱん"], 0, "頻繁＝ひんぱん。後ろが半濁音になる。"], ["陥る", "訓読み", "危機に「陥る」。", ["おちいる", "かんいる", "おちる", "ぬかる"], 0, "陥る＝おちいる。悪い状態になること。"], ["円滑", "音読み", "話し合いが「円滑」に進む。", ["えんかつ", "えんかく", "まるかつ", "えんすべ"], 0, "円滑＝えんかつ。「滑」はカツ。"], ["普遍", "音読み", "「普遍」的な真理。", ["ふへん", "ふべん", "ぶへん", "ふはん"], 0, "普遍＝ふへん。すべてに当てはまること。"], ["今日", "熟字訓", "「今日」は晴れている。", ["きょう", "こんにち", "いまひ", "きんじつ"], 0, "今日＝きょう。熟字訓（字の音訓では読めない読み）。"]];
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function main(){return document.getElementById("main");}
+function loadRec(){try{var d=JSON.parse(localStorage.getItem(LS)||"null");if(d&&typeof d==="object")return d;}catch(e){}return {};}
+function saveRec(d){try{localStorage.setItem(LS,JSON.stringify(d));}catch(e){}}
+function clearedCount(rec){return Object.keys(rec.cleared||{}).length;}
+function mistakeList(rec){
+var ms=rec.mistakes||{};var arr=[];
+Object.keys(ms).forEach(function(w){arr.push({word:w,reading:ms[w].reading,count:ms[w].count});});
+arr.sort(function(a,b){return b.count-a.count;});
+return arr;
+}
+var state=null;
+function showHome(){
+state=null;
+var rec=loadRec();
+var cleared=clearedCount(rec);
+var m=main();m.innerHTML="";
+m.appendChild(el("h1",null,"頻出漢字100字"));
+m.appendChild(el("p","note","入試頻出の読み100字。1セット20問×5セット。報酬なし。間違えた字は記録されて、苦手だけ解き直せる。"));
+m.appendChild(el("p","verdict "+(cleared>=100?"ok":"ng"),"クリア "+cleared+"／100字"));
+var bar=el("div","bar");var inner=el("div");inner.style.width=cleared+"%";bar.appendChild(inner);m.appendChild(bar);
+for(var s=0;s<5;s++){
+(function(set){
+var d=(rec.sets&&rec.sets[set])||{};
+var setCleared=ITEMS.slice(set*20,set*20+20).filter(function(it){return (rec.cleared||{})[it[0]];}).length;
+var b=el("button","btn btn-primary","セット"+(set+1)+"（20問）をはじめる");
+b.onclick=function(){startSet(set);};
+m.appendChild(b);
+m.appendChild(el("p","mode-note","クリア "+setCleared+"／20字"+(d.best!=null?("　前回 "+d.last+"／20・最高 "+d.best+"／20"):"")));
+})(s);
+}
+var ml=mistakeList(rec).filter(function(x){return !(rec.cleared||{})[x.word];});
+if(ml.length){
+var rb=el("button","btn btn-primary","苦手だけ解き直す（"+ml.length+"字）");
+rb.onclick=function(){startRetry(ml.map(function(x){return x.word;}));};
+m.appendChild(rb);
+m.appendChild(el("p","mode-note","苦手："+ml.slice(0,10).map(function(x){return x.word+"（"+x.reading+"）×"+x.count;}).join("、")+(ml.length>10?" ほか":"")));
+}
+var back=el("a","btn btn-ghost","ホームにもどる");back.href="index.html";
+m.appendChild(back);
+window.scrollTo(0,0);
+}
+function makeQs(items){
+return shuffle(items).map(function(it){
+var order=shuffle([0,1,2,3]);
+return {word:it[0],field:it[1],text:it[2],choices:order.map(function(i){return it[3][i];}),
+ans:order.indexOf(it[4]),reading:it[3][it[4]],explain:it[5]};
+});
+}
+function startSet(set){
+state={set:set,qs:makeQs(ITEMS.slice(set*20,set*20+20)),i:0,results:[]};
+showQ();
+}
+function startRetry(words){
+var items=ITEMS.filter(function(it){return words.indexOf(it[0])>=0;});
+state={set:null,qs:makeQs(items),i:0,results:[]};
+showQ();
+}
+function showQ(){
+var q=state.qs[state.i];
+var m=main();m.innerHTML="";
+var head=el("div","quiz-head");
+head.appendChild(el("span","badge",state.set==null?"苦手の解き直し":"セット"+(state.set+1)));
+head.appendChild(el("span","qcount",(state.i+1)+"／"+state.qs.length+"問"));
+head.appendChild(el("span","score","正解 "+state.results.filter(function(r){return r.ok;}).length));
+m.appendChild(head);
+m.appendChild(el("p","mode-note",q.field+"の読み"));
+m.appendChild(el("p","qtext",q.text));
+var box=el("div","choices");
+var marks=["ア","イ","ウ","エ"];
+q.choices.forEach(function(c,idx){
+var b=el("button","choice");
+b.appendChild(el("span","mark",marks[idx]));
+b.appendChild(el("span",null,c));
+b.onclick=function(){answer(idx,box);};
+box.appendChild(b);
+});
+m.appendChild(box);
+window.scrollTo(0,0);
+}
+function answer(idx,box){
+var q=state.qs[state.i];
+var ok=(idx===q.ans);
+state.results.push({q:q,ok:ok});
+/* 記録：正解でクリア、間違いは回数つきで記録（同期で把握できる形） */
+var rec=loadRec();
+rec.cleared=rec.cleared||{};rec.mistakes=rec.mistakes||{};
+rec.totalAttempts=(rec.totalAttempts||0)+1;
+if(ok){rec.cleared[q.word]=true;rec.totalCorrect=(rec.totalCorrect||0)+1;}
+else{
+var mm=rec.mistakes[q.word]||{reading:q.reading,count:0};
+mm.reading=q.reading;mm.count++;mm.lastAt=new Date().toISOString();
+rec.mistakes[q.word]=mm;
+}
+rec.at=new Date().toISOString();
+saveRec(rec);
+var btns=box.children;
+for(var i=0;i<btns.length;i++){
+btns[i].disabled=true;
+if(i===q.ans)btns[i].classList.add("correct");
+else if(i===idx)btns[i].classList.add("wrong");
+else btns[i].classList.add("dim");
+}
+var m=main();
+m.appendChild(el("p","verdict "+(ok?"ok":"ng"),ok?"正解！":"不正解… 正解は「"+q.reading+"」"));
+var ex=el("div","explain");
+ex.appendChild(el("p",null,q.explain));
+m.appendChild(ex);
+var last=(state.i+1>=state.qs.length);
+var next=el("button","btn btn-primary",last?"結果を見る":"次の問題へ");
+next.onclick=function(){state.i++;if(last)showResult();else showQ();};
+m.appendChild(next);
+next.scrollIntoView({block:"nearest"});
+}
+function showResult(){
+var total=state.results.filter(function(r){return r.ok;}).length;
+var rec=loadRec();
+if(state.set!=null){
+rec.sets=rec.sets||{};
+var d=rec.sets[state.set]||{};
+d.runs=(d.runs||0)+1;d.last=total;d.best=Math.max(total,d.best||0);d.at=new Date().toISOString();
+rec.sets[state.set]=d;rec.at=new Date().toISOString();
+saveRec(rec);
+}
+var m=main();m.innerHTML="";
+m.appendChild(el("h1",null,"結果"));
+m.appendChild(el("p","verdict "+(total>=16?"ok":"ng"),total+"／"+state.qs.length+"問 正解"));
+m.appendChild(el("p","note","クリア "+clearedCount(rec)+"／100字"));
+var missed=state.results.filter(function(r){return !r.ok;});
+if(missed.length){
+m.appendChild(el("p","note","間違えた字："+missed.map(function(r){return r.q.word+"（"+r.q.reading+"）";}).join("、")));
+var rb=el("button","btn btn-primary","間違えた字だけもう一回");
+rb.onclick=function(){startRetry(missed.map(function(r){return r.q.word;}));};
+m.appendChild(rb);
+}
+var home=el("button","btn btn-ghost","100字トップにもどる");
+home.onclick=showHome;
+m.appendChild(home);
+var back=el("a","btn btn-ghost","ホームにもどる（同期はこちら）");back.href="index.html";
+m.appendChild(back);
+window.scrollTo(0,0);
+}
+showHome();
+</script>
+</body>
+</html>

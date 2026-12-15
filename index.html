@@ -849,6 +849,20 @@
           <p class="note" id="km-status" style="margin-top:10px"></p>
         </div>
 
+        <div class="card card-mock" id="bunpo-card">
+          <span class="corner-label label-mock">国語特訓</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">文法20問・漢字の読み20問（仕分け練習）</p>
+          <a class="btn btn-primary" href="bunpo.html" style="text-decoration:none">国語特訓をはじめる</a>
+          <p class="note" id="bp-status" style="margin-top:10px"></p>
+        </div>
+
+        <div class="card card-mock" id="kanji100-card">
+          <span class="corner-label label-mock">頻出漢字100字</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">読み100字（20問×5セット・報酬なし）</p>
+          <a class="btn btn-primary" href="kanji100.html" style="text-decoration:none">頻出漢字100字をはじめる</a>
+          <p class="note" id="k100-status" style="margin-top:10px"></p>
+        </div>
+
         <div class="card card-game" id="game-card">
           <div class="daily-head">
             <span class="corner-label label-game">毎日チャレンジ</span>
@@ -5986,7 +6000,36 @@ var d = kokugoMoshiRec();
 var runs = (typeof d.runs === "number") ? d.runs : 0;
 return { runs: runs, earnedYen: kokugoMoshiEarned(), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof d.last === "number" ? d.last : null), best: (typeof d.best === "number" ? d.best : null) };
 }
-function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned(); }
+/* 国語特訓（2026-12-15追加：文法20問・漢字の読み20問、各モード正解1問1円・通算10回まで。
+   記録は bunpo.html 側が kurumi-bunpo-v1 に保存） */
+function bunpoRec() {
+try { var d = JSON.parse(localStorage.getItem("kurumi-bunpo-v1") || "null"); if (d && typeof d === "object") return d; } catch (e) {}
+return {};
+}
+function bunpoEarned() { var d = bunpoRec(); return (typeof d.earnedYen === "number") ? d.earnedYen : 0; }
+function bunpoSnapshot() {
+var d = bunpoRec();
+function ms(m) { var x = (d[m] && typeof d[m] === "object") ? d[m] : {}; var runs = (typeof x.runs === "number") ? x.runs : 0;
+return { runs: runs, earnedYen: (typeof x.earnedYen === "number" ? x.earnedYen : 0), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof x.last === "number" ? x.last : null), best: (typeof x.best === "number" ? x.best : null) }; }
+return { earnedYen: bunpoEarned(), grammar: ms("grammar"), kanji: ms("kanji") };
+}
+/* 頻出漢字100字（2026-12-15追加：報酬なし。記録は kanji100.html 側が kurumi-kanji100-v1 に保存。
+   間違えた漢字・正しい読み・回数・クリア字数を同期スナップショットに載せる） */
+function kanji100Rec() {
+try { var d = JSON.parse(localStorage.getItem("kurumi-kanji100-v1") || "null"); if (d && typeof d === "object") return d; } catch (e) {}
+return {};
+}
+function kanji100Snapshot() {
+var d = kanji100Rec();
+var cleared = (d.cleared && typeof d.cleared === "object") ? Object.keys(d.cleared).length : 0;
+var ms = (d.mistakes && typeof d.mistakes === "object") ? d.mistakes : {};
+var mistakes = Object.keys(ms).map(function (w) { return { word: w, reading: ms[w].reading, count: ms[w].count, cleared: !!((d.cleared || {})[w]) }; });
+mistakes.sort(function (a, b) { return b.count - a.count; });
+var sets = {};
+for (var i = 0; i < 5; i++) { var x = (d.sets && d.sets[i]) || {}; sets[i + 1] = { runs: x.runs || 0, last: (typeof x.last === "number" ? x.last : null), best: (typeof x.best === "number" ? x.best : null) }; }
+return { cleared: cleared, total: 100, sets: sets, mistakes: mistakes, totalAttempts: d.totalAttempts || 0, totalCorrect: d.totalCorrect || 0 };
+}
+function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + bunpoEarned(); }
 function refreshTotal() {
 var el = $("total-yen");
 if (!el) return;
@@ -6040,6 +6083,10 @@ var ems = englishMoshiSnapshot();
 lines.push("英語模試直前対策：" + (ems.runs ? ems.runs + "回実施（最高 " + ems.best + "／50）" : "未実施") + "（ご褒美 " + ems.earnedYen + "円、あと" + ems.remainingRewardRuns + "回まで1問1円）");
 var kms = kokugoMoshiSnapshot();
 lines.push("国語模試直前対策：" + (kms.runs ? kms.runs + "回実施（最高 " + kms.best + "／50）" : "未実施") + "（ご褒美 " + kms.earnedYen + "円、あと" + kms.remainingRewardRuns + "回まで1問1円）");
+var bps = bunpoSnapshot();
+var k100 = kanji100Snapshot();
+lines.push("頻出漢字100字：クリア " + k100.cleared + "／100字" + (k100.mistakes.length ? "、間違い " + k100.mistakes.slice(0, 10).map(function (x) { return x.word + "（" + x.reading + "）×" + x.count; }).join("、") : ""));
+lines.push("国語特訓：文法" + (bps.grammar.runs ? bps.grammar.runs + "回実施（最高 " + bps.grammar.best + "／20）" : "未実施") + "・漢字の読み" + (bps.kanji.runs ? bps.kanji.runs + "回実施（最高 " + bps.kanji.best + "／20）" : "未実施") + "（ご褒美 " + bps.earnedYen + "円）");
 lines.push("本番模試：" + mp.join("、"));
 var pp = [];
 var pastRecFor26 = (typeof pastRec26 !== "undefined") ? pastRec26 : pastRec;
@@ -6171,10 +6218,12 @@ core.study = { date: studyDate, min: Math.floor(studySec / 60), sec: Math.floor(
 core.gameTime = { date: (typeof gameDate !== "undefined" ? gameDate : studyDate), min: Math.floor(((typeof gameSec === "number") ? gameSec : 0) / 60), sec: Math.floor((typeof gameSec === "number") ? gameSec : 0) };
 core.studyTimeMin = core.study.min;
 core.gameTimeMin = core.gameTime.min;
-core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0, moshitaisaku: moshitaisakuEarned(), englishMoshi: englishMoshiEarned(), kokugoMoshi: kokugoMoshiEarned() };
+core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0, moshitaisaku: moshitaisakuEarned(), englishMoshi: englishMoshiEarned(), kokugoMoshi: kokugoMoshiEarned(), bunpo: bunpoEarned() };
 core.moshitaisaku = moshitaisakuSnapshot();
 core.englishMoshi = englishMoshiSnapshot();
 core.kokugoMoshi = kokugoMoshiSnapshot();
+core.bunpo = bunpoSnapshot();
+core.kanji100 = kanji100Snapshot();
 core.game = (typeof gameSnapshot === "function") ? gameSnapshot() : null;
 if (core.game) { core.game.timeMin = core.gameTime.min; core.game.timeSec = core.gameTime.sec; core.game.studyTimeMin = core.study.min; }
 if (officialResults) {
@@ -20175,6 +20224,33 @@ var rec={};try{rec=JSON.parse(localStorage.getItem("kurumi-kokugo-moshi-v1")||"{
 var runs=(typeof rec.runs==="number")?rec.runs:0;var left=Math.max(0,10-runs);
 var earned=(typeof rec.earnedYen==="number")?rec.earnedYen:0;
 elx.textContent=left>0?("正解1問1円・1回最大50円（あと"+left+"回まで）"+(earned>0?"　獲得済み "+earned+"円":"")):("1問1円の回数は終了（獲得済み "+earned+"円）。練習は何回でもOK");
+}
+document.addEventListener("DOMContentLoaded",refresh);
+window.addEventListener("pageshow",refresh);
+})();
+</script>
+<script>
+(function(){
+function refresh(){
+var elx=document.getElementById("bp-status");if(!elx)return;
+var rec={};try{rec=JSON.parse(localStorage.getItem("kurumi-bunpo-v1")||"{}")||{};}catch(e){}
+function part(m,label){var d=(rec[m]&&typeof rec[m]==="object")?rec[m]:{};var runs=(typeof d.runs==="number")?d.runs:0;var left=Math.max(0,10-runs);
+return label+(left>0?(" あと"+left+"回まで1問1円"):" 1問1円終了")+(d.best!=null?("（最高 "+d.best+"／20）"):"");}
+var earned=(typeof rec.earnedYen==="number")?rec.earnedYen:0;
+elx.textContent=part("grammar","文法")+"　"+part("kanji","漢字")+(earned>0?("　獲得済み "+earned+"円"):"");
+}
+document.addEventListener("DOMContentLoaded",refresh);
+window.addEventListener("pageshow",refresh);
+})();
+</script>
+<script>
+(function(){
+function refresh(){
+var elx=document.getElementById("k100-status");if(!elx)return;
+var rec={};try{rec=JSON.parse(localStorage.getItem("kurumi-kanji100-v1")||"{}")||{};}catch(e){}
+var cleared=(rec.cleared&&typeof rec.cleared==="object")?Object.keys(rec.cleared).length:0;
+var ms=(rec.mistakes&&typeof rec.mistakes==="object")?Object.keys(rec.mistakes).length:0;
+elx.textContent="クリア "+cleared+"／100字"+(ms?("　間違えた字 "+ms+"字"):"");
 }
 document.addEventListener("DOMContentLoaded",refresh);
 window.addEventListener("pageshow",refresh);
