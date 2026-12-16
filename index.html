@@ -843,9 +843,9 @@
         </div>
 
         <div class="card card-mock" id="kokugo-moshi-card">
-          <span class="corner-label label-mock">国語模試直前対策</span>
-          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">模試形式50問（漢字・文法・小説・説明文・古文）</p>
-          <a class="btn btn-primary" href="kokugo-moshi.html" style="text-decoration:none">国語模試直前対策をはじめる</a>
+          <span class="corner-label label-mock">模試後徹底対策</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">模試で間違えた問題＋似た問題50問（漢字・小説・説明文・古文・資料）</p>
+          <a class="btn btn-primary" href="kokugo-moshi.html" style="text-decoration:none">模試後徹底対策をはじめる</a>
           <p class="note" id="km-status" style="margin-top:10px"></p>
         </div>
 
@@ -6165,7 +6165,7 @@ lines.push("模試事前対策：" + (mts.runs ? mts.runs + "回実施（最高 
 var ems = englishMoshiSnapshot();
 lines.push("英語模試直前対策：" + (ems.runs ? ems.runs + "回実施（最高 " + ems.best + "／50）" : "未実施") + "（ご褒美 " + ems.earnedYen + "円、あと" + ems.remainingRewardRuns + "回まで1問1円）");
 var kms = kokugoMoshiSnapshot();
-lines.push("国語模試直前対策：" + (kms.runs ? kms.runs + "回実施（最高 " + kms.best + "／50）" : "未実施") + "（ご褒美 " + kms.earnedYen + "円、あと" + kms.remainingRewardRuns + "回まで1問1円）");
+lines.push("模試後徹底対策：" + (kms.runs ? kms.runs + "回実施（最高 " + kms.best + "／50）" : "未実施") + "（ご褒美 " + kms.earnedYen + "円、あと" + kms.remainingRewardRuns + "回まで1問1円）");
 var mms = mathMoshiSnapshot();
 lines.push("数学模試直前対策：" + (mms.runs ? mms.runs + "回実施（最高 " + mms.best + "／50）" : "未実施") + "（ご褒美 " + mms.earnedYen + "円、あと" + mms.remainingRewardRuns + "回まで1問1円）");
 var bps = bunpoSnapshot();
