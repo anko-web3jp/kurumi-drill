@@ -597,6 +597,10 @@ function charSVG(type, answer){
               + '<text x="50" y="103" text-anchor="middle" font-size="14.5" font-weight="800" fill="#26305c" font-family="inherit">' + l2 + '</text>';
   } else {
     var fs = len <= 3 ? 21 : len <= 5 ? 17.5 : len <= 7 ? 14.5 : 12;
+    /* 全角文字は1文字＝約1em幅あるので、板（幅74）からはみ出さないよう縮める */
+    var wlen = 0;
+    for (var ci = 0; ci < answer.length; ci++) wlen += answer.charCodeAt(ci) > 0x2000 ? 1 : 0.55;
+    if (wlen > 0) fs = Math.min(fs, Math.floor(68 / wlen * 10) / 10);
     boardText = '<text x="50" y="96" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="#26305c" font-family="inherit">' + answer + '</text>';
   }
   return '<svg viewBox="0 0 100 132" aria-hidden="true"><g class="bob">'
