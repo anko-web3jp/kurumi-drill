@@ -254,6 +254,39 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
 function main(){return document.getElementById("main");}
 function loadRec(){try{var d=JSON.parse(localStorage.getItem(LS)||"null");if(d&&typeof d==="object")return d;}catch(e){}return {};}
 function saveRec(d){try{localStorage.setItem(LS,JSON.stringify(d));}catch(e){}}
+/* 間違い記録（math-moshi.htmlと同じ形式＋旧kind互換）。分野=出典作品。回答ごとに記録。 */
+function questionSummary(q){
+var s=("「"+(q.line||"")+"」"+(q.text||"")).replace(/\s+/g," ").trim();
+return s.length>70?s.slice(0,70)+"…":s;
+}
+function recordAnswer(q,ok){
+var rec=loadRec();
+if(!rec.mistakes||typeof rec.mistakes!=="object"||Array.isArray(rec.mistakes))rec.mistakes={};
+var key=q.src+"|"+q.text;
+var cur=rec.mistakes[key];
+var summary=questionSummary(q);
+if(!ok){
+if(!cur||typeof cur!=="object")cur={kind:q.src,field:q.src,group:q.src,question:summary,answer:q.answerText,count:0,cleared:false};
+cur.kind=q.src;cur.field=q.src;cur.group=q.src;cur.question=summary;cur.answer=q.answerText;
+cur.count=(typeof cur.count==="number"?cur.count:0)+1;cur.cleared=false;cur.at=new Date().toISOString();
+rec.mistakes[key]=cur;
+}else if(cur&&typeof cur==="object"&&!cur.cleared){
+cur.kind=q.src;cur.field=q.src;cur.group=q.src;cur.question=summary;cur.answer=q.answerText;
+cur.cleared=true;cur.at=new Date().toISOString();
+rec.mistakes[key]=cur;
+}
+rec.at=new Date().toISOString();
+saveRec(rec);
+}
+function fieldStatsText(){
+var order=[],stats={};
+state.results.forEach(function(r){
+var g=r.q.src||"その他";
+if(!stats[g]){stats[g]={correct:0,total:0};order.push(g);}
+stats[g].total++;if(r.ok)stats[g].correct++;
+});
+return order.map(function(g){return g+" "+stats[g].correct+"／"+stats[g].total;}).join("　・　");
+}
 var state=null;
 ENEMIES.forEach(function(en){var i=new Image();i.src=en.img;});
 var heroImg=new Image();heroImg.src="assets-kobun/hero.webp";
@@ -505,6 +538,7 @@ function answer(idx,box,panel){
   panel.classList.add("answered");
   var q=state.q,ok=(idx===q.ans),en=ENEMIES[state.floor-1];
   state.answered++;state.results.push({q:q,ok:ok,floor:state.floor});
+  recordAnswer(q,ok);
   var btns=box.children;
   for(var i=0;i<btns.length;i++){btns[i].disabled=true;
     if(i===q.ans)btns[i].classList.add("correct");
@@ -580,6 +614,7 @@ function showRevive(){
 function answerRevive(idx,box,panel){
   panel.classList.add("answered");
   var q=state.q,ok=(idx===q.ans);
+  recordAnswer(q,ok);
   var btns=box.children;
   for(var i=0;i<btns.length;i++){btns[i].disabled=true;
     if(i===q.ans)btns[i].classList.add("correct");
@@ -621,13 +656,8 @@ function showResult(clear){
   if(!rec.bestFloor||state.floor>rec.bestFloor)rec.bestFloor=state.floor;
   if(rec.best==null||state.correct>rec.best)rec.best=state.correct;
   rec.last={correct:state.correct,answered:state.answered,floor:state.floor,cleared:clear,hp:state.hp};
-  if(!rec.mistakes||typeof rec.mistakes!=="object")rec.mistakes={};
-  state.results.forEach(function(r){
-    var key=r.q.src+"|"+r.q.text;
-    if(r.ok){if(rec.mistakes[key])rec.mistakes[key].cleared=true;}
-    else{var cur=rec.mistakes[key]||{kind:r.q.src,question:r.q.text,answer:r.q.answerText,count:0,cleared:false};
-      cur.count=(cur.count||0)+1;cur.cleared=false;rec.mistakes[key]=cur;}
-  });
+  /* 間違いは回答ごとに recordAnswer で記録済み（ここで数え直すと二重になる） */
+  rec.at=new Date().toISOString();
   saveRec(rec);
   showScene(clear?"見事じゃ。現代へ帰るがよい、クーちゃん。":"また塔に来るがよい。古文を読んでからな。",clear?{hero:"win",enemy:"lose"}:{hero:"hurt"});
   if(clear){var e=document.getElementById("enemy");if(e)e.classList.add("down");}
@@ -642,6 +672,7 @@ function showResult(clear){
     var d=el("div");d.appendChild(el("b",null,s[0]));d.appendChild(el("span",null,s[1]));stats.appendChild(d);
   });
   panel.appendChild(stats);
+  var fs=el("p","note","分野別（出典）："+fieldStatsText());fs.style.whiteSpace="pre-line";panel.appendChild(fs);
   var missed=state.results.filter(function(r){return !r.ok;});
   if(missed.length){
     panel.appendChild(el("p","note","間違えた問題："));

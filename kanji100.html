@@ -53,9 +53,22 @@ function clearedCount(rec){return Object.keys(rec.cleared||{}).length;}
 function earnedCount(rec){return Math.min(100,Object.keys(rec.paid||{}).length);}
 function mistakeList(rec){
 var ms=rec.mistakes||{};var arr=[];
-Object.keys(ms).forEach(function(w){arr.push({word:w,reading:ms[w].reading,count:ms[w].count});});
+Object.keys(ms).forEach(function(w){var x=ms[w]||{};arr.push({word:w,reading:x.reading,count:x.count,cleared:(typeof x.cleared==="boolean")?x.cleared:!!((rec.cleared||{})[w])});});
 arr.sort(function(a,b){return b.count-a.count;});
 return arr;
+}
+function fieldStatsText(){
+var order=[],stats={};
+state.results.forEach(function(r){
+var g=r.q.field||"その他";
+if(!stats[g]){stats[g]={correct:0,total:0};order.push(g);}
+stats[g].total++;if(r.ok)stats[g].correct++;
+});
+return order.map(function(g){return g+" "+stats[g].correct+"／"+stats[g].total;}).join("　・　");
+}
+function appendFieldStats(m){
+var p=el("p","note","分野別："+fieldStatsText());
+p.style.whiteSpace="pre-line";m.appendChild(p);
 }
 var state=null;
 function showHome(){
@@ -79,7 +92,7 @@ var setPaid=ITEMS.slice(set*20,set*20+20).filter(function(it){return (rec.paid||
 m.appendChild(el("p","mode-note","クリア "+setCleared+"／20字　獲得 "+setPaid+"／20円"+(d.best!=null?("　前回 "+d.last+"／20・最高 "+d.best+"／20"):"")));
 })(s);
 }
-var ml=mistakeList(rec).filter(function(x){return !(rec.cleared||{})[x.word];});
+var ml=mistakeList(rec).filter(function(x){return !x.cleared;});
 if(ml.length){
 var rb=el("button","btn btn-primary","苦手だけ解き直す（"+ml.length+"字）");
 rb.onclick=function(){startRetry(ml.map(function(x){return x.word;}));};
@@ -139,12 +152,21 @@ rec.totalAttempts=(rec.totalAttempts||0)+1;
 var yen=0;
 if(ok){
 rec.cleared[q.word]=true;rec.totalCorrect=(rec.totalCorrect||0)+1;
+/* 克服管理：既存の間違い記録があれば克服済みにし、分野・問題・正解も補う（旧形式互換） */
+var mm0=rec.mistakes[q.word];
+if(mm0&&typeof mm0==="object"){
+mm0.field="漢字の読み・"+q.field;mm0.group=q.field;mm0.question=q.text;mm0.answer=q.reading;
+mm0.reading=q.reading;mm0.cleared=true;mm0.at=new Date().toISOString();
+rec.mistakes[q.word]=mm0;
+}
 if(!state.isRetry&&!rec.paid[q.word]){rec.paid[q.word]=true;yen=1;state.earnedThisRun++;}
 rec.earnedYen=earnedCount(rec);
 }
 else{
 var mm=rec.mistakes[q.word]||{reading:q.reading,count:0};
-mm.reading=q.reading;mm.count++;mm.lastAt=new Date().toISOString();
+mm.field="漢字の読み・"+q.field;mm.group=q.field;mm.question=q.text;mm.answer=q.reading;
+mm.reading=q.reading;mm.count=(typeof mm.count==="number"?mm.count:0)+1;mm.cleared=false;
+mm.lastAt=new Date().toISOString();mm.at=mm.lastAt;
 rec.mistakes[q.word]=mm;
 }
 rec.at=new Date().toISOString();
@@ -187,6 +209,7 @@ m.appendChild(el("p","note","解き直しは0円。獲得済み "+earnedCount(re
 }else{
 m.appendChild(el("p","note","今回のご褒美 "+state.earnedThisRun+"円。獲得済み "+earnedCount(rec)+"円／100円。累計お小遣いに加わりました。"));
 }
+appendFieldStats(m);
 var missed=state.results.filter(function(r){return !r.ok;});
 if(missed.length){
 m.appendChild(el("p","note","間違えた字："+missed.map(function(r){return r.q.word+"（"+r.q.reading+"）";}).join("、")));

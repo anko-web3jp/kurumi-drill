@@ -424,8 +424,10 @@
       <div><small>間違いを弾いた</small><span id="resultBlown">0</span></div>
       <div><small>最大コンボ</small>×<span id="resultCombo">0</span></div>
     </div>
+    <div class="review" id="resultFields"></div>
     <div class="review" id="reviewBox"></div>
     <button class="bigbtn" id="againBtn">↻ もう一回あそぶ</button>
+    <a href="index.html" style="display:block;margin-top:14px;color:#c7d2fe;font-weight:800;font-size:15px">ホームにもどる（同期はこちら）</a>
   </div>
 </div>
 
@@ -658,6 +660,47 @@ var SFX = {
 };
 function vibrate(ms){ if (navigator.vibrate) { try{ navigator.vibrate(ms); }catch(e){} } }
 
+/* ================= 間違い記録（同期用） =================
+   math-moshi.htmlと同じ形式（field/group/question/answer/count/cleared/at）を
+   kurumi-elevator-v1 に保存。1フロア=1問として判定：ミスなく正解を乗せたら克服、
+   ミス（間違いを乗せる／正解を弾く）があれば間違い回数+1。報酬は元々なし。 */
+var ELEV_LS = "kurumi-elevator-v1";
+function elevLoadRec(){ try{ var d=JSON.parse(localStorage.getItem(ELEV_LS)||"null"); if(d&&typeof d==="object")return d; }catch(e){} return {}; }
+function elevSaveRec(d){ try{ localStorage.setItem(ELEV_LS,JSON.stringify(d)); }catch(e){} }
+function elevRecordFloor(){
+  if(!G || !G.current || G.floorRecorded) return;
+  G.floorRecorded = true;
+  var q = G.current;
+  var ok = G.floorCorrectBoarded && !G.floorMissed;
+  G.floorResults.push({ subject:q[0], ok:ok });
+  var rec = elevLoadRec();
+  if(!rec.mistakes || typeof rec.mistakes!=="object" || Array.isArray(rec.mistakes)) rec.mistakes = {};
+  var summary = String(q[1]||"").replace(/\s+/g," ").trim();
+  if(summary.length>70) summary = summary.slice(0,70)+"…";
+  var key = q[0]+"|"+summary+"|"+q[2];
+  var cur = rec.mistakes[key];
+  if(!ok){
+    if(!cur || typeof cur!=="object") cur = {field:q[0],group:q[0],question:summary,answer:q[2],count:0,cleared:false};
+    cur.field=q[0]; cur.group=q[0]; cur.question=summary; cur.answer=q[2];
+    cur.count=(typeof cur.count==="number"?cur.count:0)+1; cur.cleared=false; cur.at=new Date().toISOString();
+    rec.mistakes[key]=cur;
+  }else if(cur && typeof cur==="object" && !cur.cleared){
+    cur.field=q[0]; cur.group=q[0]; cur.question=summary; cur.answer=q[2];
+    cur.cleared=true; cur.at=new Date().toISOString();
+    rec.mistakes[key]=cur;
+  }
+  rec.at = new Date().toISOString();
+  elevSaveRec(rec);
+}
+function elevFieldStatsText(){
+  var order=[], stats={};
+  (G.floorResults||[]).forEach(function(r){
+    if(!stats[r.subject]){ stats[r.subject]={correct:0,total:0}; order.push(r.subject); }
+    stats[r.subject].total++; if(r.ok) stats[r.subject].correct++;
+  });
+  return order.map(function(g){ return g+" "+stats[g].correct+"／"+stats[g].total; }).join("　・　");
+}
+
 /* ================= ゲーム状態 ================= */
 var TOTAL_FLOORS = 10;
 var THRESHOLD = 30.5;      /* これより左で乗車 */
@@ -679,7 +722,8 @@ function newGame(){
     passengers: 0,
     queue: shuffle(QUESTIONS.slice()).slice(0, TOTAL_FLOORS),
     current: null,           /* 現在の問題 */
-    floorMissed: false, floorCorrectBoarded: false,
+    floorMissed: false, floorCorrectBoarded: false, floorRecorded: false,
+    floorResults: [], resultRecorded: false,
     review: [],
     spawnPlan: [], floorStart: 0,
     doorClosedUntil: 0, slamReadyAt: 0,
@@ -736,6 +780,7 @@ function startFloor(){
   G.chars = [];
   G.floorMissed = false;
   G.floorCorrectBoarded = false;
+  G.floorRecorded = false;
   var q = G.queue[TOTAL_FLOORS - G.floor];
   G.current = q;
   var tag = document.getElementById("qTag");
@@ -779,6 +824,7 @@ function floorResolved(){
       && G.chars.every(function(c){ return c.state !== "walking"; });
 }
 function endFloor(){
+  elevRecordFloor();
   if (G.hearts <= 0) return gameOver();
   if (G.floorCorrectBoarded && !G.floorMissed){
     G.score += 50;
@@ -807,6 +853,18 @@ function endFloor(){
   }, 650);
 }
 function gameOver(){
+  elevRecordFloor();
+  if(!G.resultRecorded){
+    G.resultRecorded = true;
+    var rec = elevLoadRec();
+    var cleared0 = G.floor <= 1 && G.hearts > 0;
+    rec.plays = (typeof rec.plays==="number"?rec.plays:0)+1;
+    rec.clears = (typeof rec.clears==="number"?rec.clears:0)+(cleared0?1:0);
+    if(typeof rec.best!=="number" || G.score>rec.best) rec.best = G.score;
+    rec.last = { score:G.score, floor:G.floor, cleared:cleared0, boardedCorrect:G.boardedCorrect, blownWrong:G.blownWrong };
+    rec.at = new Date().toISOString();
+    elevSaveRec(rec);
+  }
   G.state = "over";
   slamBtn.disabled = true;
   scene.classList.add("door-closed");
@@ -824,6 +882,11 @@ function gameOver(){
   else rank = "🌱 まずは正解を見分ける練習から！";
   document.getElementById("resultRank").textContent = rank;
 
+  var fbox = document.getElementById("resultFields");
+  if(fbox){
+    var fst = elevFieldStatsText();
+    fbox.innerHTML = fst ? ("<h2>分野別（ミスなく正解を乗せた階）</h2><div class=\"item\">" + fst + "</div>") : "";
+  }
   var box = document.getElementById("reviewBox");
   if (G.review.length === 0){
     box.innerHTML = '<div class="perfect-note">間違えた問題はなし！完璧だったね✨</div>';
@@ -919,6 +982,7 @@ function blowChar(c){
 function checkFloorEnd(){
   if (G.state !== "playing") return;
   if (G.hearts <= 0){
+    elevRecordFloor();
     G.state = "transition";
     slamBtn.disabled = true;
     setTimeout(gameOver, 1000);

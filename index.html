@@ -1075,6 +1075,7 @@
             <tbody id="r-breakdown"></tbody>
           </table>
           <p class="hint-count hidden" id="r-hint"></p>
+          <p class="note" id="r-fields" style="white-space:pre-line"></p>
           <div class="sum-miss">
             <h3>まちがえた問題（教科・分野）<span class="sum-miss-count" id="r-miss-count"></span></h3>
             <ul class="miss-brief" id="r-miss-brief"></ul>
@@ -1115,6 +1116,7 @@
             <p class="papa-msg" id="b-noclear-msg" style="font-size:17px"></p>
           </div>
           <p class="hint-count hidden" id="b-hint"></p>
+          <p class="note" id="b-fields" style="white-space:pre-line"></p>
           <div class="sum-miss">
             <h3>まちがえた問題<span class="sum-miss-count" id="b-miss-count"></span></h3>
             <ul class="miss-brief" id="b-miss-brief"></ul>
@@ -1244,6 +1246,7 @@
             <p class="reward-msg" id="e-reward-msg"></p>
             <p class="reward-sub" id="e-reward-sub"></p>
           </div>
+          <p class="note" id="e-fields" style="white-space:pre-line"></p>
           <div class="sum-miss">
             <h3>まちがえた問題<span class="sum-miss-count" id="e-miss-count"></span></h3>
             <ul class="miss-brief" id="e-miss-brief"></ul>
@@ -1302,6 +1305,7 @@
             <p class="reward-msg">1000円ゲット！</p>
             <p class="reward-sub">累計お小遣いに加わりました。</p>
           </div>
+          <p class="note" id="or-fields" style="white-space:pre-line"></p>
           <div class="hidden" id="or-miss-wrap">
             <div class="sum-miss">
               <h3 id="or-miss-title">まちがえた問題</h3>
@@ -1506,6 +1510,7 @@
             <thead><tr><th>教科</th><th class="num">出題</th><th class="num">正解</th><th class="num">正答率</th></tr></thead>
             <tbody id="pdr-breakdown"></tbody>
           </table>
+          <p class="note" id="pdr-fields" style="white-space:pre-line"></p>
           <div class="sum-miss">
             <h3>まちがえた問題<span class="sum-miss-count" id="pdr-miss-count"></span></h3>
             <ul class="miss-brief" id="pdr-miss-brief"></ul>
@@ -1578,6 +1583,7 @@
             <p class="reward-msg" id="pe-reward-msg"></p>
             <p class="reward-sub" id="pe-reward-sub"></p>
           </div>
+          <p class="note" id="pe-fields" style="white-space:pre-line"></p>
           <div class="sum-miss">
             <h3>まちがえた問題<span class="sum-miss-count" id="pe-miss-count"></span></h3>
             <ul class="miss-brief" id="pe-miss-brief"></ul>
@@ -5286,7 +5292,7 @@ loadDaily();
    再出題で正解したら次の間隔へ進み、2回正解したら卒業。間違えたら間隔を最初（2日後）に戻す。
    期限が来た問題は、今日の20問に最大4問まで混ぜる（合計20問・1問2円・最大40円は変えない）。 */
 var REVIEW_KEY = "kuuchan-review-v1";
-var reviewStore = { entries: [] };  // entries: { id, q（準備済みの問題オブジェクト）, stage, due }
+var reviewStore = { entries: [], mistakes: {} };  // entries: { id, q（準備済みの問題オブジェクト）, stage, due } / mistakes: 今日の20問・れんしゅう・お小遣い稼ぎの間違い記録
 function saveReview() {
   try { localStorage.setItem(REVIEW_KEY, JSON.stringify(reviewStore)); } catch (e) { /* 保存できない環境では、その場限りで動作する */ }
 }
@@ -5295,6 +5301,7 @@ function loadReview() {
     var raw = localStorage.getItem(REVIEW_KEY);
     if (!raw) return;
     var d = JSON.parse(raw);
+    if (d && d.mistakes && typeof d.mistakes === "object" && !Array.isArray(d.mistakes)) reviewStore.mistakes = d.mistakes;
     if (d && Array.isArray(d.entries)) {
       reviewStore.entries = d.entries.filter(function (e) {
         return e && e.id && e.q && e.q.choices && e.q.choices.length === 4 && typeof e.q.a === "number" && typeof e.due === "string";
@@ -5321,7 +5328,8 @@ function reviewSummary() {
     var k = e.q.s + "/" + e.q.f;
     fields[k] = (fields[k] || 0) + 1;
   });
-  return { pending: reviewStore.entries.length, due: due, fields: fields };
+  var ms = mistakesSnapshotFrom(reviewStore.mistakes);
+  return { pending: reviewStore.entries.length, due: due, fields: fields, mistakes: ms.mistakes, fieldMistakes: ms.fieldMistakes };
 }
 function storedReviewQ(q) {
   return { s: q.s, f: q.f, p: q.p || null, script: q.script || null, q: q.q, choices: q.choices.slice(), a: q.a, good: q.good, bad: q.bad, base: q.base };
@@ -5674,6 +5682,7 @@ var q = state.list[state.idx];
 var ok = (i === q.a);
 if (ok) earnPlayCredit(1);
 state.results.push({ q: q, picked: i, ok: ok, hint: !!state.hintUsed});
+try { recordPreparedMistake(reviewStore, q, ok, state.bonusCat ? "お小遣い稼ぎ" : (state.sessionDaily ? "今日の20問" : (state.missRetry ? "間違えた問題のふり返り" : "教科別れんしゅう"))); saveReview(); } catch (e) {}
 $("btn-hint").disabled = true;
 var buttons = $("q-choices").querySelectorAll(".choice");
 buttons.forEach(function (b, bi) {
@@ -5805,6 +5814,7 @@ tr.children[2].textContent = c;
 tr.children[3].textContent = rs.length? Math.round(c / rs.length * 100) + "%": "―";
 tb.appendChild(tr);
 });
+setFieldStats("r-fields", disp.map(function (r) { return { field: subjFieldOf(r.q).field, ok: r.ok }; }));
 // ヒントを使った問題の数（結果カードに表示する）
 var hintCnt = disp.filter(function (r) { return r.hint;}).length;
 var hintEl = $("r-hint");
@@ -5910,6 +5920,7 @@ nbox.classList.remove("hidden");
 $("b-noclear-msg").textContent = "クリアまであと " + (total - correct) + " 問。解説を読んで、同じセットにもう一度挑戦しよう。何回でも挑戦できます。";
 $("b-msg").textContent = correct / total >= 0.8 ? "おしい！ あと少しでクリアです。" : "解説を読んでから再挑戦しよう。";
 }
+setFieldStats("b-fields", state.results.map(function (r) { return { field: subjFieldOf(r.q).field, ok: r.ok }; }));
 var hintCnt = state.results.filter(function (r) { return r.hint; }).length;
 var hintEl = $("b-hint");
 if (hintCnt) {
@@ -6036,14 +6047,55 @@ function moshitaisakuEarned() { var d = moshitaisakuRec(); return (typeof d.earn
 function moshitaisakuSnapshot() {
 var d = moshitaisakuRec();
 var runs = (typeof d.runs === "number") ? d.runs : 0;
-return { runs: runs, earnedYen: moshitaisakuEarned(), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof d.last === "number" ? d.last : null), best: (typeof d.best === "number" ? d.best : null) };
+var ms = moshiMistakesSnapshot(d);
+return { runs: runs, earnedYen: moshitaisakuEarned(), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof d.last === "number" ? d.last : null), best: (typeof d.best === "number" ? d.best : null), mistakes: ms.mistakes, fieldMistakes: ms.fieldMistakes };
 }
 /* 英語模試直前対策（2026-12-14追加：文法・単語50問、模試事前対策と同じく正解1問1円・通算10回まで。
    記録は english-moshi.html 側が kurumi-english-moshi-v1 に保存） */
 
-function moshiMistakesSnapshot(d) {
-var mm = (d.mistakes && typeof d.mistakes === "object" && !Array.isArray(d.mistakes)) ? d.mistakes : {};
-var mistakes = Object.keys(mm).map(function (k) { var x = mm[k] || {}; return { field: x.field || "その他", group: x.group || x.field || "その他", question: x.question || "", answer: x.answer || "", count: (typeof x.count === "number" ? x.count : 0), cleared: !!x.cleared, at: x.at || null }; });
+/* ---------- 間違い記録（全バンク共通。math-moshi.html と同じ形式） ----------
+   mistakes: { "分野|問題要約|正解": {field, group, question, answer, count, cleared, at, bank} }
+   間違えたら count+1・cleared=false、同じ問題に正解したら cleared=true（記録は消さない）。
+   保存先は各バンクの既存レコード内の mistakes フィールド（localStorageキーは従来どおり）。
+   生成問題で際限なく増えないよう、1バンク400件で古い克服済みから間引く。 */
+function mistakeSummaryText(s) { var t = String(s == null ? "" : s).replace(/\s+/g, " ").trim(); return t.length > 70 ? t.slice(0, 70) + "…" : t; }
+function pruneMistakes(mm) {
+var keys = Object.keys(mm);
+if (keys.length <= 400) return;
+keys.sort(function (a, b) { var x = mm[a] || {}, y = mm[b] || {};
+if (!!x.cleared !== !!y.cleared) return x.cleared ? -1 : 1;
+if ((x.count || 0) !== (y.count || 0)) return (x.count || 0) - (y.count || 0);
+return String(x.at || "").localeCompare(String(y.at || "")); });
+for (var i = 0; i < keys.length - 400; i++) delete mm[keys[i]];
+}
+function recordMistakeInto(mm, field, group, question, answer, ok, bank) {
+if (!mm || typeof mm !== "object" || Array.isArray(mm)) mm = {};
+field = field || "その他"; group = group || field;
+var summary = mistakeSummaryText(question);
+var ans = mistakeSummaryText(answer);
+var key = field + "|" + summary + "|" + ans;
+var cur = mm[key];
+if (!ok) {
+if (!cur || typeof cur !== "object") cur = { field: field, group: group, question: summary, answer: ans, count: 0, cleared: false };
+cur.field = field; cur.group = group; cur.question = summary; cur.answer = ans;
+cur.count = (typeof cur.count === "number" ? cur.count : 0) + 1; cur.cleared = false; cur.at = new Date().toISOString();
+if (bank) cur.bank = bank;
+mm[key] = cur;
+pruneMistakes(mm);
+} else if (cur && typeof cur === "object" && !cur.cleared) {
+cur.cleared = true; cur.at = new Date().toISOString(); if (bank) cur.bank = bank; mm[key] = cur;
+}
+return mm;
+}
+function recordMistake(holder, field, group, question, answer, ok, bank) {
+if (!holder || typeof holder !== "object") return;
+holder.mistakes = recordMistakeInto(holder.mistakes, field, group, question, answer, ok, bank);
+}
+function subjFieldOf(q) { var sn = (SUBJECTS[q.s] || {}).name || q.s || "その他"; return { field: sn + "・" + (q.f || "その他"), group: sn }; }
+function recordPreparedMistake(holder, q, ok, bank) { var sf = subjFieldOf(q); recordMistake(holder, sf.field, sf.group, q.q, q.choices[q.a], ok, bank); }
+function mistakesSnapshotFrom(mm) {
+var src = (mm && typeof mm === "object" && !Array.isArray(mm)) ? mm : {};
+var mistakes = Object.keys(src).map(function (k) { var x = src[k] || {}; var e = { field: x.field || "その他", group: x.group || x.field || "その他", question: x.question || "", answer: x.answer || "", count: (typeof x.count === "number" ? x.count : 0), cleared: !!x.cleared, at: x.at || null }; if (x.bank) e.bank = x.bank; return e; });
 mistakes.sort(function (a, b) { return (b.count - a.count) || String(a.field).localeCompare(String(b.field), "ja"); });
 var byGroup = {};
 mistakes.forEach(function (x) {
@@ -6056,11 +6108,75 @@ var fieldMistakes = Object.keys(byGroup).map(function (k) { return byGroup[k]; }
 fieldMistakes.sort(function (a, b) { return (b.unclearedCount - a.unclearedCount) || (b.count - a.count) || String(a.field).localeCompare(String(b.field), "ja"); });
 return { mistakes: mistakes, fieldMistakes: fieldMistakes };
 }
-function moshiMistakesReportText(snap) {
+function combinedMistakesSnapshot(list) {
+var merged = {};
+(list || []).forEach(function (mm) {
+if (!mm || typeof mm !== "object" || Array.isArray(mm)) return;
+Object.keys(mm).forEach(function (k) {
+var x = mm[k] || {};
+var key = (x.field || "その他") + "|" + (x.question || "") + "|" + (x.answer || "");
+var cur = merged[key];
+if (!cur) {
+merged[key] = { field: x.field || "その他", group: x.group || x.field || "その他", question: x.question || "", answer: x.answer || "", count: (typeof x.count === "number" ? x.count : 0), cleared: !!x.cleared, at: x.at || null, bank: x.bank };
+} else {
+cur.count += (typeof x.count === "number" ? x.count : 0);
+cur.cleared = cur.cleared && !!x.cleared;
+if (String(x.at || "") > String(cur.at || "")) cur.at = x.at || cur.at;
+}
+});
+});
+return mistakesSnapshotFrom(merged);
+}
+function mistakesSnapshotFiltered(mm, bank) {
+var sub = {};
+if (mm && typeof mm === "object" && !Array.isArray(mm)) {
+Object.keys(mm).forEach(function (k) { if (mm[k] && mm[k].bank === bank) sub[k] = mm[k]; });
+}
+return mistakesSnapshotFrom(sub);
+}
+function fieldStatsTextFrom(pairs) {
+var order = [], stats = {};
+(pairs || []).forEach(function (p) {
+if (!p || !p.field) return;
+if (!stats[p.field]) { stats[p.field] = { correct: 0, total: 0 }; order.push(p.field); }
+stats[p.field].total++;
+if (p.ok) stats[p.field].correct++;
+});
+return order.map(function (f) { return f + " " + stats[f].correct + "／" + stats[f].total; }).join("　・　");
+}
+function setFieldStats(id, pairs) {
+var elx = $(id);
+if (!elx) return;
+var t = fieldStatsTextFrom(pairs);
+elx.textContent = t ? ("分野別：" + t) : "";
+}
+function moshiMistakesSnapshot(d) { return mistakesSnapshotFrom(d ? d.mistakes : null); }
+function moshiMistakesReportText(snap, limit) {
 if (!snap || !snap.mistakes || !snap.mistakes.length) return "";
-var fields = snap.fieldMistakes.map(function (x) { return x.field + "×" + x.count + (x.unclearedCount !== x.count ? "（未克服" + x.unclearedCount + "）" : ""); }).join("、");
-var main = snap.mistakes.slice(0, 10).map(function (x) { return "［" + x.field + "］" + x.question + "→" + x.answer + "×" + x.count + (x.cleared ? "（克服済み）" : ""); }).join("、");
+var lim = (typeof limit === "number" && limit > 0) ? limit : 10;
+var fm = snap.fieldMistakes || [];
+var fields = fm.slice(0, 8).map(function (x) { return x.field + "×" + x.count + (x.unclearedCount !== x.count ? "（未克服" + x.unclearedCount + "）" : ""); }).join("、") + (fm.length > 8 ? "、他" + (fm.length - 8) + "分野" : "");
+var main = snap.mistakes.slice(0, lim).map(function (x) { return "［" + (x.field || "その他") + "］" + x.question + "→" + x.answer + "×" + x.count + (x.cleared ? "（克服済み）" : ""); }).join("、");
 return "、分野別間違い " + fields + "、主な間違い " + main;
+}
+/* サブページ（bunpo/kanji100/chishiki/keigo/kobun/elevator）共通：正規化済み mistakes 配列から分野別集計を作る。
+   形式は moshiMistakesSnapshot の fieldMistakes と同じ。報告文は moshiMistakesReportText を共用（主な間違いは上位10件）。 */
+function fieldMistakesFrom(mistakes) {
+var byGroup = {};
+mistakes.forEach(function (x) {
+var g = x.group || x.field || "その他";
+if (!byGroup[g]) byGroup[g] = { field: g, count: 0, questions: 0, unclearedCount: 0, unclearedQuestions: 0 };
+byGroup[g].count += x.count;
+byGroup[g].questions++;
+if (!x.cleared) { byGroup[g].unclearedCount += x.count; byGroup[g].unclearedQuestions++; }
+});
+var arr = Object.keys(byGroup).map(function (k) { return byGroup[k]; });
+arr.sort(function (a, b) { return (b.unclearedCount - a.unclearedCount) || (b.count - a.count) || String(a.field).localeCompare(String(b.field), "ja"); });
+return arr;
+}
+function sortMistakes(mistakes) {
+mistakes.sort(function (a, b) { return (b.count - a.count) || String(a.field).localeCompare(String(b.field), "ja"); });
+return mistakes;
 }
 function englishMoshiRec() {
 try { var d = JSON.parse(localStorage.getItem("kurumi-english-moshi-v1") || "null"); if (d && typeof d === "object") return d; } catch (e) {}
@@ -6109,7 +6225,8 @@ function bunpoSnapshot() {
 var d = bunpoRec();
 function ms(m) { var x = (d[m] && typeof d[m] === "object") ? d[m] : {}; var runs = (typeof x.runs === "number") ? x.runs : 0;
 return { runs: runs, earnedYen: (typeof x.earnedYen === "number" ? x.earnedYen : 0), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof x.last === "number" ? x.last : null), best: (typeof x.best === "number" ? x.best : null) }; }
-return { earnedYen: bunpoEarned(), grammar: ms("grammar"), kanji: ms("kanji") };
+var bms = moshiMistakesSnapshot(d);
+return { earnedYen: bunpoEarned(), grammar: ms("grammar"), kanji: ms("kanji"), mistakes: bms.mistakes, fieldMistakes: bms.fieldMistakes };
 }
 /* 頻出漢字100字（2026-12-15追加、同日報酬追加：通常セットで正解した字ごとに1円、同じ字は1回だけ、最大100円。
    間違いの解き直しは0円。記録は kanji100.html 側が kurumi-kanji100-v1 に保存（paid=報酬済みの字）。
@@ -6123,11 +6240,11 @@ function kanji100Snapshot() {
 var d = kanji100Rec();
 var cleared = (d.cleared && typeof d.cleared === "object") ? Object.keys(d.cleared).length : 0;
 var ms = (d.mistakes && typeof d.mistakes === "object") ? d.mistakes : {};
-var mistakes = Object.keys(ms).map(function (w) { return { word: w, reading: ms[w].reading, count: ms[w].count, cleared: !!((d.cleared || {})[w]) }; });
-mistakes.sort(function (a, b) { return b.count - a.count; });
+var mistakes = Object.keys(ms).map(function (w) { var x = ms[w] || {}; return { word: w, reading: x.reading, field: x.field || "漢字の読み", group: x.group || "漢字の読み", question: x.question || (w + "の読み"), answer: x.answer || x.reading || "", count: (typeof x.count === "number" ? x.count : 0), cleared: (typeof x.cleared === "boolean" ? x.cleared : !!((d.cleared || {})[w])), at: x.at || x.lastAt || null }; });
+sortMistakes(mistakes);
 var sets = {};
 for (var i = 0; i < 5; i++) { var x = (d.sets && d.sets[i]) || {}; sets[i + 1] = { runs: x.runs || 0, last: (typeof x.last === "number" ? x.last : null), best: (typeof x.best === "number" ? x.best : null) }; }
-return { cleared: cleared, total: 100, earnedYen: kanji100Earned(), sets: sets, mistakes: mistakes, totalAttempts: d.totalAttempts || 0, totalCorrect: d.totalCorrect || 0 };
+return { cleared: cleared, total: 100, earnedYen: kanji100Earned(), sets: sets, mistakes: mistakes, fieldMistakes: fieldMistakesFrom(mistakes), totalAttempts: d.totalAttempts || 0, totalCorrect: d.totalCorrect || 0 };
 }
 /* 国語知識系特訓（2026-12-15追加：四字熟語・古文単語・敬語 各20問、各分野正解1問1円・通算10回まで。
    記録は chishiki.html 側が kurumi-chishiki-v1 に保存。間違い記録も同期スナップショットに載せる） */
@@ -6141,9 +6258,10 @@ var d = chishikiRec();
 function ms(m) { var x = (d[m] && typeof d[m] === "object") ? d[m] : {}; var runs = (typeof x.runs === "number") ? x.runs : 0;
 return { runs: runs, earnedYen: (typeof x.earnedYen === "number" ? x.earnedYen : 0), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof x.last === "number" ? x.last : null), best: (typeof x.best === "number" ? x.best : null) }; }
 var mm = (d.mistakes && typeof d.mistakes === "object") ? d.mistakes : {};
-var mistakes = Object.keys(mm).map(function (k) { var x = mm[k] || {}; return { mode: x.mode, field: x.field, question: x.question, answer: x.answer, count: x.count || 0, cleared: !!x.cleared }; });
-mistakes.sort(function (a, b) { return b.count - a.count; });
-return { earnedYen: chishikiEarned(), yoji: ms("yoji"), kobun: ms("kobun"), keigo: ms("keigo"), mistakes: mistakes };
+var modeLabels = { yoji: "四字熟語", kobun: "古文単語", keigo: "敬語" };
+var mistakes = Object.keys(mm).map(function (k) { var x = mm[k] || {}; var group = x.group || modeLabels[x.mode] || "その他"; var field = x.field || group; if (field.indexOf("・") < 0 && field !== group) field = group + "・" + field; return { mode: x.mode, field: field, group: group, question: x.question || "", answer: x.answer || "", count: (typeof x.count === "number" ? x.count : 0), cleared: !!x.cleared, at: x.at || null }; });
+sortMistakes(mistakes);
+return { earnedYen: chishikiEarned(), yoji: ms("yoji"), kobun: ms("kobun"), keigo: ms("keigo"), mistakes: mistakes, fieldMistakes: fieldMistakesFrom(mistakes) };
 }
 /* ママに敬語ゲーム（2026-12-15追加：敬語3択18問、報酬なし。
    記録は keigo-game.html 側が kurumi-keigo-game-v1 に保存。間違い記録も同期スナップショットに載せる） */
@@ -6154,9 +6272,9 @@ return {};
 function keigoGameSnapshot() {
 var d = keigoGameRec();
 var mm = (d.mistakes && typeof d.mistakes === "object") ? d.mistakes : {};
-var mistakes = Object.keys(mm).map(function (k) { var x = mm[k] || {}; return { kind: x.kind, question: x.question, answer: x.answer, count: x.count || 0, cleared: !!x.cleared }; });
-mistakes.sort(function (a, b) { return b.count - a.count; });
-return { plays: d.plays || 0, clears: d.clears || 0, best: (typeof d.best === "number" ? d.best : null), last: d.last || null, mistakes: mistakes };
+var mistakes = Object.keys(mm).map(function (k) { var x = mm[k] || {}; var field = x.field || (x.kind === "id" ? "何敬語？" : "ママへの返し方"); return { kind: x.kind, field: field, group: x.group || field, question: x.question || "", answer: x.answer || "", count: (typeof x.count === "number" ? x.count : 0), cleared: !!x.cleared, at: x.at || null }; });
+sortMistakes(mistakes);
+return { plays: d.plays || 0, clears: d.clears || 0, best: (typeof d.best === "number" ? d.best : null), last: d.last || null, mistakes: mistakes, fieldMistakes: fieldMistakesFrom(mistakes) };
 }
 /* 古文塔バトル（2026-12-15追加：全10階、各階3問・ラスボスあんこ5問、報酬なし。
    記録は kobun-game.html 側が kurumi-kobun-game-v1 に保存。間違い記録も同期スナップショットに載せる） */
@@ -6167,9 +6285,19 @@ return {};
 function kobunGameSnapshot() {
 var d = kobunGameRec();
 var mm = (d.mistakes && typeof d.mistakes === "object") ? d.mistakes : {};
-var mistakes = Object.keys(mm).map(function (k) { var x = mm[k] || {}; return { kind: x.kind, question: x.question, answer: x.answer, count: x.count || 0, cleared: !!x.cleared }; });
-mistakes.sort(function (a, b) { return b.count - a.count; });
-return { plays: d.plays || 0, clears: d.clears || 0, bestFloor: d.bestFloor || 0, best: (typeof d.best === "number" ? d.best : null), last: d.last || null, mistakes: mistakes };
+var mistakes = Object.keys(mm).map(function (k) { var x = mm[k] || {}; var field = x.field || x.kind || "古文"; return { kind: x.kind, field: field, group: x.group || field, question: x.question || "", answer: x.answer || "", count: (typeof x.count === "number" ? x.count : 0), cleared: !!x.cleared, at: x.at || null }; });
+sortMistakes(mistakes);
+return { plays: d.plays || 0, clears: d.clears || 0, bestFloor: d.bestFloor || 0, best: (typeof d.best === "number" ? d.best : null), last: d.last || null, mistakes: mistakes, fieldMistakes: fieldMistakesFrom(mistakes) };
+}
+/* 正解エレベーター（elevator.html、報酬なし。記録は kurumi-elevator-v1。間違い記録を同期に載せる） */
+function elevatorRec() {
+try { var d = JSON.parse(localStorage.getItem("kurumi-elevator-v1") || "null"); if (d && typeof d === "object") return d; } catch (e) {}
+return {};
+}
+function elevatorSnapshot() {
+var d = elevatorRec();
+var ms = moshiMistakesSnapshot(d);
+return { plays: d.plays || 0, clears: d.clears || 0, best: (typeof d.best === "number" ? d.best : null), last: d.last || null, mistakes: ms.mistakes, fieldMistakes: ms.fieldMistakes };
 }
 function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + mathMoshiEarned() + bunpoEarned() + kanji100Earned() + chishikiEarned(); }
 function refreshTotal() {
@@ -6204,6 +6332,10 @@ lines.push("今日の20問：" + c + "問正解（ご褒美 " + todayYen() + "�
 lines.push("今日の20問：まだやっていません");
 }
 try {
+var rvSnapR = mistakesSnapshotFrom((typeof reviewStore !== "undefined" && reviewStore) ? reviewStore.mistakes : null);
+if (rvSnapR.mistakes.length) lines.push("間違い記録（今日の20問・れんしゅう・お小遣い稼ぎ）" + moshiMistakesReportText(rvSnapR, 5).replace(/^、/, "："));
+} catch (e) {}
+try {
 var stSecR = (typeof studySec === "number") ? studySec : 0;
 var gmSecR = (typeof gameSec === "number") ? gameSec : 0;
 var fmtTR = (typeof fmtStudyTime === "function") ? fmtStudyTime : function (x) { return Math.floor(x / 60) + "分"; };
@@ -6214,13 +6346,13 @@ var total = currentTotalYen();
 var last = loadLastReportTotal();
 var diff = (last === null) ? "" : "（前回報告から" + (total - last >= 0 ? "+" : "") + (total - last) + "円）";
 lines.push("累計お小遣い：" + total + "円" + diff);
-lines.push("お小遣い稼ぎコーナー：" + (bonusEarned() + kanjiSolvedCount()) + "円（チャレンジ " + bonusEarned() + "円＋漢字の読み " + kanjiSolvedCount() + "円）");
+lines.push("お小遣い稼ぎコーナー：" + (bonusEarned() + kanjiSolvedCount()) + "円（チャレンジ " + bonusEarned() + "円＋漢字の読み " + kanjiSolvedCount() + "円）" + (function () { try { var kjt = moshiMistakesReportText(mistakesSnapshotFrom((typeof kjStore !== "undefined" && kjStore) ? kjStore.mistakes : null), 5); return kjt ? "（漢字の読み" + kjt + "）" : ""; } catch (e) { return ""; } })());
 var mp = [];
 MOCK_SUBJECTS.forEach(function (s) { var r = mockRec[s]; mp.push(SUBJECTS[s].name + (r.attempts ? " ベスト" + r.best + "点" : " 未受験")); });
-lines.push("鬼連チャン：" + (oniCleared ? "クリア済み（1,000円）" : "未クリア（最高 " + oniBest + " 問連続正解）"));
+lines.push("鬼連チャン：" + (oniCleared ? "クリア済み（1,000円）" : "未クリア（最高 " + oniBest + " 問連続正解）") + moshiMistakesReportText(mistakesSnapshotFrom((typeof oniMistakes !== "undefined") ? oniMistakes : null), 5));
 lines.push("本番模試のご褒美：" + mockTotalEarned() + "円");
 var mts = moshitaisakuSnapshot();
-lines.push("模試事前対策：" + (mts.runs ? mts.runs + "回実施（最高 " + mts.best + "／50）" : "未実施") + "（ご褒美 " + mts.earnedYen + "円、あと" + mts.remainingRewardRuns + "回まで1問1円）");
+lines.push("模試事前対策：" + (mts.runs ? mts.runs + "回実施（最高 " + mts.best + "／50）" : "未実施") + "（ご褒美 " + mts.earnedYen + "円、あと" + mts.remainingRewardRuns + "回まで1問1円）" + moshiMistakesReportText(mts, 5));
 var ems = englishMoshiSnapshot();
 lines.push("英語模試直前対策：" + (ems.runs ? ems.runs + "回実施（最高 " + ems.best + "／50）" : "未実施") + "（ご褒美 " + ems.earnedYen + "円、あと" + ems.remainingRewardRuns + "回まで1問1円）" + moshiMistakesReportText(ems));
 var kms = kokugoMoshiSnapshot();
@@ -6229,33 +6361,35 @@ var mms = mathMoshiSnapshot();
 lines.push("数学模試直前対策：" + (mms.runs ? mms.runs + "回実施（最高 " + mms.best + "／50）" : "未実施") + "（ご褒美 " + mms.earnedYen + "円、あと" + mms.remainingRewardRuns + "回まで1問1円）" + moshiMistakesReportText(mms));
 var bps = bunpoSnapshot();
 var k100 = kanji100Snapshot();
-lines.push("頻出漢字100字：クリア " + k100.cleared + "／100字（ご褒美 " + k100.earnedYen + "円）" + (k100.mistakes.length ? "、間違い " + k100.mistakes.slice(0, 10).map(function (x) { return x.word + "（" + x.reading + "）×" + x.count; }).join("、") : ""));
-lines.push("国語特訓：文法" + (bps.grammar.runs ? bps.grammar.runs + "回実施（最高 " + bps.grammar.best + "／20）" : "未実施") + "・漢字の読み" + (bps.kanji.runs ? bps.kanji.runs + "回実施（最高 " + bps.kanji.best + "／20）" : "未実施") + "（ご褒美 " + bps.earnedYen + "円）");
+lines.push("頻出漢字100字：クリア " + k100.cleared + "／100字（ご褒美 " + k100.earnedYen + "円）" + moshiMistakesReportText(k100));
+lines.push("国語特訓：文法" + (bps.grammar.runs ? bps.grammar.runs + "回実施（最高 " + bps.grammar.best + "／20）" : "未実施") + "・漢字の読み" + (bps.kanji.runs ? bps.kanji.runs + "回実施（最高 " + bps.kanji.best + "／20）" : "未実施") + "（ご褒美 " + bps.earnedYen + "円）" + moshiMistakesReportText(bps));
 var css = chishikiSnapshot();
-lines.push("国語知識系特訓：四字熟語" + (css.yoji.runs ? css.yoji.runs + "回実施（最高 " + css.yoji.best + "／20）" : "未実施") + "・古文単語" + (css.kobun.runs ? css.kobun.runs + "回実施（最高 " + css.kobun.best + "／20）" : "未実施") + "・敬語" + (css.keigo.runs ? css.keigo.runs + "回実施（最高 " + css.keigo.best + "／20）" : "未実施") + "（ご褒美 " + css.earnedYen + "円）" + (css.mistakes.length ? "、間違い " + css.mistakes.slice(0, 10).map(function (x) { return x.question + "→" + x.answer + "×" + x.count; }).join("、") : ""));
+lines.push("国語知識系特訓：四字熟語" + (css.yoji.runs ? css.yoji.runs + "回実施（最高 " + css.yoji.best + "／20）" : "未実施") + "・古文単語" + (css.kobun.runs ? css.kobun.runs + "回実施（最高 " + css.kobun.best + "／20）" : "未実施") + "・敬語" + (css.keigo.runs ? css.keigo.runs + "回実施（最高 " + css.keigo.best + "／20）" : "未実施") + "（ご褒美 " + css.earnedYen + "円）" + moshiMistakesReportText(css));
 var kgs = keigoGameSnapshot();
-lines.push("ママに敬語ゲーム：" + (kgs.plays ? kgs.plays + "回プレイ・クリア " + kgs.clears + "回（最高 " + kgs.best + "／18問正解）" : "未プレイ") + (kgs.mistakes.length ? "、間違い " + kgs.mistakes.slice(0, 10).map(function (x) { return x.question + "→" + x.answer + "×" + x.count; }).join("、") : ""));
+lines.push("ママに敬語ゲーム：" + (kgs.plays ? kgs.plays + "回プレイ・クリア " + kgs.clears + "回（最高 " + kgs.best + "／18問正解）" : "未プレイ") + moshiMistakesReportText(kgs));
 var kbgs = kobunGameSnapshot();
-lines.push("古文塔バトル：" + (kbgs.plays ? kbgs.plays + "回プレイ・クリア " + kbgs.clears + "回（最高 " + kbgs.bestFloor + "階）" : "未プレイ") + (kbgs.mistakes.length ? "、間違い " + kbgs.mistakes.slice(0, 10).map(function (x) { return x.question + "→" + x.answer + "×" + x.count; }).join("、") : ""));
-lines.push("本番模試：" + mp.join("、"));
+lines.push("古文塔バトル：" + (kbgs.plays ? kbgs.plays + "回プレイ・クリア " + kbgs.clears + "回（最高 " + kbgs.bestFloor + "階）" : "未プレイ") + moshiMistakesReportText(kbgs));
+var els = elevatorSnapshot();
+lines.push("正解エレベーター：" + (els.plays ? els.plays + "回プレイ・クリア " + els.clears + "回（最高 " + els.best + "点）" : "未プレイ") + moshiMistakesReportText(els));
+lines.push("本番模試：" + mp.join("、") + moshiMistakesReportText(combinedMistakesSnapshot(MOCK_SUBJECTS.map(function (s) { return mockRec[s] && mockRec[s].mistakes; })), 5));
 var pp = [];
 var pastRecFor26 = (typeof pastRec26 !== "undefined") ? pastRec26 : pastRec;
 MOCK_SUBJECTS.forEach(function (s) { var r = pastRecFor26[s]; pp.push(SUBJECTS[s].name + (r.attempts ? " ベスト" + r.best + "点" : " 未受験")); });
 lines.push("過去問2026のご褒美：" + ((typeof pastYearTotalEarned === "function") ? pastYearTotalEarned("2026") : pastTotalEarned()) + "円");
-lines.push("過去問2026：" + pp.join("、"));
+lines.push("過去問2026：" + pp.join("、") + moshiMistakesReportText(combinedMistakesSnapshot(MOCK_SUBJECTS.map(function (s) { return pastRecFor26[s] && pastRecFor26[s].mistakes; })), 5));
 if (typeof pastRec25 !== "undefined") {
 var pp25 = [];
 MOCK_SUBJECTS.forEach(function (s) { var r = pastRec25[s]; pp25.push(SUBJECTS[s].name + (r.attempts ? " ベスト" + r.best + "点" : " 未受験")); });
 lines.push("過去問2025のご褒美：" + pastYearTotalEarned("2025") + "円");
-lines.push("過去問2025：" + pp25.join("、"));
+lines.push("過去問2025：" + pp25.join("、") + moshiMistakesReportText(combinedMistakesSnapshot(MOCK_SUBJECTS.map(function (s) { return pastRec25[s] && pastRec25[s].mistakes; })), 5));
 }
 if (typeof pastDailySnapshot === "function") {
 var pds = pastDailySnapshot();
-lines.push("今日の過去問30問：" + (pds.started ? (pds.finished ? pds.correct + "点で終了" : "回答済み" + pds.answered + "問・正解" + pds.correct + "問") : "まだやっていません") + "（ご褒美 " + pds.yen + "円）");
+lines.push("今日の過去問30問：" + (pds.started ? (pds.finished ? pds.correct + "点で終了" : "回答済み" + pds.answered + "問・正解" + pds.correct + "問") : "まだやっていません") + "（ご褒美 " + pds.yen + "円）" + moshiMistakesReportText(pds, 5));
 }
 if (typeof gameSnapshot === "function") {
 var gs = gameSnapshot();
-lines.push("毎日チャレンジ（シューティング）：" + (gs.todayYen > 0 ? ("今日 " + (gs.todayYen / 10) + "面クリア（" + gs.todayYen + "円）") : "未クリア") + "（現在ステージ " + (gs.stage || 1) + "／累計 " + gs.earned + "円／プレイ券 " + (gs.tickets || 0) + "枚）");
+lines.push("毎日チャレンジ（シューティング）：" + (gs.todayYen > 0 ? ("今日 " + (gs.todayYen / 10) + "面クリア（" + gs.todayYen + "円）") : "未クリア") + "（現在ステージ " + (gs.stage || 1) + "／累計 " + gs.earned + "円／プレイ券 " + (gs.tickets || 0) + "枚）" + moshiMistakesReportText(gs, 5));
 }
 return lines.join("\n");
 }
@@ -6379,6 +6513,7 @@ core.kanji100 = kanji100Snapshot();
 core.chishiki = chishikiSnapshot();
 core.keigoGame = keigoGameSnapshot();
 core.kobunGame = kobunGameSnapshot();
+core.elevator = elevatorSnapshot();
 core.game = (typeof gameSnapshot === "function") ? gameSnapshot() : null;
 if (core.game) { core.game.timeMin = core.gameTime.min; core.game.timeSec = core.gameTime.sec; core.game.studyTimeMin = core.study.min; }
 if (officialResults) {
@@ -6390,27 +6525,37 @@ var bc = {}, ba = {};
 BONUS_CATS.forEach(function (c) { bc[c] = !!bonusCleared[c]; ba[c] = bonusAttempts[c] || 0; });
 core.bonus = { cleared: bc, attempts: ba, earned: bonusEarned() };
 core.kanjiSolved = kanjiSolvedCount();
+try {
+var rvms = (typeof reviewStore !== "undefined" && reviewStore) ? reviewStore.mistakes : null;
+var dms = mistakesSnapshotFiltered(rvms, "今日の20問");
+if (core.daily20) { core.daily20.mistakes = dms.mistakes; core.daily20.fieldMistakes = dms.fieldMistakes; }
+var bms2 = mistakesSnapshotFiltered(rvms, "お小遣い稼ぎ");
+core.bonus.mistakes = bms2.mistakes; core.bonus.fieldMistakes = bms2.fieldMistakes;
+var kjm = mistakesSnapshotFrom((typeof kjStore !== "undefined" && kjStore) ? kjStore.mistakes : null);
+core.kanji = { solved: core.kanjiSolved, mistakes: kjm.mistakes, fieldMistakes: kjm.fieldMistakes };
+} catch (e) {}
 var mk = {};
 if (typeof MOCK_SUBJECTS !== "undefined" && typeof mockRec !== "undefined") {
-MOCK_SUBJECTS.forEach(function (s) { var r = mockRec[s] || {}; mk[s] = { first: (typeof r.first === "number" ? r.first : null), best: r.best || 0, earnedYen: r.earnedYen || 0, earned: (r.earnedYen || 0) > 0, attempts: r.attempts || 0, reviewDone: !!r.reviewDone }; });
+MOCK_SUBJECTS.forEach(function (s) { var r = mockRec[s] || {}; var mms = mistakesSnapshotFrom(r.mistakes); mk[s] = { first: (typeof r.first === "number" ? r.first : null), best: r.best || 0, earnedYen: r.earnedYen || 0, earned: (r.earnedYen || 0) > 0, attempts: r.attempts || 0, reviewDone: !!r.reviewDone, mistakes: mms.mistakes, fieldMistakes: mms.fieldMistakes }; });
 }
 core.mock = mk;
 core.mockEarned = (typeof mockTotalEarned === "function") ? mockTotalEarned() : 0;
 var pk2 = {};
 if (typeof pastRec26 !== "undefined") {
-MOCK_SUBJECTS.forEach(function (s) { var r = pastRec26[s] || {}; pk2[s] = { first: (typeof r.first === "number" ? r.first : null), best: r.best || 0, earnedYen: r.earnedYen || 0, earned: (r.earnedYen || 0) > 0, attempts: r.attempts || 0, reviewDone: !!r.reviewDone }; });
+MOCK_SUBJECTS.forEach(function (s) { var r = pastRec26[s] || {}; var pms = mistakesSnapshotFrom(r.mistakes); pk2[s] = { first: (typeof r.first === "number" ? r.first : null), best: r.best || 0, earnedYen: r.earnedYen || 0, earned: (r.earnedYen || 0) > 0, attempts: r.attempts || 0, reviewDone: !!r.reviewDone, mistakes: pms.mistakes, fieldMistakes: pms.fieldMistakes }; });
 }
 core.past = pk2;
 core.pastEarned = (typeof pastYearTotalEarned === "function") ? pastYearTotalEarned("2026") : ((typeof pastTotalEarned === "function") ? pastTotalEarned() : 0);
 var pk25 = {};
 if (typeof pastRec25 !== "undefined") {
-MOCK_SUBJECTS.forEach(function (s) { var r = pastRec25[s] || {}; pk25[s] = { first: (typeof r.first === "number" ? r.first : null), best: r.best || 0, earnedYen: r.earnedYen || 0, earned: (r.earnedYen || 0) > 0, attempts: r.attempts || 0, reviewDone: !!r.reviewDone }; });
+MOCK_SUBJECTS.forEach(function (s) { var r = pastRec25[s] || {}; var pms25 = mistakesSnapshotFrom(r.mistakes); pk25[s] = { first: (typeof r.first === "number" ? r.first : null), best: r.best || 0, earnedYen: r.earnedYen || 0, earned: (r.earnedYen || 0) > 0, attempts: r.attempts || 0, reviewDone: !!r.reviewDone, mistakes: pms25.mistakes, fieldMistakes: pms25.fieldMistakes }; });
 }
 core.past25 = pk25;
 core.past25Earned = (typeof pastYearTotalEarned === "function") ? pastYearTotalEarned("2025") : 0;
 core.pastDaily = (typeof pastDailySnapshot === "function") ? pastDailySnapshot() : null;
 core.review = (typeof reviewSummary === "function") ? reviewSummary() : { pending: 0, due: 0, fields: {} };
-core.oni = { cleared: !!oniCleared, best: oniBest || 0, earned: oniEarned() };
+var oms = mistakesSnapshotFrom((typeof oniMistakes !== "undefined") ? oniMistakes : null);
+core.oni = { cleared: !!oniCleared, best: oniBest || 0, earned: oniEarned(), mistakes: oms.mistakes, fieldMistakes: oms.fieldMistakes };
 } catch (e) {}
 return core;
 }
@@ -6569,8 +6714,9 @@ if (typeof refreshKanji === "function") refreshKanji();
 var LS_ONI_KEY = "kuuchan-oni-v1";
 var oniCleared = false;
 var oniBest = 0;
+var oniMistakes = {};
 function saveOni() {
-  try { localStorage.setItem(LS_ONI_KEY, JSON.stringify({ cleared: oniCleared, best: oniBest })); } catch (e) {}
+  try { localStorage.setItem(LS_ONI_KEY, JSON.stringify({ cleared: oniCleared, best: oniBest, mistakes: oniMistakes })); } catch (e) {}
 }
 function loadOni() {
   try {
@@ -6580,6 +6726,7 @@ function loadOni() {
     if (!d) return;
     oniCleared = !!d.cleared;
     oniBest = d.best || 0;
+    if (d.mistakes && typeof d.mistakes === "object" && !Array.isArray(d.mistakes)) oniMistakes = d.mistakes;
   } catch (e) {}
 }
 loadOni();
@@ -6596,7 +6743,7 @@ function buildOniSet() {
 }
 function startOni() {
   if (oniTimer) { clearTimeout(oniTimer); oniTimer = null; }
-  oni = { list: buildOniSet(), idx: 0, streak: 0, answered: false, miss: null };
+  oni = { list: buildOniSet(), idx: 0, streak: 0, answered: false, miss: null, results: [] };
   show("screen-oni");
   renderOniQ();
 }
@@ -6640,6 +6787,8 @@ function oniAnswer(i) {
   oni.answered = true;
   var q = oni.list[oni.idx];
   var ok = (i === q.a);
+  oni.results.push({ q: q, ok: ok });
+  try { var osf = subjFieldOf(q); oniMistakes = recordMistakeInto(oniMistakes, osf.field, osf.group, q.q, q.choices[q.a], ok, "鬼連チャン"); saveOni(); } catch (e) {}
   var buttons = $("o-choices").querySelectorAll(".choice");
   buttons.forEach(function (b, bi) {
     b.disabled = true;
@@ -6701,6 +6850,7 @@ function renderOniResult() {
   } else {
     mw.classList.add("hidden");
   }
+  setFieldStats("or-fields", (oni.results || []).map(function (r) { return { field: subjFieldOf(r.q).field, ok: r.ok }; }));
   oni = null;
   show("screen-oni-result");
   refreshTotal();
@@ -6769,7 +6919,7 @@ var GAME_KEY = "kuuchan-game-v1";
 var GAME_YEN = 10;
 /* プレイ券：5問正解で1枚、上限99枚。システム導入時の初期値は3枚（既存の保存データにも補充される） */
 var TICKET_PER = 5, TICKET_MAX = 99, TICKET_START = 3;
-var gameRec = { days: {}, best: 0, gate: false, clears: 0, stage: 1, clearedMax: 0, tickets: TICKET_START, tProg: 0, ships: { normal: true }, ship: "normal", costumes: { none: true }, costume: "none", weapons: {}, weapon: "", bulletSkins: { normal: true }, bulletSkin: "normal" };
+var gameRec = { days: {}, best: 0, gate: false, clears: 0, stage: 1, clearedMax: 0, tickets: TICKET_START, tProg: 0, ships: { normal: true }, ship: "normal", costumes: { none: true }, costume: "none", weapons: {}, weapon: "", bulletSkins: { normal: true }, bulletSkin: "normal", mistakes: {} };
 /* ステージは全28面（STAGE_ORDERの面数）で終わり。最終面の先へは進まない（ループしない） */
 var MAX_STAGE = 28;
 function clampStage(n) { n = Math.floor(Number(n) || 1); return n < 1 ? 1 : (n > MAX_STAGE ? MAX_STAGE : n); }
@@ -6964,6 +7114,7 @@ function loadGame() {
     if (!gameRec.bulletSkins) gameRec.bulletSkins = { normal: true };
     gameRec.bulletSkins.normal = true;
     gameRec.bulletSkin = d.bulletSkin && gameRec.bulletSkins[d.bulletSkin] ? d.bulletSkin : "normal";
+    if (d.mistakes && typeof d.mistakes === "object" && !Array.isArray(d.mistakes)) gameRec.mistakes = d.mistakes;
   } catch (e) {}
 }
 loadGame();
@@ -7006,7 +7157,13 @@ function gameTotalEarned() {
   return s;
 }
 function gameSnapshot() {
-  return { todayCleared: gameTodayCleared(), todayYen: gameRec.days[todayStr()] || 0, best: gameRec.best || 0, earned: gameTotalEarned(), gate: !!gameRec.gate, clears: gameRec.clears || 0, stage: gameRec.stage || 1, tickets: ticketCount() };
+  var gms = mistakesSnapshotFrom(gameRec.mistakes);
+  return { todayCleared: gameTodayCleared(), todayYen: gameRec.days[todayStr()] || 0, best: gameRec.best || 0, earned: gameTotalEarned(), gate: !!gameRec.gate, clears: gameRec.clears || 0, stage: gameRec.stage || 1, tickets: ticketCount(), mistakes: gms.mistakes, fieldMistakes: gms.fieldMistakes };
+}
+/* ゲーム内クイズの間違い記録（試しプレイ中は記録しない） */
+function recordGameMistake(field, group, question, answer, ok, bank) {
+  if (trialMode) return;
+  try { recordMistake(gameRec, field, group, question, answer, ok, bank); saveGame(); } catch (e) {}
 }
 /* ---- プレイ券 ---- */
 function ticketCount() { return Math.max(0, Math.min(TICKET_MAX, gameRec.tickets || 0)); }
@@ -12574,7 +12731,7 @@ function qgNextQuestion(g) {
   g.qg.used[q.text] = true;
   var wrong = q.wrongs[Math.floor(Math.random() * q.wrongs.length)];
   var correctTop = Math.random() < 0.5;
-  return { tag: q.tag, text: q.text, topText: correctTop ? q.correct : wrong, botText: correctTop ? wrong : q.correct, correctTop: correctTop, x: g.w + 60, judged: false, ok: false };
+  return { tag: q.tag, text: q.text, correct: q.correct, topText: correctTop ? q.correct : wrong, botText: correctTop ? wrong : q.correct, correctTop: correctTop, x: g.w + 60, judged: false, ok: false };
 }
 function qgKillPlayer(g) {
   if (g.ending) return;
@@ -12642,6 +12799,10 @@ function stepQuizGate(g, dt) {
   if (!gate.judged && gate.x <= g.px + 14) {
     gate.judged = true;
     var inTop = g.py < midY;
+    if (!g.trial) {
+      var qgGroup = gate.tag === "社会" ? "社会" : gate.tag === "英単語" ? "英語" : gate.tag === "理科" ? "理科" : gate.tag === "計算" ? "数学" : "国語";
+      recordGameMistake(qgGroup + "・" + gate.tag, qgGroup, gate.text, gate.correct, inTop === gate.correctTop, "ゲーム・もんだいゲート");
+    }
     if (inTop === gate.correctTop) {
       gate.ok = true;
       g.kills++;
@@ -12876,11 +13037,12 @@ function genCalcQuestion(g) {
   labels.forEach(function (L, idx) {
     cm.queue.push({ t: idx * 0.45, x: g.w * slots[idx] + (Math.random() - 0.5) * g.w * 0.05, label: L.label, correct: L.correct });
   });
-  return { text: q.text };
+  return { text: q.text, ans: q.ans };
 }
 /* 正解の隕石を落とした／ぶつけた：その問題はノーカウントで次へ */
 function cmMiss(g) {
   var cm = g.cm;
+  if (!g.trial && cm.cur) recordGameMistake("数学・計算", "数学", cm.cur.text, cm.cur.ans, false, "ゲーム・計算いん石");
   cm.meteors.forEach(function (m) { burst(g, m.x, Math.min(m.y, g.h - GROUND_H - 4), 10, "#c9a37a"); });
   cm.meteors = []; cm.queue = []; cm.cur = null; cm.waitT = 1.1;
   gameFlash(g, "正解のいん石が落ちた…！ その問題はノーカウント");
@@ -12889,6 +13051,7 @@ function cmMiss(g) {
 }
 function cmCorrectDestroyed(g, m) {
   var cm = g.cm;
+  if (!g.trial && cm.cur) recordGameMistake("数学・計算", "数学", cm.cur.text, cm.cur.ans, true, "ゲーム・計算いん石");
   g.kills++;
   g.score += 300;
   burst(g, m.x, m.y, 30, "#ffb84d");
@@ -12903,6 +13066,7 @@ function cmCorrectDestroyed(g, m) {
 }
 function cmWrongDestroyed(g, m) {
   var cm = g.cm;
+  if (!g.trial && cm.cur) recordGameMistake("数学・計算", "数学", cm.cur.text, cm.cur.ans, false, "ゲーム・計算いん石");
   burst(g, m.x, m.y, 24, "#f08a7d");
   g.shakeT = 0.35;
   g.score = Math.max(0, g.score - 200);
@@ -13191,6 +13355,7 @@ function typeLetter(g, ch) {
     g.tp.tracers.push({ x1: g.px + 30, y1: g.py - 8, x2: p.x + 14 + p.typed * 13, y2: p.y, life: 0.14 });
     burst(g, p.x + 10 + p.typed * 13, p.y, 3, "#7dd8f0");
     if (p.typed >= p.text.length) {
+      if (!g.trial) recordGameMistake("英語・英単語タイピング", "英語", "「" + p.jp + "」のスペル", p.text, true, "ゲーム・タイピング");
       // 打ち終わって確定：パネルが壊れる
       var idx = g.tp.panels.indexOf(p);
       if (idx >= 0) g.tp.panels.splice(idx, 1);
@@ -13260,6 +13425,7 @@ function stepTyping(g, dt) {
     p.x -= p.spd * dt;
     if (p.errT > 0) p.errT -= dt;
     if (p.x < 58) {
+      if (!g.trial) recordGameMistake("英語・英単語タイピング", "英語", "「" + p.jp + "」のスペル", p.text, false, "ゲーム・タイピング");
       // 左端に到達：1機減る
       tp.panels.splice(i, 1);
       burst(g, 60, p.y, 20, "#f08a7d");
@@ -14920,6 +15086,7 @@ function reviveAnswer(i) {
   var q = reviveQuiz.q;
   reviveQuiz.q = null;
   var ok = (i === q.a);
+  try { var rsf = subjFieldOf(q); recordGameMistake(rsf.field, rsf.group, q.q, q.choices[q.a], ok, "ゲーム・復活問題"); } catch (e) {}
   var buttons = $("rv-choices").querySelectorAll(".choice");
   buttons.forEach(function (b, bi) {
     b.disabled = true;
@@ -15276,6 +15443,7 @@ function shopAnswer(pos) {
   if (!shopQuiz || !shopQuiz.q) return;
   var q = shopQuiz.q;
   var ok = shopQuiz.order[pos] === q.a;
+  try { var spf = pastMistakeField(q.s, { label: q.label }); recordGameMistake(spf.field, spf.group, (q.label || "") + " " + (q.t || ""), q.choices[q.a], ok, "ゲーム・ショップ購入クイズ（過去問）"); } catch (e) {}
   var buttons = $("gs-choices").querySelectorAll(".choice");
   buttons.forEach(function (b, bi) {
     b.disabled = true;
@@ -15527,7 +15695,7 @@ var KJ_BANK = kjWithSeed(20261207, function () {
   });
 });
 var KJ_KEY = "kuuchan-kanji-yomi-v1";
-function emptyKj() { return { solved: {}, missed: {} }; }
+function emptyKj() { return { solved: {}, missed: {}, mistakes: {} }; }
 /* クーちゃん本人は漢字の読み100問を実際にクリア済み（100円獲得済み）。
    ただし、それを引き継げるのは本人の端末だけにするため、記録が無い端末では
    原則として未クリア（0問）から始める。例外は、進捗同期コード「くるみ」が
@@ -15554,6 +15722,7 @@ function loadKj() {
     var s = JSON.parse(raw), e = emptyKj();
     if (s && s.solved && typeof s.solved === "object") e.solved = s.solved;
     if (s && s.missed && typeof s.missed === "object") e.missed = s.missed;
+    if (s && s.mistakes && typeof s.mistakes === "object" && !Array.isArray(s.mistakes)) e.mistakes = s.mistakes;
     return e;
   } catch (err) { return emptyKj(); }
 }
@@ -15698,6 +15867,7 @@ function kjAnswer(i) {
   var qi = kjs.queue[kjs.idx];
   var q = KJ_BANK[qi];
   var ok = (i === q.a);
+  var kjWasSolved = !!kjStore.solved[qi];
   if (ok) {
     if (!kjStore.solved[qi]) { kjStore.solved[qi] = true; kjs.gotYen++; }
     delete kjStore.missed[qi];
@@ -15706,6 +15876,7 @@ function kjAnswer(i) {
   } else if (!kjStore.solved[qi]) {
     kjStore.missed[qi] = true;
   }
+  if (!kjWasSolved || ok) { try { recordPreparedMistake(kjStore, q, ok, "漢字の読み（お小遣い稼ぎ）"); } catch (e) {} }
   saveKj();
   var buttons = $("kj-choices").querySelectorAll(".choice");
   buttons.forEach(function (b, bi) {
@@ -15735,6 +15906,7 @@ function kjFinish() {
   window.scrollTo(0, 0);
   $("kj-done-title").textContent = solved >= KJ_BANK.length ? "クリア！ おめでとう！" : "おつかれさま！";
   $("kj-done-text").textContent = "今回は " + kjs.total + "問中 " + kjs.correctCount + "問正解で、" + kjs.gotYen + "円ゲットしました。" +
+    "分野別：国語・漢字の読み・入試レベル " + kjs.correctCount + "／" + kjs.total + "。" +
     "漢字の読みの獲得額は " + solved + "円 / 100円です。" +
     (missed ? "間違えた問題が " + missed + "問あります。再挑戦で正解すれば1円になります。" : "") +
     (remain > 0 ? "まだ解いていない問題が " + remain + "問あります。" : "");
@@ -16744,7 +16916,7 @@ var MOCK_SUBJECTS = ["en", "ja", "ma", "sc", "so"];
 var MOCK_KEY = "kuuchan-mock-v1";
 var MOCK_SESSION_KEY = "kuuchan-mock-session-v1";
 var mockRec = {};
-MOCK_SUBJECTS.forEach(function (s) { mockRec[s] = { first: null, best: 0, earnedYen: 0, attempts: 0, reviewDone: false }; });
+MOCK_SUBJECTS.forEach(function (s) { mockRec[s] = { first: null, best: 0, earnedYen: 0, attempts: 0, reviewDone: false, mistakes: {} }; });
 function saveMockRec() {
   try { localStorage.setItem(MOCK_KEY, JSON.stringify(mockRec)); } catch (e) { /* 保存できない環境では、その場限りで動作する */ }
 }
@@ -16755,7 +16927,7 @@ function loadMockRec() {
     var d = JSON.parse(raw);
     if (!d) return;
     MOCK_SUBJECTS.forEach(function (s) {
-      if (d[s]) mockRec[s] = { first: (typeof d[s].first === "number" ? d[s].first : null), best: d[s].best || 0, earnedYen: (typeof d[s].earnedYen === "number" ? d[s].earnedYen : (d[s].earned ? 100 : 0)), attempts: d[s].attempts || 0, reviewDone: !!d[s].reviewDone };
+      if (d[s]) mockRec[s] = { first: (typeof d[s].first === "number" ? d[s].first : null), best: d[s].best || 0, earnedYen: (typeof d[s].earnedYen === "number" ? d[s].earnedYen : (d[s].earned ? 100 : 0)), attempts: d[s].attempts || 0, reviewDone: !!d[s].reviewDone, mistakes: (d[s].mistakes && typeof d[s].mistakes === "object" && !Array.isArray(d[s].mistakes)) ? d[s].mistakes : {} };
     });
   } catch (e) { /* 壊れた保存データは無視する */ }
 }
@@ -17040,10 +17212,11 @@ function finishExam(timedOut) {
     var prevYen = rec.earnedYen || 0;
     if (prevYen < 100) { rec.earnedYen = 100; earnedDelta = 100 - prevYen; }
   }
+  try { list.forEach(function (q, i) { recordPreparedMistake(rec, q, answers[i] === q.a, "本番模試"); }); } catch (e) {}
   saveMockRec();
   lastExamSubj = subj;
   lastExamWrongs = wrongs;
-  renderExamResult({ subj: subj, score: score, wrongs: wrongs, viaCycle: false, earnedDelta: earnedDelta, timedOut: !!timedOut });
+  renderExamResult({ subj: subj, score: score, wrongs: wrongs, viaCycle: false, earnedDelta: earnedDelta, timedOut: !!timedOut, fieldPairs: list.map(function (q, i) { return { field: subjFieldOf(q).field, ok: answers[i] === q.a }; }) });
 }
 /* ---------- 結果画面 ---------- */
 function renderExamResult(opts) {
@@ -17084,6 +17257,7 @@ function renderExamResult(opts) {
   } else {
     rbox.classList.add("hidden");
   }
+  setFieldStats("e-fields", opts.fieldPairs || []);
   var wrongs = opts.wrongs || [];
   var brief = $("e-miss-brief");
   brief.innerHTML = "";
@@ -17155,6 +17329,7 @@ function startSingle() {
 function finishSingle() {
   var q = ex.list[0];
   var ok = ex.answers[0] === q.a;
+  try { recordPreparedMistake(mockRec[cyc.subj], q, ok, "本番模試・ふり返り"); saveMockRec(); } catch (e) {}
   if (ok) earnPlayCredit(1);
   ex = null;
   if (ok) {
@@ -17987,7 +18162,7 @@ var PAST_KEY = PAST_KEYS["2026"].rec;
 var PAST_SESSION_KEY = PAST_KEYS["2026"].sess;
 function pastEmptyRec() {
   var r = {};
-  MOCK_SUBJECTS.forEach(function (s) { r[s] = { first: null, best: 0, earnedYen: 0, attempts: 0, reviewDone: false }; });
+  MOCK_SUBJECTS.forEach(function (s) { r[s] = { first: null, best: 0, earnedYen: 0, attempts: 0, reviewDone: false, mistakes: {} }; });
   return r;
 }
 var pastRec26 = pastEmptyRec();
@@ -18015,7 +18190,7 @@ function loadPastRecOne(key, rec) {
     var d = JSON.parse(raw);
     if (!d) return;
     MOCK_SUBJECTS.forEach(function (s) {
-      if (d[s]) rec[s] = { first: (typeof d[s].first === "number" ? d[s].first : null), best: d[s].best || 0, earnedYen: d[s].earnedYen || 0, attempts: d[s].attempts || 0, reviewDone: !!d[s].reviewDone };
+      if (d[s]) rec[s] = { first: (typeof d[s].first === "number" ? d[s].first : null), best: d[s].best || 0, earnedYen: d[s].earnedYen || 0, attempts: d[s].attempts || 0, reviewDone: !!d[s].reviewDone, mistakes: (d[s].mistakes && typeof d[s].mistakes === "object" && !Array.isArray(d[s].mistakes)) ? d[s].mistakes : {} };
     });
   } catch (e) { /* 壊れた保存データは無視する */ }
 }
@@ -18756,6 +18931,20 @@ function pastSpeak() {
     speechSynthesis.speak(u);
   } catch (e) { /* 音声が使えない環境では何もしない */ }
 }
+/* 過去問の間違い記録：分野は「教科・大問」（例 数学・問4）、問題要約は設問ラベル＋本文冒頭 */
+function pastMistakeField(subj, it) {
+  var m = String((it && it.label) || "").match(/^問[0-9一二三四五六七八九]+/);
+  var sn = (SUBJECTS[subj] || {}).name || subj;
+  return { field: sn + "・" + (m ? m[0] : "その他"), group: sn };
+}
+function recordPastMistake(holder, subj, idx, ok, bank) {
+  var it = PAST[subj] && PAST[subj][idx];
+  if (!it) return;
+  var td = (typeof PAST_TEXT !== "undefined" && PAST_TEXT[subj] && PAST_TEXT[subj][idx]) || {};
+  var pf = pastMistakeField(subj, it);
+  var ans = it.choices ? pastChoices(it)[it.a] : ((it.a + 1) + "番");
+  recordMistake(holder, pf.field, pf.group, (it.label || "") + " " + (td.t || ""), ans, ok, bank);
+}
 function finishPast(timedOut) {
   closePastLightbox();
   stopPastTimer();
@@ -18783,11 +18972,12 @@ function finishPast(timedOut) {
     var prevYen = rec.earnedYen || 0;
     if (prevYen < 100) { rec.earnedYen = 100; earnedDelta = 100 - prevYen; }
   }
+  try { PAST[subj].forEach(function (it, i) { if (!pastExcluded(subj, i)) recordPastMistake(rec, subj, i, answers[i] === it.a, "過去問" + PAST_ACTIVE_YEAR); }); } catch (e) {}
   savePastRec();
   lastPastSubj = subj;
   lastPastYear = PAST_ACTIVE_YEAR;
   lastPastWrongs = wrongs;
-  renderPastResult({ subj: subj, score: score, wrongs: wrongs, viaCycle: false, earnedDelta: earnedDelta, timedOut: !!timedOut });
+  renderPastResult({ subj: subj, score: score, wrongs: wrongs, viaCycle: false, earnedDelta: earnedDelta, timedOut: !!timedOut, fieldPairs: PAST[subj].map(function (it, i) { return pastExcluded(subj, i) ? null : { field: pastMistakeField(subj, it).field, ok: answers[i] === it.a }; }).filter(Boolean) });
 }
 /* ---------- 結果画面 ---------- */
 function renderPastResult(opts) {
@@ -18830,6 +19020,7 @@ function renderPastResult(opts) {
   } else {
     rbox.classList.add("hidden");
   }
+  setFieldStats("pe-fields", opts.fieldPairs || []);
   var wrongs = opts.wrongs || [];
   var brief = $("pe-miss-brief");
   brief.innerHTML = "";
@@ -18956,6 +19147,7 @@ function startPastSingle() {
 function finishPastSingle() {
   var it = PAST[pcyc.subj][pcyc.queue[0]];
   var ok = px.answers[0] === it.a;
+  try { recordPastMistake(pastRec[pcyc.subj], pcyc.subj, pcyc.queue[0], ok, "過去問" + PAST_ACTIVE_YEAR + "・ふり返り"); savePastRec(); } catch (e) {}
   if (pcyc) { pcyc.picks = pcyc.picks || {}; pcyc.picks[pcyc.queue[0]] = px.answers[0]; }
   if (ok) earnPlayCredit(1);
   px = null;
@@ -19061,13 +19253,13 @@ var PD_LEDGER_KEY = "kuuchan-pastdaily-ledger-v1";
 var PD_PLAN = { en: 6, ja: 6, ma: 5, sc: 6, so: 7 };
 var PD_SUBJECTS = ["en", "ja", "ma", "sc", "so"];
 var pd = null;        // { date, items:[{s,i}], answers:[選んだ選択肢 or -1], idx, finished }
-var pdLedger = { days: {} };
+var pdLedger = { days: {}, mistakes: {} };
 function loadPdLedger() {
   try {
     var raw = localStorage.getItem(PD_LEDGER_KEY);
     if (!raw) return;
     var d = JSON.parse(raw);
-    if (d && d.days) pdLedger = d;
+    if (d && d.days) { pdLedger = d; if (!pdLedger.mistakes || typeof pdLedger.mistakes !== "object" || Array.isArray(pdLedger.mistakes)) pdLedger.mistakes = {}; }
   } catch (e) { /* 壊れた保存データは無視する */ }
 }
 loadPdLedger();
@@ -19284,9 +19476,10 @@ function pastDailySnapshot() {
         if (cur.answers[k] === PAST[r.s][r.i].a) { correct++; by[r.s].correct++; }
       });
     }
-    return { date: t, started: !!cur, answered: answered, correct: correct, total: 30, finished: cur ? !!cur.finished : false, yen: (pdLedger.days[t] || 0), bySubject: by };
+    var pdms = mistakesSnapshotFrom(pdLedger.mistakes);
+    return { date: t, started: !!cur, answered: answered, correct: correct, total: 30, finished: cur ? !!cur.finished : false, yen: (pdLedger.days[t] || 0), bySubject: by, mistakes: pdms.mistakes, fieldMistakes: pdms.fieldMistakes };
   } catch (e) {
-    return { date: todayStr(), started: false, answered: 0, correct: 0, total: 30, finished: false, yen: 0, bySubject: {} };
+    return { date: todayStr(), started: false, answered: 0, correct: 0, total: 30, finished: false, yen: 0, bySubject: {}, mistakes: [], fieldMistakes: [] };
   }
 }
 function refreshPastDaily() {
@@ -19406,6 +19599,7 @@ function pdAnswer(i) {
   if (pd.answers[pd.idx] >= 0) return;   /* 回答済みの問題は変更できない */
   var pdr = pd.items[pd.idx];
   if (i === PAST[pdr.s][pdr.i].a) earnPlayCredit(1);
+  try { recordPastMistake(pdLedger, pdr.s, pdr.i, i === PAST[pdr.s][pdr.i].a, "今日の過去問30問"); savePdLedger(); } catch (e) {}
   pd.answers[pd.idx] = i;
   pdSyncLedger();
   savePd();
@@ -19479,6 +19673,7 @@ function renderPdResult() {
     tr.appendChild(th); tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
     tb.appendChild(tr);
   });
+  setFieldStats("pdr-fields", pd.items.map(function (r, k) { return { field: pastMistakeField(r.s, PAST[r.s][r.i]).field, ok: pd.answers[k] === PAST[r.s][r.i].a }; }));
   var wrongs = [];
   pd.items.forEach(function (r, k) { if (pd.answers[k] !== PAST[r.s][r.i].a) wrongs.push(k); });
   var brief = $("pdr-miss-brief");
@@ -20246,6 +20441,22 @@ return en.concat(ma,sc,so,ja);
 var state=null;
 function loadRec(){try{var d=JSON.parse(localStorage.getItem(LS)||"null");if(d&&typeof d==="object")return d;}catch(e){}return {};}
 function saveRec(d){try{localStorage.setItem(LS,JSON.stringify(d));}catch(e){}}
+function questionSummary(q){var t=String(q.q||"").replace(/\s+/g," ").trim();return t.length>70?t.slice(0,70)+"…":t;}
+function recordAnswer(q,ok){
+var rec=loadRec();
+if(!rec.mistakes||typeof rec.mistakes!=="object"||Array.isArray(rec.mistakes))rec.mistakes={};
+var field=q.sub+"・"+q.type;var group=q.sub;var summary=questionSummary(q);var answer=q.choices[q.ans];
+var key=field+"|"+summary+"|"+answer;var cur=rec.mistakes[key];
+if(!ok){
+if(!cur||typeof cur!=="object")cur={field:field,group:group,question:summary,answer:answer,count:0,cleared:false};
+cur.field=field;cur.group=group;cur.question=summary;cur.answer=answer;
+cur.count=(typeof cur.count==="number"?cur.count:0)+1;cur.cleared=false;cur.at=new Date().toISOString();
+rec.mistakes[key]=cur;
+}else if(cur&&typeof cur==="object"&&!cur.cleared){
+cur.cleared=true;cur.at=new Date().toISOString();rec.mistakes[key]=cur;
+}
+saveRec(rec);
+}
 function rewardLeft(rec){var runs=(typeof rec.runs==="number")?rec.runs:0;return Math.max(0,10-runs);}
 function refreshHomeStatus(){
 var elx=document.getElementById("mt-status");if(!elx)return;
@@ -20301,6 +20512,7 @@ window.scrollTo(0,0);
 function answer(idx,box){
 var q=state.qs[state.i];var ok=idx===q.ans;
 state.results[state.i]=ok;
+recordAnswer(q,ok);
 Array.prototype.forEach.call(box.children,function(btn,j){
 btn.disabled=true;
 if(j===q.ans)btn.classList.add("correct");

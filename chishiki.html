@@ -52,19 +52,36 @@ function modeRec(rec,mode){var d=rec[mode];if(!d||typeof d!=="object")d={};retur
 function totalEarned(rec){var s=0;for(var k in MODES){var d=modeRec(rec,k);if(typeof d.earnedYen==="number")s+=d.earnedYen;}return s;}
 function recordAnswer(mode,q,ok){
 var rec=loadRec();
-if(!rec.mistakes||typeof rec.mistakes!=="object")rec.mistakes={};
+if(!rec.mistakes||typeof rec.mistakes!=="object"||Array.isArray(rec.mistakes))rec.mistakes={};
 var key=mode+"|"+q.text+"|"+q.choices[q.ans];
 var cur=rec.mistakes[key];
+var group=MODES[mode].label;
+var field=group+"・"+(q.field||"その他");
 if(!ok){
-if(!cur)cur={mode:mode,field:q.field,question:q.text,answer:q.choices[q.ans],count:0,cleared:false};
-cur.count=(cur.count||0)+1;cur.cleared=false;cur.at=new Date().toISOString();
+if(!cur||typeof cur!=="object")cur={mode:mode,field:field,group:group,question:q.text,answer:q.choices[q.ans],count:0,cleared:false};
+cur.mode=mode;cur.field=field;cur.group=group;cur.question=q.text;cur.answer=q.choices[q.ans];
+cur.count=(typeof cur.count==="number"?cur.count:0)+1;cur.cleared=false;cur.at=new Date().toISOString();
 rec.mistakes[key]=cur;
-}else if(cur&&!cur.cleared){
+}else if(cur&&typeof cur==="object"&&!cur.cleared){
+cur.mode=mode;cur.field=field;cur.group=group;cur.question=q.text;cur.answer=q.choices[q.ans];
 cur.cleared=true;cur.at=new Date().toISOString();
 rec.mistakes[key]=cur;
 }
 rec.at=new Date().toISOString();
 saveRec(rec);
+}
+function fieldStatsText(){
+var order=[],stats={};
+state.results.forEach(function(r){
+var g=r.q.field||"その他";
+if(!stats[g]){stats[g]={correct:0,total:0};order.push(g);}
+stats[g].total++;if(r.ok)stats[g].correct++;
+});
+return order.map(function(g){return g+" "+stats[g].correct+"／"+stats[g].total;}).join("　・　");
+}
+function appendFieldStats(m){
+var p=el("p","note","分野別："+fieldStatsText());
+p.style.whiteSpace="pre-line";m.appendChild(p);
 }
 var state=null;
 function showHome(){
@@ -173,6 +190,7 @@ m.appendChild(el("p","note",rewardRun?("今回のご褒美 "+yen+"円（正解"+
 }else{
 m.appendChild(el("p","note","解き直しは0円。"));
 }
+appendFieldStats(m);
 var missed=state.results.filter(function(r){return !r.ok;});
 if(missed.length){
 m.appendChild(el("p","note","間違えた問題："+missed.length+"問"));
