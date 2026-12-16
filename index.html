@@ -6040,6 +6040,28 @@ return { runs: runs, earnedYen: moshitaisakuEarned(), remainingRewardRuns: Math.
 }
 /* 英語模試直前対策（2026-12-14追加：文法・単語50問、模試事前対策と同じく正解1問1円・通算10回まで。
    記録は english-moshi.html 側が kurumi-english-moshi-v1 に保存） */
+
+function moshiMistakesSnapshot(d) {
+var mm = (d.mistakes && typeof d.mistakes === "object" && !Array.isArray(d.mistakes)) ? d.mistakes : {};
+var mistakes = Object.keys(mm).map(function (k) { var x = mm[k] || {}; return { field: x.field || "その他", group: x.group || x.field || "その他", question: x.question || "", answer: x.answer || "", count: (typeof x.count === "number" ? x.count : 0), cleared: !!x.cleared, at: x.at || null }; });
+mistakes.sort(function (a, b) { return (b.count - a.count) || String(a.field).localeCompare(String(b.field), "ja"); });
+var byGroup = {};
+mistakes.forEach(function (x) {
+if (!byGroup[x.group]) byGroup[x.group] = { field: x.group, count: 0, questions: 0, unclearedCount: 0, unclearedQuestions: 0 };
+byGroup[x.group].count += x.count;
+byGroup[x.group].questions++;
+if (!x.cleared) { byGroup[x.group].unclearedCount += x.count; byGroup[x.group].unclearedQuestions++; }
+});
+var fieldMistakes = Object.keys(byGroup).map(function (k) { return byGroup[k]; });
+fieldMistakes.sort(function (a, b) { return (b.unclearedCount - a.unclearedCount) || (b.count - a.count) || String(a.field).localeCompare(String(b.field), "ja"); });
+return { mistakes: mistakes, fieldMistakes: fieldMistakes };
+}
+function moshiMistakesReportText(snap) {
+if (!snap || !snap.mistakes || !snap.mistakes.length) return "";
+var fields = snap.fieldMistakes.map(function (x) { return x.field + "×" + x.count + (x.unclearedCount !== x.count ? "（未克服" + x.unclearedCount + "）" : ""); }).join("、");
+var main = snap.mistakes.slice(0, 10).map(function (x) { return "［" + x.field + "］" + x.question + "→" + x.answer + "×" + x.count + (x.cleared ? "（克服済み）" : ""); }).join("、");
+return "、分野別間違い " + fields + "、主な間違い " + main;
+}
 function englishMoshiRec() {
 try { var d = JSON.parse(localStorage.getItem("kurumi-english-moshi-v1") || "null"); if (d && typeof d === "object") return d; } catch (e) {}
 return {};
@@ -6048,7 +6070,8 @@ function englishMoshiEarned() { var d = englishMoshiRec(); return (typeof d.earn
 function englishMoshiSnapshot() {
 var d = englishMoshiRec();
 var runs = (typeof d.runs === "number") ? d.runs : 0;
-return { runs: runs, earnedYen: englishMoshiEarned(), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof d.last === "number" ? d.last : null), best: (typeof d.best === "number" ? d.best : null) };
+var ms = moshiMistakesSnapshot(d);
+return { runs: runs, earnedYen: englishMoshiEarned(), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof d.last === "number" ? d.last : null), best: (typeof d.best === "number" ? d.best : null), mistakes: ms.mistakes, fieldMistakes: ms.fieldMistakes };
 }
 /* 国語模試直前対策（2026-12-14追加：模試形式50問、英語版と同じく正解1問1円・通算10回まで。
    記録は kokugo-moshi.html 側が kurumi-kokugo-moshi-v1 に保存） */
@@ -6060,7 +6083,8 @@ function kokugoMoshiEarned() { var d = kokugoMoshiRec(); return (typeof d.earned
 function kokugoMoshiSnapshot() {
 var d = kokugoMoshiRec();
 var runs = (typeof d.runs === "number") ? d.runs : 0;
-return { runs: runs, earnedYen: kokugoMoshiEarned(), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof d.last === "number" ? d.last : null), best: (typeof d.best === "number" ? d.best : null) };
+var ms = moshiMistakesSnapshot(d);
+return { runs: runs, earnedYen: kokugoMoshiEarned(), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof d.last === "number" ? d.last : null), best: (typeof d.best === "number" ? d.best : null), mistakes: ms.mistakes, fieldMistakes: ms.fieldMistakes };
 }
 /* 数学模試直前対策（2026-12-16追加：弱点50問、国語版と同じく正解1問1円・通算10回まで。
    記録は math-moshi.html 側が kurumi-math-moshi-v1 に保存） */
@@ -6071,7 +6095,8 @@ return {};
 function mathMoshiEarned() { var d = mathMoshiRec(); return (typeof d.earnedYen === "number") ? d.earnedYen : 0; }
 function mathMoshiSnapshot() {
 var d = mathMoshiRec(); var runs = (typeof d.runs === "number") ? d.runs : 0;
-return { runs: runs, earnedYen: mathMoshiEarned(), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof d.last === "number" ? d.last : null), best: (typeof d.best === "number" ? d.best : null) };
+var ms = moshiMistakesSnapshot(d);
+return { runs: runs, earnedYen: mathMoshiEarned(), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof d.last === "number" ? d.last : null), best: (typeof d.best === "number" ? d.best : null), mistakes: ms.mistakes, fieldMistakes: ms.fieldMistakes };
 }
 /* 国語特訓（2026-12-15追加：文法20問・漢字の読み20問、各モード正解1問1円・通算10回まで。
    記録は bunpo.html 側が kurumi-bunpo-v1 に保存） */
@@ -6197,11 +6222,11 @@ lines.push("本番模試のご褒美：" + mockTotalEarned() + "円");
 var mts = moshitaisakuSnapshot();
 lines.push("模試事前対策：" + (mts.runs ? mts.runs + "回実施（最高 " + mts.best + "／50）" : "未実施") + "（ご褒美 " + mts.earnedYen + "円、あと" + mts.remainingRewardRuns + "回まで1問1円）");
 var ems = englishMoshiSnapshot();
-lines.push("英語模試直前対策：" + (ems.runs ? ems.runs + "回実施（最高 " + ems.best + "／50）" : "未実施") + "（ご褒美 " + ems.earnedYen + "円、あと" + ems.remainingRewardRuns + "回まで1問1円）");
+lines.push("英語模試直前対策：" + (ems.runs ? ems.runs + "回実施（最高 " + ems.best + "／50）" : "未実施") + "（ご褒美 " + ems.earnedYen + "円、あと" + ems.remainingRewardRuns + "回まで1問1円）" + moshiMistakesReportText(ems));
 var kms = kokugoMoshiSnapshot();
-lines.push("模試後徹底対策：" + (kms.runs ? kms.runs + "回実施（最高 " + kms.best + "／50）" : "未実施") + "（ご褒美 " + kms.earnedYen + "円、あと" + kms.remainingRewardRuns + "回まで1問1円）");
+lines.push("模試後徹底対策：" + (kms.runs ? kms.runs + "回実施（最高 " + kms.best + "／50）" : "未実施") + "（ご褒美 " + kms.earnedYen + "円、あと" + kms.remainingRewardRuns + "回まで1問1円）" + moshiMistakesReportText(kms));
 var mms = mathMoshiSnapshot();
-lines.push("数学模試直前対策：" + (mms.runs ? mms.runs + "回実施（最高 " + mms.best + "／50）" : "未実施") + "（ご褒美 " + mms.earnedYen + "円、あと" + mms.remainingRewardRuns + "回まで1問1円）");
+lines.push("数学模試直前対策：" + (mms.runs ? mms.runs + "回実施（最高 " + mms.best + "／50）" : "未実施") + "（ご褒美 " + mms.earnedYen + "円、あと" + mms.remainingRewardRuns + "回まで1問1円）" + moshiMistakesReportText(mms));
 var bps = bunpoSnapshot();
 var k100 = kanji100Snapshot();
 lines.push("頻出漢字100字：クリア " + k100.cleared + "／100字（ご褒美 " + k100.earnedYen + "円）" + (k100.mistakes.length ? "、間違い " + k100.mistakes.slice(0, 10).map(function (x) { return x.word + "（" + x.reading + "）×" + x.count; }).join("、") : ""));
