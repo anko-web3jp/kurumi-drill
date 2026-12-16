@@ -856,6 +856,13 @@
           <p class="note" id="mm-status" style="margin-top:10px"></p>
         </div>
 
+        <div class="card card-mock" id="math-weak-card">
+          <span class="corner-label label-mock">数学弱点7分野</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">模試で止まった7分野×10問＝70問（式を立てる練習・正解1問1円、最大70円）</p>
+          <a class="btn btn-primary" href="math-weak.html" style="text-decoration:none">数学弱点7分野をはじめる</a>
+          <p class="note" id="mw-status" style="margin-top:10px"></p>
+        </div>
+
         <div class="card card-mock" id="bunpo-card">
           <span class="corner-label label-mock">国語特訓</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">文法20問・漢字の読み20問（仕分け練習）</p>
@@ -6221,6 +6228,24 @@ var d = mathMoshiRec(); var runs = (typeof d.runs === "number") ? d.runs : 0;
 var ms = moshiMistakesSnapshot(d);
 return { runs: runs, earnedYen: mathMoshiEarned(), remainingRewardRuns: Math.max(0, 10 - runs), last: (typeof d.last === "number" ? d.last : null), best: (typeof d.best === "number" ? d.best : null), mistakes: ms.mistakes, fieldMistakes: ms.fieldMistakes };
 }
+/* 数学弱点7分野70問（2026-12-17追加：因数分解の置き換え・変化の割合・連立の立式・標本の比例・回転体・証明の角の対応・関数の座標読み取り 各10問。
+   通常セットで正解した問題ごとに1円、同じ問題は1回だけ、最大70円。間違いの解き直しは0円。
+   記録は math-weak.html 側が kurumi-math-weak-v1 に保存（paid=報酬済みの問題id）。 */
+function mathWeakRec() {
+try { var d = JSON.parse(localStorage.getItem("kurumi-math-weak-v1") || "null"); if (d && typeof d === "object") return d; } catch (e) {}
+return {};
+}
+function mathWeakEarned() { var d = mathWeakRec(); if (d.paid && typeof d.paid === "object") return Math.min(70, Object.keys(d.paid).length); return (typeof d.earnedYen === "number") ? Math.min(70, d.earnedYen) : 0; }
+function mathWeakSnapshot() {
+var d = mathWeakRec();
+var cleared = (d.cleared && typeof d.cleared === "object") ? Object.keys(d.cleared).length : 0;
+var ms = (d.mistakes && typeof d.mistakes === "object") ? d.mistakes : {};
+var mistakes = Object.keys(ms).map(function (k) { var x = ms[k] || {}; return { id: k, field: x.field || "数学弱点", group: x.group || x.field || "数学弱点", question: x.question || "", answer: x.answer || "", count: (typeof x.count === "number" ? x.count : 0), cleared: !!x.cleared, at: x.at || null }; });
+sortMistakes(mistakes);
+var sets = {};
+for (var i = 0; i < 7; i++) { var x = (d.sets && d.sets[i]) || {}; sets[i + 1] = { runs: x.runs || 0, last: (typeof x.last === "number" ? x.last : null), best: (typeof x.best === "number" ? x.best : null) }; }
+return { cleared: cleared, total: 70, earnedYen: mathWeakEarned(), sets: sets, mistakes: mistakes, fieldMistakes: fieldMistakesFrom(mistakes), totalAttempts: d.totalAttempts || 0, totalCorrect: d.totalCorrect || 0 };
+}
 /* 国語特訓（2026-12-15追加：文法20問・漢字の読み20問、各モード正解1問1円・通算10回まで。
    記録は bunpo.html 側が kurumi-bunpo-v1 に保存） */
 function bunpoRec() {
@@ -6323,7 +6348,7 @@ var d = elevatorRec();
 var ms = moshiMistakesSnapshot(d);
 return { plays: d.plays || 0, clears: d.clears || 0, best: (typeof d.best === "number" ? d.best : null), last: d.last || null, mistakes: ms.mistakes, fieldMistakes: ms.fieldMistakes };
 }
-function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + mathMoshiEarned() + bunpoEarned() + kanji100Earned() + kanjiHardEarned() + chishikiEarned(); }
+function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + mathMoshiEarned() + mathWeakEarned() + bunpoEarned() + kanji100Earned() + kanjiHardEarned() + chishikiEarned(); }
 function refreshTotal() {
 var el = $("total-yen");
 if (!el) return;
@@ -6383,6 +6408,8 @@ var kms = kokugoMoshiSnapshot();
 lines.push("模試後徹底対策：" + (kms.runs ? kms.runs + "回実施（最高 " + kms.best + "／50）" : "未実施") + "（ご褒美 " + kms.earnedYen + "円、あと" + kms.remainingRewardRuns + "回まで1問1円）" + moshiMistakesReportText(kms));
 var mms = mathMoshiSnapshot();
 lines.push("数学模試直前対策：" + (mms.runs ? mms.runs + "回実施（最高 " + mms.best + "／50）" : "未実施") + "（ご褒美 " + mms.earnedYen + "円、あと" + mms.remainingRewardRuns + "回まで1問1円）" + moshiMistakesReportText(mms));
+var mws = mathWeakSnapshot();
+lines.push("数学弱点7分野70問：クリア " + mws.cleared + "／70問（ご褒美 " + mws.earnedYen + "円）" + moshiMistakesReportText(mws));
 var bps = bunpoSnapshot();
 var k100 = kanji100Snapshot();
 lines.push("頻出漢字100字：クリア " + k100.cleared + "／100字（ご褒美 " + k100.earnedYen + "円）" + moshiMistakesReportText(k100));
@@ -6529,11 +6556,12 @@ core.study = { date: studyDate, min: Math.floor(studySec / 60), sec: Math.floor(
 core.gameTime = { date: (typeof gameDate !== "undefined" ? gameDate : studyDate), min: Math.floor(((typeof gameSec === "number") ? gameSec : 0) / 60), sec: Math.floor((typeof gameSec === "number") ? gameSec : 0) };
 core.studyTimeMin = core.study.min;
 core.gameTimeMin = core.gameTime.min;
-core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0, moshitaisaku: moshitaisakuEarned(), englishMoshi: englishMoshiEarned(), kokugoMoshi: kokugoMoshiEarned(), mathMoshi: mathMoshiEarned(), bunpo: bunpoEarned(), kanji100: kanji100Earned(), kanjiHard: kanjiHardEarned(), chishiki: chishikiEarned() };
+core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0, moshitaisaku: moshitaisakuEarned(), englishMoshi: englishMoshiEarned(), kokugoMoshi: kokugoMoshiEarned(), mathMoshi: mathMoshiEarned(), mathWeak: mathWeakEarned(), bunpo: bunpoEarned(), kanji100: kanji100Earned(), kanjiHard: kanjiHardEarned(), chishiki: chishikiEarned() };
 core.moshitaisaku = moshitaisakuSnapshot();
 core.englishMoshi = englishMoshiSnapshot();
 core.kokugoMoshi = kokugoMoshiSnapshot();
 core.mathMoshi = mathMoshiSnapshot();
+core.mathWeak = mathWeakSnapshot();
 core.bunpo = bunpoSnapshot();
 core.kanji100 = kanji100Snapshot();
 core.kanjiHard = kanjiHardSnapshot();
@@ -20740,6 +20768,20 @@ var rec={};try{rec=JSON.parse(localStorage.getItem("kurumi-kobun-game-v1")||"{}"
 if(!rec.plays){elx.textContent="報酬なし。全10階、ラスボスあんこを倒して帰還できるか";return;}
 var ms=(rec.mistakes&&typeof rec.mistakes==="object")?Object.keys(rec.mistakes).filter(function(k){return !rec.mistakes[k].cleared;}).length:0;
 elx.textContent="プレイ "+rec.plays+"回・クリア "+(rec.clears||0)+"回（最高 "+(rec.bestFloor||0)+"階）"+(ms?("　苦手な問題 "+ms+"問"):"");
+}
+document.addEventListener("DOMContentLoaded",refresh);
+window.addEventListener("pageshow",refresh);
+})();
+</script>
+<script>
+(function(){
+function refresh(){
+var elx=document.getElementById("mw-status");if(!elx)return;
+var rec={};try{rec=JSON.parse(localStorage.getItem("kurumi-math-weak-v1")||"{}")||{};}catch(e){}
+var cleared=(rec.cleared&&typeof rec.cleared==="object")?Object.keys(rec.cleared).length:0;
+var ms=(rec.mistakes&&typeof rec.mistakes==="object")?Object.keys(rec.mistakes).filter(function(k){return !rec.mistakes[k].cleared;}).length:0;
+var earned=(rec.paid&&typeof rec.paid==="object")?Math.min(70,Object.keys(rec.paid).length):0;
+elx.textContent="正解1問1円（最大70円）　クリア "+cleared+"／70問　獲得済み "+earned+"円"+(ms?("　苦手な問題 "+ms+"問"):"");
 }
 document.addEventListener("DOMContentLoaded",refresh);
 window.addEventListener("pageshow",refresh);
