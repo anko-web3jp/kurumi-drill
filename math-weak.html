@@ -143,6 +143,7 @@ function showIntro(){
 var m=main();m.innerHTML="";
 var rec=loadRec();
 m.appendChild(el("h1",null,"弱点7分野70問"));
+var backTop=el("a","btn btn-ghost","ホームにもどる");backTop.href="index.html";m.appendChild(backTop);
 m.appendChild(el("p","note","模試で止まった7分野を10問ずつ。計算じゃなく「式を立てる」練習。解説は立式の手順を段階で出す。紙と鉛筆を用意して解こう。"));
 var cleared=clearedCount(rec);
 m.appendChild(el("p","verdict "+(cleared>=TOTAL?"ok":"ng"),"クリア "+cleared+"／70問　・　獲得済み "+earnedCount(rec)+"円"));
@@ -195,6 +196,8 @@ head.appendChild(el("span","badge","数学"));
 head.appendChild(el("span","qcount",(state.i+1)+" / "+state.qs.length));
 head.appendChild(el("span","qfield",q.field));
 m.appendChild(head);
+var quit=el("button","btn btn-ghost","分野を選ぶ画面にもどる");quit.type="button";
+quit.onclick=function(){showIntro();};m.appendChild(quit);
 m.appendChild(el("p","note",q.inst));
 m.appendChild(el("p","qtext",q.q));
 if(q.fig){var gd=el("div","fig");gd.innerHTML=figSVG(q.fig);m.appendChild(gd);}
@@ -262,6 +265,8 @@ rec.sets[state.set]=d;rec.at=new Date().toISOString();
 saveRec(rec);
 }
 m.appendChild(el("p","verdict ok","結果 "+total+" ／ "+state.qs.length));
+var quitTop=el("button","btn btn-ghost","分野を選ぶ画面にもどる");quitTop.type="button";
+quitTop.onclick=function(){showIntro();};m.appendChild(quitTop);
 var order=[],stats={};
 state.qs.forEach(function(q,i){
 if(!stats[q.field]){stats[q.field]={correct:0,total:0};order.push(q.field);}
