@@ -220,11 +220,29 @@ section.answered .plain{display:none}
 .stepq{flex:0 1 auto;min-height:0;max-height:100%}
 section.answered .prob-body{min-height:0}
 .prob-body{flex:1 10 auto}
+
+/* variant (number-changed) */
+.pick .status{display:block;font-size:12px;font-weight:800;color:#16a34a;min-height:15px}
+.complete .variant-btn{width:100%;font-size:17px;font-weight:800;padding:13px;border-radius:12px;border:0;background:#f97316;color:#fff;margin-top:10px}
+.complete .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.complete .row3 button{font-size:14px;padding:11px 4px}
+
+section.completed .prob-body{flex:0 1 34px;min-height:0}
+section.completed .plain{display:none}
+section.completed .summary{max-height:36px}
+.complete .variant-btn{padding:10px;margin-top:8px}
+@media (orientation:landscape) and (max-height:520px){
+ section.completed .prob-body{flex:0 1 26px}
+ .complete{padding:8px}.complete .final{font-size:16px;margin:3px 0}
+ .complete .variant-btn{padding:8px;font-size:15px}
+ .complete .row,.complete .row3{margin-top:7px}
+ .complete button{padding:9px}
+}
 </style></head><body><div class="wrap">
 <header><h1>問3・問4 徹底解説</h1><p>11月模試・数学。難しい言葉は使わない。1つずつ順番にやる。</p>
 <p><b>問3は25点、問4は15点。合わせて40点分。</b></p><p class="land-note">横向きがおすすめ。図と問題が並んで見える。</p></header>
 <section class="card" id="list-view"><h2>取る順番</h2><p class="small">番号の順が取る順番。難しい3つ（6〜8）は最後でいい。</p>
-<p>やりたい問題をタップ。1ステップずつ答えると、最後に答えに着く。間違えても大丈夫。ヒントが出る。</p>
+<p>やりたい問題をタップ。1ステップずつ答えると、最後に答えに着く。終わったら、数字を変えた問題にも挑戦できる。間違えても大丈夫。ヒントが出る。</p>
 <div class="picker">
 <button type="button" class="pick" data-open="s6">1. 問4（ア）aの値<small>4点・絶対取る</small></button>
 <button type="button" class="pick" data-open="s5">2. 問3（エ）食塩水<small>5点・絶対取る</small></button>
@@ -542,11 +560,317 @@ section.answered .prob-body{min-height:0}
 <button type="button" class="opt" data-ok="0">5÷3</button>
 </div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：両辺に2/5をかける。</p><div class="expl-step" hidden>□＝(20/3)×(2/5)＝8/3。Hのx座標は8/3（か＝8、き＝3）。</div></div>
 </div></section>
+<section class="card" id="s1v" hidden><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ア）証明・数字変え</h2><span class="badge" style="background:#f97316">数字変え</span></div><p class="points">挑戦</p></div><div class="sticky-fig"><svg viewBox="0 0 360 300" role="img" aria-label="円の図"><circle cx="180" cy="150" r="125" fill="#eef6ff" stroke="#2563eb" stroke-width="3"/><line x1="55.0" y1="150.0" x2="305.0" y2="150.0" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="55.0" y1="150.0" x2="147.6" y2="29.3" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="305.0" y1="150.0" x2="147.6" y2="29.3" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="55.0" y1="150.0" x2="66.7" y2="202.8" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="147.6" y1="29.3" x2="180.5" y2="177.6" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="305.0" y1="150.0" x2="66.7" y2="202.8" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="66.7" y1="202.8" x2="147.6" y2="29.3" stroke="#333" stroke-width="2" stroke-linecap="round"/><circle cx="55.0" cy="150.0" r="4" fill="#111827"/><text x="43.0" y="155.0" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">P</text><circle cx="305.0" cy="150.0" r="4" fill="#111827"/><text x="318.0" y="155.0" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">Q</text><circle cx="147.6" cy="29.3" r="4" fill="#111827"/><text x="147.6" y="19.3" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">R</text><circle cx="66.7" cy="202.8" r="4" fill="#111827"/><text x="54.7" y="216.8" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">S</text><circle cx="180.5" cy="177.6" r="4" fill="#111827"/><text x="190.5" y="191.6" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">T</text><circle cx="174.4" cy="150.0" r="4" fill="#111827"/><text x="158.0" y="138.0" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">U</text><circle cx="180.0" cy="150.0" r="4" fill="#2563eb"/><text x="194.0" y="170.0" font-size="13" font-weight="700" fill="#2563eb" text-anchor="middle">O</text></svg></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>線分PQを直径とする円Oの周上に、2点P、Qとは異なる点Rを、PR＞QRとなるようにとる。また、点Rを含まない弧PQ上に点Sを、PS＜QSとなるようにとり、線分QS上に点Tを、PS//RTとなるようにとる。さらに、線分PQと線分RTとの交点をUとする。△PRUと△QSRが相似であることの証明の空欄（a）（b）に最も適するものを、選択肢1〜4からそれぞれ選べ。</p><p><b>証明の流れ</b><br/>線分PQは円Oの直径であり、半円の弧に対する円周角は90°であるから、∠PRQ＝∠PSQ＝90° ……②<br/>②より、∠PRT＝90°−∠QRT ……③<br/>また、PS//RTより、平行線の同位角は等しいから、∠PSQ＝∠RTQ ……④<br/>②、④より、∠RTQ＝90° ……⑤<br/>さらに、△QRTにおいて、∠RQT＝180°−∠RTQ−∠QRT ……⑥<br/>⑤、⑥より、∠RQT＝90°−∠QRT ……⑦<br/>③、⑦より、（b）　よって∠PRU＝∠SQR ……⑧<br/>次に、弧QRに対する円周角は等しいから、（a）　よって∠RPU＝∠RSQ ……①<br/>①、⑧より、2組の角がそれぞれ等しいから、△PRU∽△QSR</p></div></div><div class="plain">点の名前が変わった問題。手順は同じ。証明の文章を上から順に追う。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/7 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/7</p><p>証明の最初は「PQは直径」。直径の両端P・Qと円の上の点を結ぶと直角になる。直角になる角の組は？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">∠PRQと∠PSQ</button>
+<button type="button" class="opt" data-ok="0">∠PRQと∠RPQ</button>
+<button type="button" class="opt" data-ok="0">∠PSQと∠SPQ</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：RとS、2つの点で直角ができる。</p><div class="expl-step" hidden>∠PRQ＝∠PSQ＝90°。直径に対する円周角は直角。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/7</p><p>∠PRQ＝90°で、その一部が∠QRT。残りの∠PRTはどう表せる？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">180°−∠QRT</button>
+<button type="button" class="opt" data-ok="1">90°−∠QRT</button>
+<button type="button" class="opt" data-ok="0">90°＋∠QRT</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：90°から一部を引く。</p><div class="expl-step" hidden>∠PRT＝90°−∠QRT ……③</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/7</p><p>PS//RT（平行）で、∠PSQと同位角（同じ位置の角）はどれ？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">∠RQT</button>
+<button type="button" class="opt" data-ok="0">∠QRT</button>
+<button type="button" class="opt" data-ok="1">∠RTQ</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：線QSを横切る線として見る。</p><div class="expl-step" hidden>平行線の同位角は等しいから∠PSQ＝∠RTQ ……④。よって∠RTQ＝90°。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/7</p><p>△QRTで、∠RTQ＝90°。残り2つの角の和は90°。∠RQTはどう表せる？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">90°−∠QRT</button>
+<button type="button" class="opt" data-ok="0">180°−∠QRT</button>
+<button type="button" class="opt" data-ok="0">90°＋∠QRT</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：90°から∠QRTを引く。</p><div class="expl-step" hidden>∠RQT＝90°−∠QRT ……⑦</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/7</p><p>③と⑦を見比べると、（b）に入るのは？<br><span class="small">1. ∠PQS＝∠RSQ　2. ∠QRT＝∠SRT　3. ∠PRT＝∠RQT　4. ∠PRT＝∠QRT</span></p><div class="opts">
+<button type="button" class="opt" data-ok="0">（b）1番</button>
+<button type="button" class="opt" data-ok="0">（b）2番</button>
+<button type="button" class="opt" data-ok="1">（b）3番</button>
+<button type="button" class="opt" data-ok="0">（b）4番</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：どちらも90°−∠QRT。</p><div class="expl-step" hidden>③と⑦は同じ形。∠PRT＝∠RQTで、（b）は3番。</div></div>
+<div class="stepq" data-step="5" hidden><p class="step-no">ステップ6/7</p><p>次は「弧QRに対する円周角は等しいから」。弧QRを見ている角の組はどれ？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">∠RPSと∠RSQ</button>
+<button type="button" class="opt" data-ok="1">∠RPQと∠RSQ</button>
+<button type="button" class="opt" data-ok="0">∠PQRと∠PSQ</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：弧QRの両端R・Qへ線を引いた角。</p><div class="expl-step" hidden>弧QRを見る角は∠RPQと∠RSQ。</div></div>
+<div class="stepq" data-step="6" hidden><p class="step-no">ステップ7/7</p><p>では（a）に入るのは、選択肢の何番？<br><span class="small">1. ∠RPQ＝∠RSQ　2. ∠RPQ＝∠SQR　3. ∠PRQ＝∠RSQ　4. ∠PSR＝∠RQT</span></p><div class="opts">
+<button type="button" class="opt" data-ok="0">（a）2番</button>
+<button type="button" class="opt" data-ok="1">（a）1番</button>
+<button type="button" class="opt" data-ok="0">（a）3番</button>
+<button type="button" class="opt" data-ok="0">（a）4番</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：さっきの角の組をイコールで結ぶ。</p><div class="expl-step" hidden>∠RPQ＝∠RSQで、（a）は1番。2組の角が等しいから相似。</div></div>
+</div></section>
+<section class="card" id="s2v" hidden><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ア）CF・数字変え</h2><span class="badge" style="background:#f97316">数字変え</span></div><p class="points">挑戦</p></div><div class="sticky-fig"><svg viewBox="0 0 360 300" role="img" aria-label="円の図"><circle cx="180" cy="150" r="125" fill="#eef6ff" stroke="#2563eb" stroke-width="3"/><line x1="55.0" y1="150.0" x2="305.0" y2="150.0" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="55.0" y1="150.0" x2="147.6" y2="29.3" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="305.0" y1="150.0" x2="147.6" y2="29.3" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="55.0" y1="150.0" x2="66.7" y2="202.8" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="147.6" y1="29.3" x2="180.5" y2="177.6" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="305.0" y1="150.0" x2="66.7" y2="202.8" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="66.7" y1="202.8" x2="147.6" y2="29.3" stroke="#333" stroke-width="2" stroke-linecap="round"/><circle cx="55.0" cy="150.0" r="4" fill="#111827"/><text x="43.0" y="155.0" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">A</text><circle cx="305.0" cy="150.0" r="4" fill="#111827"/><text x="318.0" y="155.0" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">B</text><circle cx="147.6" cy="29.3" r="4" fill="#111827"/><text x="147.6" y="19.3" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">C</text><circle cx="66.7" cy="202.8" r="4" fill="#111827"/><text x="54.7" y="216.8" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">D</text><circle cx="180.5" cy="177.6" r="4" fill="#111827"/><text x="190.5" y="191.6" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">E</text><circle cx="174.4" cy="150.0" r="4" fill="#111827"/><text x="158.0" y="138.0" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">F</text><circle cx="180.0" cy="150.0" r="4" fill="#2563eb"/><text x="194.0" y="170.0" font-size="13" font-weight="700" fill="#2563eb" text-anchor="middle">O</text></svg></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>（ア）の図で、AB＝9cm、AF：FB＝2：1、∠CBE＝60°のとき、線分CFの長さを求めよ。答えは（あ√い）／う の形。</p></div></div><div class="plain">数字を変えた問題。手順は同じ。「△ACF∽△DBC」と「∠ACE＝∠CBE」を使う。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/10 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/10</p><p>AB＝9cmで、AF：FB＝2：1。AFの長さは？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">3cm</button>
+<button type="button" class="opt" data-ok="0">4.5cm</button>
+<button type="button" class="opt" data-ok="1">6cm</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：9を3等分して2つ分。</p><div class="expl-step" hidden>9÷3＝3、3×2＝6cm。FBは3cm。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/10</p><p>∠ACE＝∠CBEで、∠CBE＝60°。∠ACEは？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">60°</button>
+<button type="button" class="opt" data-ok="0">30°</button>
+<button type="button" class="opt" data-ok="0">90°</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：等しい角はそのまま。</p><div class="expl-step" hidden>∠ACE＝60°。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/10</p><p>∠ACB＝90°（直径）で、∠ACF＝60°。残りの∠BCFは？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">120°</button>
+<button type="button" class="opt" data-ok="1">30°</button>
+<button type="button" class="opt" data-ok="0">60°</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：90°から60°を引く。</p><div class="expl-step" hidden>∠BCF＝90°−60°＝30°。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/10</p><p>∠CBD＝60°は弧CDを見る角。弧CDの中心角は、円周角の2倍で何度？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">180°</button>
+<button type="button" class="opt" data-ok="0">60°</button>
+<button type="button" class="opt" data-ok="1">120°</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：60°を2倍する。</p><div class="expl-step" hidden>中心角は120°。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/10</p><p>半径はABの半分で4.5cm。中心角120°の弧の両端C・Dを結ぶ線DCの長さは？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">(9√3)÷2 cm</button>
+<button type="button" class="opt" data-ok="0">(6√3)÷2 cm</button>
+<button type="button" class="opt" data-ok="0">(18√3)÷2 cm</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：半径×√3になる形。</p><div class="expl-step" hidden>DC＝4.5×√3＝(9√3)÷2 cm。</div></div>
+<div class="stepq" data-step="5" hidden><p class="step-no">ステップ6/10</p><p>相似△ACF∽△DBCで、CF÷BCはAF÷DCと等しい。AF＝6、DC＝(9√3)÷2。CF÷BCは？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">6÷(9√3)</button>
+<button type="button" class="opt" data-ok="1">4÷(3√3)</button>
+<button type="button" class="opt" data-ok="0">3÷(2√3)</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：6に2をかけて9√3で割って約分。</p><div class="expl-step" hidden>CF÷BC＝6÷((9√3)÷2)＝12÷(9√3)＝4÷(3√3)。</div></div>
+<div class="stepq" data-step="6" hidden><p class="step-no">ステップ7/10</p><p>FからBCへ垂線を引き、足をHとする。∠BCF＝30°の直角三角形FHCで、CHはCFの何倍？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">√3÷1倍</button>
+<button type="button" class="opt" data-ok="0">1÷2倍</button>
+<button type="button" class="opt" data-ok="1">√3÷2倍</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：30°の三角形の辺の比。</p><div class="expl-step" hidden>CH＝CF×√3÷2。</div></div>
+<div class="stepq" data-step="7" hidden><p class="step-no">ステップ8/10</p><p>BCの長さを□cmとする。CF＝□×4÷(3√3)だから、CH＝□×2÷3。ではBH＝BC−CHは？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">□÷3</button>
+<button type="button" class="opt" data-ok="0">□×2÷3</button>
+<button type="button" class="opt" data-ok="0">□÷2</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：□から2□÷3を引く。</p><div class="expl-step" hidden>BH＝□−2□÷3＝□÷3。</div></div>
+<div class="stepq" data-step="8" hidden><p class="step-no">ステップ9/10</p><p>直角三角形FHBで三平方の定理。FH＝2□÷(3√3)、BH＝□÷3、FB＝3cm。式を解くと□²は？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">243÷5</button>
+<button type="button" class="opt" data-ok="1">243÷7</button>
+<button type="button" class="opt" data-ok="0">108÷7</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：FH²＋BH²＝9を解く。</p><div class="expl-step" hidden>4□²÷27＋□²÷9＝9 → 7□²÷27＝9 → □²＝243÷7。</div></div>
+<div class="stepq" data-step="9" hidden><p class="step-no">ステップ10/10</p><p>CF＝□×4÷(3√3)で、□²＝243÷7。CF²＝144÷7になる。CFは？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">12÷7 cm</button>
+<button type="button" class="opt" data-ok="0">7√12÷12 cm</button>
+<button type="button" class="opt" data-ok="1">12√7÷7 cm</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：√144＝12、分母をそろえる。</p><div class="expl-step" hidden>CF＝12÷√7＝12√7÷7 cm。</div></div>
+</div></section>
+<section class="card" id="s3v" hidden><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（イ）箱ひげ図・数字変え</h2><span class="badge" style="background:#f97316">数字変え</span></div><p class="points">挑戦</p></div><div class="sticky-fig"><svg viewBox="0 0 360 220" role="img" aria-label="ヒストグラム"><rect x="45" y="126" width="52" height="54" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2"/><text x="71" y="116" font-size="16" font-weight="700" text-anchor="middle">6人</text><text x="71" y="196" font-size="12" text-anchor="middle"><tspan x="71" dy="0">0回以上</tspan><tspan x="71" dy="14">2回未満</tspan></text><rect x="105" y="108" width="52" height="72" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2"/><text x="131" y="98" font-size="16" font-weight="700" text-anchor="middle">8人</text><text x="131" y="196" font-size="12" text-anchor="middle"><tspan x="131" dy="0">2回以上</tspan><tspan x="131" dy="14">4回未満</tspan></text><rect x="165" y="54" width="52" height="126" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2"/><text x="191" y="44" font-size="16" font-weight="700" text-anchor="middle">14人</text><text x="191" y="196" font-size="12" text-anchor="middle"><tspan x="191" dy="0">4回以上</tspan><tspan x="191" dy="14">6回未満</tspan></text><rect x="225" y="108" width="52" height="72" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2"/><text x="251" y="98" font-size="16" font-weight="700" text-anchor="middle">8人</text><text x="251" y="196" font-size="12" text-anchor="middle"><tspan x="251" dy="0">6回以上</tspan><tspan x="251" dy="14">8回未満</tspan></text><rect x="285" y="144" width="52" height="36" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2"/><text x="311" y="134" font-size="16" font-weight="700" text-anchor="middle">4人</text><text x="311" y="196" font-size="12" text-anchor="middle"><tspan x="311" dy="0">8回以上</tspan><tspan x="311" dy="14">10回未満</tspan></text><line x1="35" y1="180" x2="350" y2="180" stroke="#333" stroke-width="2"/></svg></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>ある中学校のサッカー部に所属する生徒40人が、1人10回ずつシュートを行ったときの成功回数を表したヒストグラムがある。なお、階級はいずれも、2回以上4回未満、4回以上6回未満などのように、階級の幅を2回にとって分けている。条件：成功回数が1回・7回だった生徒はそれぞれ4人と5人。3回だった生徒は5人。8回だった生徒は1人もいない。5回だった生徒より4回だった生徒の方が多い。このヒストグラムと条件に合う箱ひげ図を選べ。</p></div></div><div class="plain">数字を変えた問題。40人を少ない順に並べて、真ん中と4分の1の所を見つける。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/9 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/9</p><p>ヒストグラムで0回以上2回未満は6人。そのうち1回が4人。0回は何人？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">2人</button>
+<button type="button" class="opt" data-ok="0">6人</button>
+<button type="button" class="opt" data-ok="0">4人</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：6から4を引く。</p><div class="expl-step" hidden>0回は6−4＝2人。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/9</p><p>2回以上4回未満は8人。そのうち3回が5人。2回は何人？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">5人</button>
+<button type="button" class="opt" data-ok="1">3人</button>
+<button type="button" class="opt" data-ok="0">8人</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：8から5を引く。</p><div class="expl-step" hidden>2回は8−5＝3人。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/9</p><p>6回以上8回未満は8人。そのうち7回が5人。6回は何人？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">8人</button>
+<button type="button" class="opt" data-ok="0">5人</button>
+<button type="button" class="opt" data-ok="1">3人</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：8から5を引く。</p><div class="expl-step" hidden>6回は8−5＝3人。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/9</p><p>8回以上10回未満は4人。8回は0人。9回は何人？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">4人</button>
+<button type="button" class="opt" data-ok="0">8人</button>
+<button type="button" class="opt" data-ok="0">0人</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：残りは全部9回。</p><div class="expl-step" hidden>9回は4人。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/9</p><p>一番多い成功回数（最大）は？一番少ない（最小）は0回。</p><div class="opts">
+<button type="button" class="opt" data-ok="0">8回</button>
+<button type="button" class="opt" data-ok="1">9回</button>
+<button type="button" class="opt" data-ok="0">10回</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：9回が4人いる。</p><div class="expl-step" hidden>最大は9回。</div></div>
+<div class="stepq" data-step="5" hidden><p class="step-no">ステップ6/9</p><p>少ない順に並べると、0回2人・1回4人・2回3人・3回5人で14人目まで。4回と5回は合わせて14人で、4回が多い（少なくとも8人）。真ん中の20人目・21人目の成功回数は？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">5回</button>
+<button type="button" class="opt" data-ok="0">3回</button>
+<button type="button" class="opt" data-ok="1">4回</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：4回は15人目から少なくとも22人目まで。</p><div class="expl-step" hidden>20人目も21人目も4回。真ん中は4回。</div></div>
+<div class="stepq" data-step="6" hidden><p class="step-no">ステップ7/9</p><p>下から4分の1の所は、10人目と11人目の間。並べると10〜14人目が3回。箱の左端は？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">3</button>
+<button type="button" class="opt" data-ok="0">2.5</button>
+<button type="button" class="opt" data-ok="0">3.5</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：10人目も11人目も同じ回数。</p><div class="expl-step" hidden>どちらも3回だから、箱の左端は3。</div></div>
+<div class="stepq" data-step="7" hidden><p class="step-no">ステップ8/9</p><p>上から4分の1の所は、30人目と31人目の間。並べると29〜31人目が6回。箱の右端は？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">7</button>
+<button type="button" class="opt" data-ok="1">6</button>
+<button type="button" class="opt" data-ok="0">6.5</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：30人目も31人目も同じ回数。</p><div class="expl-step" hidden>どちらも6回だから、箱の右端は6。</div></div>
+<div class="stepq" data-step="8" hidden><p class="step-no">ステップ9/9</p><p>最小0・箱の左3・真ん中4・箱の右6・最大9。これに合う箱ひげ図はどれ？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">1番 最小0・左2・中4・右6・最大9</button>
+<button type="button" class="opt" data-ok="0">2番 最小0・左3・中5・右6・最大9</button>
+<button type="button" class="opt" data-ok="0">3番 最小0・左3・中4・右7・最大9</button>
+<button type="button" class="opt" data-ok="1">4番 最小0・左3・中4・右6・最大9</button>
+<button type="button" class="opt" data-ok="0">5番 最小0・左3・中4・右6・最大10</button>
+<button type="button" class="opt" data-ok="0">6番 最小1・左3・中4・右6・最大9</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：5つの数字を全部見比べる。</p><div class="expl-step" hidden>全部合うのは4番。</div></div>
+</div></section>
+<section class="card" id="s4v" hidden><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ウ）角度・数字変え</h2><span class="badge" style="background:#f97316">数字変え</span></div><p class="points">挑戦</p></div><div class="sticky-fig"><svg viewBox="0 0 360 395" role="img" aria-label="円と交点の図"><circle cx="180" cy="225" r="125" fill="#eef6ff" stroke="#2563eb" stroke-width="3"/><line x1="55.0" y1="225.0" x2="305.0" y2="225.0" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="55.0" y1="225.0" x2="191.3" y2="62.6" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="305.0" y1="225.0" x2="191.3" y2="62.6" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="55.0" y1="225.0" x2="222.8" y2="107.5" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="305.0" y1="225.0" x2="158.3" y2="101.9" stroke="#333" stroke-width="2" stroke-linecap="round"/><line x1="191.3" y1="62.6" x2="191.3" y2="129.6" stroke="#333" stroke-width="2" stroke-linecap="round"/><circle cx="55.0" cy="225.0" r="4" fill="#111827"/><text x="43.0" y="230.0" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">A</text><circle cx="305.0" cy="225.0" r="4" fill="#111827"/><text x="318.0" y="230.0" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">B</text><circle cx="158.3" cy="101.9" r="4" fill="#111827"/><text x="148.3" y="93.9" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">C</text><circle cx="222.8" cy="107.5" r="4" fill="#111827"/><text x="234.8" y="99.5" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">D</text><circle cx="191.3" cy="62.6" r="4" fill="#111827"/><text x="191.3" y="52.6" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">E</text><circle cx="191.3" cy="129.6" r="4" fill="#111827"/><text x="203.3" y="143.6" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">F</text></svg></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>線分ABを直径とする円Oの周上に2点C、Dがある。点Eは線分ACの延長と線分BDの延長との交点、点Fは線分ADと線分BCとの交点である。∠BAC＝47°のとき、∠CEFの大きさを求めよ。</p></div></div><div class="plain">数字を変えた問題。直角が2つあることがカギ。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>∠ACBは直径ABに対する角で90°。△ABCで∠BAC＝47°だから、∠ABCは？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">90°</button>
+<button type="button" class="opt" data-ok="0">47°</button>
+<button type="button" class="opt" data-ok="1">43°</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：90°から47°を引く。</p><div class="expl-step" hidden>∠ABC＝90°−47°＝43°。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>直角になる角の組はどれ？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">∠ACBと∠ADB</button>
+<button type="button" class="opt" data-ok="0">∠BACと∠ABC</button>
+<button type="button" class="opt" data-ok="0">∠CEFと∠ABC</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：直径ABに対する角が2つ。</p><div class="expl-step" hidden>∠ACBと∠ADBがどちらも90°。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>△ABEで、BCはAEと直角、ADはBEと直角。Fはその交点。残りの線EFとABの関係は？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">45°で交わる</button>
+<button type="button" class="opt" data-ok="1">垂直（直角）</button>
+<button type="button" class="opt" data-ok="0">平行</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：三角形の3本目の垂線。</p><div class="expl-step" hidden>EFとABは垂直。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>∠CEFの2辺EC・EFは、それぞれBC・ABと直角。∠CEFの大きさは？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">47°</button>
+<button type="button" class="opt" data-ok="0">90°</button>
+<button type="button" class="opt" data-ok="1">43°</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：∠ABCと同じ大きさになる。</p><div class="expl-step" hidden>∠CEF＝∠ABC＝43°。</div></div>
+</div></section>
+<section class="card" id="s5v" hidden><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（エ）食塩水・数字変え</h2><span class="badge" style="background:#f97316">数字変え</span></div><p class="points">挑戦</p></div><div class="sticky-fig"><svg viewBox="0 0 360 220" role="img" aria-label="食塩水の図">
+    <path d="M45 45 L65 180 L125 180 L145 45" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/><path d="M55 95 L135 95 L125 180 L65 180 Z" fill="#93c5fd" opacity=".7"/>
+    <text x="95" y="35" font-size="17" font-weight="700" text-anchor="middle">容器A 4%</text><text x="95" y="145" font-size="16" font-weight="700" text-anchor="middle">取り出す</text>
+    <text x="180" y="120" font-size="28" font-weight="700" text-anchor="middle">＋</text>
+    <path d="M215 45 L235 180 L295 180 L315 45" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><path d="M225 95 L305 95 L295 180 L235 180 Z" fill="#fcd34d" opacity=".7"/>
+    <text x="265" y="35" font-size="17" font-weight="700" text-anchor="middle">容器B 12%</text><text x="265" y="145" font-size="15" font-weight="700" text-anchor="middle">取り出す</text>
+    <text x="180" y="210" font-size="16" font-weight="700" text-anchor="middle">容器C（空）に入れて混ぜる：400g・10%</text></svg></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>容器Aには4%の食塩水、容器Bには12%の食塩水が入っている。容器Aと容器Bから異なる量の食塩水を取り出し、空の容器Cに入れて混ぜ合わせたら、10%の食塩水が400gできた。容器Aから取り出した食塩水は何gか。最も適するものを次の1〜6から選べ。<br/><span class="small">1. 80g　2. 90g　3. 100g　4. 110g　5. 120g　6. 130g</span></p></div></div><div class="plain">数字を変えた問題。混ぜた後の「塩の量」は、混ぜる前の合計と等しい。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/5 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/5</p><p>できた400gの10%食塩水に入っている塩は何g？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">40g</button>
+<button type="button" class="opt" data-ok="0">10g</button>
+<button type="button" class="opt" data-ok="0">50g</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：400に0.10をかける。</p><div class="expl-step" hidden>400×0.10＝40g。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/5</p><p>Aから□g取るとする。Bから取る量は？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">□−400g</button>
+<button type="button" class="opt" data-ok="1">400−□g</button>
+<button type="button" class="opt" data-ok="0">400＋□g</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：全体400からAの分を引く。</p><div class="expl-step" hidden>合わせて400gだから、Bは400−□g。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/5</p><p>Aから取った□gの4%食塩水に入っている塩は？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">□×0.4 g</button>
+<button type="button" class="opt" data-ok="0">□÷0.04 g</button>
+<button type="button" class="opt" data-ok="1">□×0.04 g</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：4%は0.04をかける。</p><div class="expl-step" hidden>塩の量＝全体×割合。□×0.04 g。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/5</p><p>塩の量で式を作ると、どれが正しい？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">□×0.04＋(400−□)×0.12＝40</button>
+<button type="button" class="opt" data-ok="0">□×0.04＋(400−□)×0.12＝400</button>
+<button type="button" class="opt" data-ok="0">□＋(400−□)＝40</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：左辺は塩、右辺も塩。</p><div class="expl-step" hidden>Aの塩＋Bの塩＝できた塩40g。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/5</p><p>式を解くと□は？選択肢1〜6（80g〜130g）の中から選ぼう。</p><div class="opts">
+<button type="button" class="opt" data-ok="0">80</button>
+<button type="button" class="opt" data-ok="0">90</button>
+<button type="button" class="opt" data-ok="1">100</button>
+<button type="button" class="opt" data-ok="0">110</button>
+<button type="button" class="opt" data-ok="0">120</button>
+<button type="button" class="opt" data-ok="0">130</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：48を右へ移して計算する。</p><div class="expl-step" hidden>0.04□＋48−0.12□＝40 → −0.08□＝−8 → □＝100。Aからは100g。</div></div>
+</div></section>
+<section class="card" id="s6v" hidden><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ア）aの値・数字変え</h2><span class="badge" style="background:#f97316">数字変え</span></div><p class="points">挑戦</p></div><div class="sticky-fig"><svg viewBox="0 0 360 360" role="img" aria-label="座標平面の図"><line x1="20" y1="240" x2="340" y2="240" stroke="#111827" stroke-width="2"/><line x1="180" y1="345" x2="180" y2="15" stroke="#111827" stroke-width="2"/><text x="336" y="232" font-size="15" font-weight="700">x</text><text x="188" y="29" font-size="15" font-weight="700">y</text><polyline points="115.5,32.0 118.5,50.9 121.5,68.9 124.5,86.0 127.5,102.2 130.5,117.5 133.5,131.9 136.5,145.4 139.5,158.0 142.5,169.7 145.5,180.5 148.5,190.4 151.5,199.4 154.5,207.5 157.5,214.7 160.5,221.0 163.5,226.4 166.5,230.9 169.5,234.5 172.5,237.2 175.5,239.0 178.5,239.9 181.5,239.9 184.5,239.0 187.5,237.2 190.5,234.5 193.5,230.9 196.5,226.4 199.5,221.0 202.5,214.7 205.5,207.5 208.5,199.4 211.5,190.4 214.5,180.5 217.5,169.7 220.5,158.0 223.5,145.4 226.5,131.9 229.5,117.5 232.5,102.2 235.5,86.0 238.5,68.9 241.5,50.9 244.5,32.0" fill="none" stroke="#9333ea" stroke-width="3"/><line x1="108" y1="36" x2="258" y2="336" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/><circle cx="120.0" cy="60.0" r="4" fill="#111827"/><text x="107.0" y="52.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">A</text><circle cx="180.0" cy="180.0" r="4" fill="#111827"/><text x="167.0" y="172.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">F</text><circle cx="180.0" cy="240.0" r="4" fill="#111827"/><text x="192.0" y="256.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">O</text><text x="42" y="28" font-size="14" font-weight="700" fill="#2563eb">直線①</text><text x="292" y="28" font-size="14" font-weight="700" fill="#9333ea">曲線②</text></svg></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>直線①は関数y＝−2x＋2のグラフ、曲線②は関数y＝ax²のグラフである。点Aは直線①と曲線②との交点で、そのx座標は−2である。曲線②の式y＝ax²のaの値を求めよ。</p></div></div><div class="plain">数字を変えた問題。点Aの住所（座標）を出して、曲線の式に入れるだけ。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>点Aは直線y＝−2x＋2の上で、x＝−2。yはいくつ？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">−2</button>
+<button type="button" class="opt" data-ok="1">6</button>
+<button type="button" class="opt" data-ok="0">2</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：−2xのxに−2を入れる。</p><div class="expl-step" hidden>y＝−2×(−2)＋2＝4＋2＝6。点Aは(−2, 6)。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>点A(−2, 6)は曲線y＝ax²の上にもある。式に入れると？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">−2＝a×36</button>
+<button type="button" class="opt" data-ok="0">6＝a×(−2)</button>
+<button type="button" class="opt" data-ok="1">6＝a×4</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：(−2)²＝4。</p><div class="expl-step" hidden>x＝−2だからx²＝4。6＝a×4。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>6＝4aを解くとaは？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">a＝3÷2</button>
+<button type="button" class="opt" data-ok="0">a＝2÷3</button>
+<button type="button" class="opt" data-ok="0">a＝3÷4</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：6を4で割って約分する。</p><div class="expl-step" hidden>a＝6÷4＝3÷2。答えはa＝3/2。</div></div>
+</div></section>
+<section class="card" id="s7v" hidden><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（イ）直線EG・数字変え</h2><span class="badge" style="background:#f97316">数字変え</span></div><p class="points">挑戦</p></div><div class="sticky-fig"><svg viewBox="0 0 360 360" role="img" aria-label="座標平面の図"><line x1="20" y1="240" x2="340" y2="240" stroke="#111827" stroke-width="2"/><line x1="180" y1="345" x2="180" y2="15" stroke="#111827" stroke-width="2"/><text x="336" y="232" font-size="15" font-weight="700">x</text><text x="188" y="29" font-size="15" font-weight="700">y</text><polyline points="115.5,32.0 118.5,50.9 121.5,68.9 124.5,86.0 127.5,102.2 130.5,117.5 133.5,131.9 136.5,145.4 139.5,158.0 142.5,169.7 145.5,180.5 148.5,190.4 151.5,199.4 154.5,207.5 157.5,214.7 160.5,221.0 163.5,226.4 166.5,230.9 169.5,234.5 172.5,237.2 175.5,239.0 178.5,239.9 181.5,239.9 184.5,239.0 187.5,237.2 190.5,234.5 193.5,230.9 196.5,226.4 199.5,221.0 202.5,214.7 205.5,207.5 208.5,199.4 211.5,190.4 214.5,180.5 217.5,169.7 220.5,158.0 223.5,145.4 226.5,131.9 229.5,117.5 232.5,102.2 235.5,86.0 238.5,68.9 241.5,50.9 244.5,32.0" fill="none" stroke="#9333ea" stroke-width="3"/><line x1="108" y1="36" x2="258" y2="336" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/><line x1="160.0" y1="240" x2="240" y2="150" stroke="#333" stroke-width="2"/><line x1="120" y1="60" x2="240" y2="60" stroke="#333" stroke-width="2"/><line x1="240" y1="60" x2="240" y2="300" stroke="#333" stroke-width="2"/><circle cx="120.0" cy="60.0" r="4" fill="#111827"/><text x="107.0" y="52.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">A</text><circle cx="240.0" cy="60.0" r="4" fill="#111827"/><text x="253.0" y="52.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">B</text><circle cx="240.0" cy="300.0" r="4" fill="#111827"/><text x="253.0" y="314.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">C</text><circle cx="240.0" cy="240.0" r="4" fill="#111827"/><text x="253.0" y="254.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">D</text><circle cx="240.0" cy="150.0" r="4" fill="#111827"/><text x="254.0" y="154.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">E</text><circle cx="180.0" cy="180.0" r="4" fill="#111827"/><text x="167.0" y="172.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">F</text><circle cx="160.0" cy="240.0" r="4" fill="#111827"/><text x="146.0" y="258.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">G</text><circle cx="180.0" cy="240.0" r="4" fill="#111827"/><text x="192.0" y="256.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">O</text><text x="42" y="28" font-size="14" font-weight="700" fill="#2563eb">直線①</text><text x="292" y="28" font-size="14" font-weight="700" fill="#9333ea">曲線②</text><text x="201" y="219" font-size="14" font-weight="700" fill="#333">直線EG</text></svg></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>図で、点Bは曲線②上の点で線分ABはx軸に平行、点Cは直線①上の点で線分BCはy軸に平行。点Dは線分BCとx軸との交点、点Eは線分BDの中点、点Fは直線①とy軸との交点。点Gはx軸上の点でDO：OG＝3：1、x座標は負。直線EGの式をy＝mx＋nとするときのmの値とnの値を求めよ。</p></div></div><div class="plain">数字を変えた問題。点の住所を1つずつ全部出す。A(−2, 6)、曲線はy＝(3/2)x²、直線①はy＝−2x＋2。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/8 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/8</p><p>ABはx軸に平行（横向き）。Bのy座標はAと同じでいくつ？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">−2</button>
+<button type="button" class="opt" data-ok="1">6</button>
+<button type="button" class="opt" data-ok="0">0</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：A(−2, 6)と同じ高さ。</p><div class="expl-step" hidden>横向きの線は高さが変わらない。Bのy座標は6。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/8</p><p>Bは曲線y＝(3/2)x²の上でy＝6。x座標は？（図でBは右側）</p><div class="opts">
+<button type="button" class="opt" data-ok="0">−2</button>
+<button type="button" class="opt" data-ok="0">3</button>
+<button type="button" class="opt" data-ok="1">2</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：x²＝4になるxは2と−2。</p><div class="expl-step" hidden>6＝(3/2)x² → x²＝4 → x＝2（右側だからプラス）。Bは(2, 6)。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/8</p><p>BCはy軸に平行（縦向き）で、Cは直線y＝−2x＋2の上。Cの座標は？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">(2, −2)</button>
+<button type="button" class="opt" data-ok="0">(2, 2)</button>
+<button type="button" class="opt" data-ok="0">(−2, 6)</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：xに2を入れてyを出す。</p><div class="expl-step" hidden>縦向きだからx＝2のまま。y＝−4＋2＝−2。Cは(2, −2)。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/8</p><p>Dは線分BCとx軸との交点。Dの座標は？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">(0, 2)</button>
+<button type="button" class="opt" data-ok="1">(2, 0)</button>
+<button type="button" class="opt" data-ok="0">(2, −2)</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：x軸との交点はy＝0。</p><div class="expl-step" hidden>x軸の上はy＝0。xは2のまま。Dは(2, 0)。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/8</p><p>Eは線分BDの中点。B(2, 6)、D(2, 0)。Eの座標は？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">(2, 6)</button>
+<button type="button" class="opt" data-ok="0">(1, 3)</button>
+<button type="button" class="opt" data-ok="1">(2, 3)</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：y座標の平均を取る。</p><div class="expl-step" hidden>中点は真ん中。xは2のまま、yは(6＋0)÷2＝3。Eは(2, 3)。</div></div>
+<div class="stepq" data-step="5" hidden><p class="step-no">ステップ6/8</p><p>Gはx軸上で、DO：OG＝3：1、x座標は負。D(2, 0)だからDO＝2。OGは？Gの座標は？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">OG＝2÷3、G(−2÷3, 0)</button>
+<button type="button" class="opt" data-ok="0">OG＝3÷4、G(−3÷4, 0)</button>
+<button type="button" class="opt" data-ok="0">OG＝3÷2、G(−3÷2, 0)</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：2を3で割る。</p><div class="expl-step" hidden>DO：OG＝3：1でDO＝2だからOG＝2÷3。左側だからG(−2/3, 0)。</div></div>
+<div class="stepq" data-step="6" hidden><p class="step-no">ステップ7/8</p><p>直線EGの傾きmは「上がった量÷右へ進んだ量」。G(−2/3, 0)からE(2, 3)へ、上がった量3、進んだ量は2−(−2/3)＝8/3。mは？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">8÷9</button>
+<button type="button" class="opt" data-ok="1">m＝9÷8</button>
+<button type="button" class="opt" data-ok="0">m＝3÷4</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：3に3/8をかける。</p><div class="expl-step" hidden>m＝3÷(8/3)＝9/8。</div></div>
+<div class="stepq" data-step="7" hidden><p class="step-no">ステップ8/8</p><p>直線はy＝(9/8)x＋n。E(2, 3)を入れるとnは？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">n＝9÷8</button>
+<button type="button" class="opt" data-ok="0">n＝2÷5</button>
+<button type="button" class="opt" data-ok="1">n＝3÷4</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：(9/8)×2＝9/4。3から引く。</p><div class="expl-step" hidden>3＝(9/8)×2＋n → 3＝9/4＋n → n＝3/4。答えはm＝9/8、n＝3/4。</div></div>
+</div></section>
+<section class="card" id="s8v" hidden><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ウ）面積・数字変え</h2><span class="badge" style="background:#f97316">数字変え</span></div><p class="points">挑戦</p></div><div class="sticky-fig"><svg viewBox="0 0 360 360" role="img" aria-label="座標平面の図"><line x1="20" y1="240" x2="340" y2="240" stroke="#111827" stroke-width="2"/><line x1="180" y1="345" x2="180" y2="15" stroke="#111827" stroke-width="2"/><text x="336" y="232" font-size="15" font-weight="700">x</text><text x="188" y="29" font-size="15" font-weight="700">y</text><polyline points="115.5,32.0 118.5,50.9 121.5,68.9 124.5,86.0 127.5,102.2 130.5,117.5 133.5,131.9 136.5,145.4 139.5,158.0 142.5,169.7 145.5,180.5 148.5,190.4 151.5,199.4 154.5,207.5 157.5,214.7 160.5,221.0 163.5,226.4 166.5,230.9 169.5,234.5 172.5,237.2 175.5,239.0 178.5,239.9 181.5,239.9 184.5,239.0 187.5,237.2 190.5,234.5 193.5,230.9 196.5,226.4 199.5,221.0 202.5,214.7 205.5,207.5 208.5,199.4 211.5,190.4 214.5,180.5 217.5,169.7 220.5,158.0 223.5,145.4 226.5,131.9 229.5,117.5 232.5,102.2 235.5,86.0 238.5,68.9 241.5,50.9 244.5,32.0" fill="none" stroke="#9333ea" stroke-width="3"/><line x1="108" y1="36" x2="258" y2="336" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/><line x1="160.0" y1="240" x2="240" y2="150" stroke="#333" stroke-width="2"/><line x1="120" y1="60" x2="240" y2="60" stroke="#333" stroke-width="2"/><line x1="240" y1="60" x2="240" y2="300" stroke="#333" stroke-width="2"/><polygon points="120,60 160.0,240 180,180" fill="#f59e0b" opacity=".45" stroke="#d97706" stroke-width="3"/><polygon points="240,150 180,180 198,216" fill="#22c55e" opacity=".45" stroke="#16a34a" stroke-width="3"/><circle cx="198" cy="216" r="4" fill="#16a34a"/><text x="210" y="210" font-size="15" font-weight="700" fill="#16a34a" text-anchor="middle">H</text><circle cx="120.0" cy="60.0" r="4" fill="#111827"/><text x="107.0" y="52.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">A</text><circle cx="240.0" cy="60.0" r="4" fill="#111827"/><text x="253.0" y="52.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">B</text><circle cx="240.0" cy="300.0" r="4" fill="#111827"/><text x="253.0" y="314.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">C</text><circle cx="240.0" cy="240.0" r="4" fill="#111827"/><text x="253.0" y="254.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">D</text><circle cx="240.0" cy="150.0" r="4" fill="#111827"/><text x="254.0" y="154.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">E</text><circle cx="180.0" cy="180.0" r="4" fill="#111827"/><text x="167.0" y="172.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">F</text><circle cx="160.0" cy="240.0" r="4" fill="#111827"/><text x="146.0" y="258.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">G</text><circle cx="180.0" cy="240.0" r="4" fill="#111827"/><text x="192.0" y="256.0" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">O</text><text x="42" y="28" font-size="14" font-weight="700" fill="#2563eb">直線①</text><text x="292" y="28" font-size="14" font-weight="700" fill="#9333ea">曲線②</text></svg></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>図で、線分CF上に点Hを、三角形AGFと三角形EFHの面積が等しくなるようにとる。点Hのx座標を求めよ。答えは（か）／（き）の形。</p></div></div><div class="plain">数字を変えた問題。片方の面積を数字で、もう片方を□で表す。点の住所：A(−2, 6)、G(−2/3, 0)、F(0, 2)、E(2, 3)、C(2, −2)。図のHの位置は一例で、答えの位置ではない。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>三角形AGFを四角い箱で囲む。箱は横2・縦6で面積12。余分な三角形は4と2/3と4。12から引くと、三角形AGFの面積は？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">10÷3</button>
+<button type="button" class="opt" data-ok="0">40÷3</button>
+<button type="button" class="opt" data-ok="0">20÷3</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：12−4−2/3−4を計算する。</p><div class="expl-step" hidden>箱の面積12から余分4と2/3と4を引くと、12−4−2/3−4＝10/3。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>Hは直線y＝−2x＋2（線分CFはこの直線上）の上にある。Hのx座標を□とすると、Hの住所は？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">(2−2□, □)</button>
+<button type="button" class="opt" data-ok="1">(□, 2−2□)</button>
+<button type="button" class="opt" data-ok="0">(□, 2□−2)</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：式にx＝□を入れる。</p><div class="expl-step" hidden>x＝□を入れるとy＝−2□＋2。Hは(□, 2−2□)。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>三角形EFHを箱で囲む。箱は横2・縦1＋2□で面積2＋4□。余分な三角形3つの合計は2＋(3/2)□。差を取ると、面積は□でどう表せる？</p><div class="opts">
+<button type="button" class="opt" data-ok="0">5×□</button>
+<button type="button" class="opt" data-ok="0">(3÷2)×□</button>
+<button type="button" class="opt" data-ok="1">(5÷2)×□</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：(2＋4□)−(2＋(3/2)□)を計算する。</p><div class="expl-step" hidden>差は(5/2)□。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>面積が等しいから(5/2)×□＝10/3。□は？</p><div class="opts">
+<button type="button" class="opt" data-ok="1">4÷3</button>
+<button type="button" class="opt" data-ok="0">3÷4</button>
+<button type="button" class="opt" data-ok="0">5÷3</button>
+</div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：両辺に2/5をかける。</p><div class="expl-step" hidden>□＝(10/3)×(2/5)＝4/3。Hのx座標は4/3（か＝4、き＝3）。</div></div>
+</div></section>
 <section class="card" id="final-note"><h2>最後に</h2><p>問3・問4で絶対に取るのは、問4（ア）と問3（エ）と問3（イ）。それだけで14点。</p><p>問4（イ）と証明の空欄まで取れたら23点。難しい3つは、時間が余ったときだけでいい。</p><p><a href="index.html">ホームに戻る</a></p></section>
 </div>
 <script>
 (function(){
 var order=['s6','s5','s3','s7','s1','s2','s4','s8'];
+var doneState={}; var resets={};
+function baseOf(id){return id.slice(-1)==='v'?id.slice(0,-1):id;}
+function updatePick(base){
+  var pick=document.querySelector('[data-open="'+base+'"]'); if(!pick)return;
+  var st=pick.querySelector('.status');
+  if(!st){st=document.createElement('span');st.className='status';pick.appendChild(st);}
+  var d=doneState[base]||{};
+  st.textContent=(d.orig?'✓ 元 ':'')+(d.variant?'✓ 数字変え':'');
+  if(d.orig)pick.classList.add('done');
+}
 var listView=document.getElementById('list-view');
 var finalNote=document.getElementById('final-note');
 var header=document.querySelector('header');
@@ -612,33 +936,61 @@ Object.keys(sections).forEach(function(id){
     steps.forEach(function(st){st.hidden=true;});
     prog.textContent='ステップ '+steps.length+'/'+steps.length+' 完了';
     bar.style.width='100%';
-    var pick=document.querySelector('[data-open="'+id+'"]');
-    if(pick)pick.classList.add('done');
+    sec.classList.add('completed');
+    var base=baseOf(id), isVariant=(id!==base);
+    if(!doneState[base])doneState[base]={};
+    if(isVariant)doneState[base].variant=true; else doneState[base].orig=true;
+    updatePick(base);
     var card=document.createElement('div');
     card.className='complete';
-    var nextId=order[order.indexOf(id)+1];
-    card.innerHTML='<div>この問題は終わり</div><div class="final">答え：'+lastAnswer+'</div>'+
-      '<div class="row">'+(nextId?'<button type="button" data-next-sec>次の問題へ</button>':'')+
-      '<button type="button" class="alt" data-to-list>一覧に戻る</button></div>';
+    var nextId=order[order.indexOf(base)+1];
+    if(isVariant){
+      card.innerHTML='<div>数字を変えた問題も終わり</div><div class="final">答え：'+lastAnswer+'</div>'+
+        '<div class="row3">'+(nextId?'<button type="button" data-next-sec>次の問題へ</button>':'')+
+        '<button type="button" class="alt" data-retry>もう1回</button>'+
+        '<button type="button" class="alt" data-to-list>一覧に戻る</button></div>';
+    }else{
+      card.innerHTML='<div>この問題は終わり</div><div class="final">答え：'+lastAnswer+'</div>'+
+        '<button type="button" class="variant-btn" data-variant>数字を変えた問題に挑戦</button>'+
+        '<div class="row">'+(nextId?'<button type="button" data-next-sec>次の問題へ</button>':'')+
+        '<button type="button" class="alt" data-to-list>一覧に戻る</button></div>';
+    }
     (sec.querySelector('.side')||sec).appendChild(card);
     var nb=card.querySelector('[data-next-sec]');
     if(nb)nb.addEventListener('click',function(){openSection(nextId);});
+    var vb=card.querySelector('[data-variant]');
+    if(vb)vb.addEventListener('click',function(){openSection(base+'v');});
+    var rb=card.querySelector('[data-retry]');
+    if(rb)rb.addEventListener('click',function(){card.remove(); resets[id]();});
     card.querySelector('[data-to-list]').addEventListener('click',showList);
     window.scrollTo(0,0);
   }
+  resets[id]=function(){
+    summary.innerHTML=''; doneCount=0;
+    sec.classList.remove('answered'); sec.classList.remove('has-summary'); sec.classList.remove('completed');
+    steps.forEach(function(st){
+      st._state.wrong=0; st._state.finished=false; st.classList.remove('done');
+      st.querySelector('.feedback').textContent='';
+      st.querySelector('.hint').hidden=true;
+      st.querySelector('.expl-step').hidden=true;
+      var nb=st.querySelector('.next-btn'); if(nb)nb.remove();
+      st.querySelectorAll('.opt').forEach(function(b){b.disabled=false;b.classList.remove('correct');b.classList.remove('wrong');});
+    });
+    showStep(0);
+  };
 
   steps.forEach(function(st,idx){
-    var wrong=0, finished=false;
+    var state={wrong:0,finished:false}; st._state=state;
     var fb=st.querySelector('.feedback'), hint=st.querySelector('.hint'), expl=st.querySelector('.expl-step');
     var correctBtn=st.querySelector('.opt[data-ok="1"]');
     st.querySelectorAll('.opt').forEach(function(btn){
       btn.addEventListener('click',function(){
-        if(finished)return;
+        if(state.finished)return;
         if(btn.dataset.ok==='1'){
           btn.classList.add('correct'); fb.textContent='正解。その調子。'; finish();
         }else{
-          btn.classList.add('wrong'); btn.disabled=true; wrong++;
-          if(wrong>=2){
+          btn.classList.add('wrong'); btn.disabled=true; state.wrong++;
+          if(state.wrong>=2){
             st.querySelectorAll('.opt').forEach(function(b){if(b.dataset.ok==='1')b.classList.add('correct'); b.disabled=true;});
             fb.textContent='答えはこれ。解説を読んで次へ進もう。'; finish();
           }else{
@@ -648,7 +1000,7 @@ Object.keys(sections).forEach(function(id){
       });
     });
     function finish(){
-      if(finished)return; finished=true;
+      if(state.finished)return; state.finished=true;
       st.classList.add('done'); expl.hidden=false; hint.hidden=true;
       st.querySelectorAll('.opt').forEach(function(b){b.disabled=true;});
       doneCount++; updateProgress(); sec.classList.add('answered');
