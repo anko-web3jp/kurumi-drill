@@ -868,6 +868,20 @@
           <a class="btn btn-primary" href="math-q34.html" style="text-decoration:none">問3・問4の解説を見る</a>
         </div>
 
+        <div class="card card-mock" id="rika-moshi-card">
+          <span class="corner-label label-mock">理科 間違いステップ式</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">11月模試で間違えた理科20問を、1つずつ解く（1問終わるごとに1円、最大20円）</p>
+          <a class="btn btn-primary" href="rika-moshi.html" style="text-decoration:none">理科の間違いステップ式をはじめる</a>
+          <p class="note" id="rk-status" style="margin-top:10px"></p>
+        </div>
+
+        <div class="card card-mock" id="shakai-moshi-card">
+          <span class="corner-label label-mock">社会 間違いステップ式</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">11月模試で間違えた社会23問を、選択肢を1つずつ潰して解く（1問終わるごとに1円、最大23円）</p>
+          <a class="btn btn-primary" href="shakai-moshi.html" style="text-decoration:none">社会の間違いステップ式をはじめる</a>
+          <p class="note" id="sk-status" style="margin-top:10px"></p>
+        </div>
+
         <div class="card card-mock" id="bunpo-card">
           <span class="corner-label label-mock">国語特訓</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">文法20問・漢字の読み20問（仕分け練習）</p>
@@ -6353,7 +6367,19 @@ var d = elevatorRec();
 var ms = moshiMistakesSnapshot(d);
 return { plays: d.plays || 0, clears: d.clears || 0, best: (typeof d.best === "number" ? d.best : null), last: d.last || null, mistakes: ms.mistakes, fieldMistakes: ms.fieldMistakes };
 }
-function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + mathMoshiEarned() + mathWeakEarned() + bunpoEarned() + kanji100Earned() + kanjiHardEarned() + chishikiEarned(); }
+
+/* 理科・社会 間違いステップ式（2026-12-18追加：1問終わるごとに1円、同じ問題は1回だけ。
+   記録は各ページ側が kurumi-rika-moshi-v1 / kurumi-shakai-moshi-v1 に保存） */
+function stepMoshiRec(key){try{var d=JSON.parse(localStorage.getItem(key)||"null");if(d&&typeof d==="object")return d;}catch(e){}return{};}
+function rikaMoshiEarned(){var d=stepMoshiRec("kurumi-rika-moshi-v1");return d.paid?Math.min(20,Object.keys(d.paid).length):0;}
+function shakaiMoshiEarned(){var d=stepMoshiRec("kurumi-shakai-moshi-v1");return d.paid?Math.min(23,Object.keys(d.paid).length):0;}
+function stepMoshiSnapshot(key,total,earned){var d=stepMoshiRec(key);var ms=(d.mistakes&&typeof d.mistakes==="object")?d.mistakes:{};
+var mistakes=Object.keys(ms).map(function(k){var x=ms[k]||{};return{id:k,field:x.field||"",group:x.group||x.field||"",question:x.question||"",answer:x.answer||"",count:(typeof x.count==="number"?x.count:0),cleared:!!x.cleared,at:x.at||null};});
+sortMistakes(mistakes);
+return{cleared:d.cleared?Object.keys(d.cleared).length:0,variantCleared:d.variantCleared?Object.keys(d.variantCleared).length:0,total:total,earnedYen:earned,mistakes:mistakes,fieldMistakes:fieldMistakesFrom(mistakes),totalAttempts:d.totalAttempts||0,totalCorrect:d.totalCorrect||0};}
+function rikaMoshiSnapshot(){return stepMoshiSnapshot("kurumi-rika-moshi-v1",20,rikaMoshiEarned());}
+function shakaiMoshiSnapshot(){return stepMoshiSnapshot("kurumi-shakai-moshi-v1",23,shakaiMoshiEarned());}
+function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + mathMoshiEarned() + mathWeakEarned() + bunpoEarned() + kanji100Earned() + kanjiHardEarned() + chishikiEarned() + rikaMoshiEarned() + shakaiMoshiEarned(); }
 function refreshTotal() {
 var el = $("total-yen");
 if (!el) return;
@@ -6561,7 +6587,7 @@ core.study = { date: studyDate, min: Math.floor(studySec / 60), sec: Math.floor(
 core.gameTime = { date: (typeof gameDate !== "undefined" ? gameDate : studyDate), min: Math.floor(((typeof gameSec === "number") ? gameSec : 0) / 60), sec: Math.floor((typeof gameSec === "number") ? gameSec : 0) };
 core.studyTimeMin = core.study.min;
 core.gameTimeMin = core.gameTime.min;
-core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0, moshitaisaku: moshitaisakuEarned(), englishMoshi: englishMoshiEarned(), kokugoMoshi: kokugoMoshiEarned(), mathMoshi: mathMoshiEarned(), mathWeak: mathWeakEarned(), bunpo: bunpoEarned(), kanji100: kanji100Earned(), kanjiHard: kanjiHardEarned(), chishiki: chishikiEarned() };
+core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0, moshitaisaku: moshitaisakuEarned(), englishMoshi: englishMoshiEarned(), kokugoMoshi: kokugoMoshiEarned(), mathMoshi: mathMoshiEarned(), mathWeak: mathWeakEarned(), bunpo: bunpoEarned(), kanji100: kanji100Earned(), kanjiHard: kanjiHardEarned(), chishiki: chishikiEarned(), rikaMoshi: rikaMoshiEarned(), shakaiMoshi: shakaiMoshiEarned() };
 core.moshitaisaku = moshitaisakuSnapshot();
 core.englishMoshi = englishMoshiSnapshot();
 core.kokugoMoshi = kokugoMoshiSnapshot();
@@ -6571,6 +6597,8 @@ core.bunpo = bunpoSnapshot();
 core.kanji100 = kanji100Snapshot();
 core.kanjiHard = kanjiHardSnapshot();
 core.chishiki = chishikiSnapshot();
+core.rikaMoshi = rikaMoshiSnapshot();
+core.shakaiMoshi = shakaiMoshiSnapshot();
 core.keigoGame = keigoGameSnapshot();
 core.kobunGame = kobunGameSnapshot();
 core.elevator = elevatorSnapshot();

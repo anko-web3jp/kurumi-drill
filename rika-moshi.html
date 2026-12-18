@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>理科 間違いステップ式｜11月模試</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-size:15px;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#fff7ed;color:#1f2937;line-height:1.55;font-size:17px}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 48px}
+header{background:linear-gradient(135deg,#f97316,#dc2626);color:#fff;border-radius:20px;padding:22px 18px;margin-bottom:16px}
+header h1{font-size:26px;line-height:1.35;margin:0 0 8px}header p{margin:4px 0}
+.card{background:#fff;border-radius:18px;padding:18px 16px;margin:16px 0;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}h2{font-size:21px;line-height:1.4;margin:0}h3{font-size:18px;margin:14px 0 6px}
+.badge{flex:none;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;color:#fff}.badge.must{background:#dc2626}.badge.ok{background:#16a34a}.badge.hard{background:#6b7280}
+.points{color:#b45309;font-weight:700;margin:6px 0}
+svg{width:100%;height:auto;display:block;margin:10px 0}
+.step{background:#fffbeb;border-left:5px solid #f59e0b;border-radius:10px;padding:12px 14px;margin:12px 0}.step b{display:block;margin-bottom:4px}
+.answer{background:#dcfce7;border-radius:10px;padding:10px 12px;font-weight:700;font-size:18px}
+.formula{background:#eef2ff;border-radius:10px;padding:10px 12px;font-weight:700;text-align:center;font-size:18px;overflow-wrap:anywhere}
+.remember{background:#fdf2f8;border-radius:10px;padding:12px 14px;font-weight:700}
+.quiz{background:#eff6ff;border:2px dashed #2563eb;border-radius:14px;padding:14px;margin:12px 0}.quiz-title{font-weight:800;color:#1d4ed8;margin:0 0 6px}
+.opts{display:grid;gap:8px}.opt{font-size:15px;padding:8px 11px;border-radius:12px;border:2px solid #93c5fd;background:#fff;text-align:left;min-height:40px}
+.opt.correct{background:#dcfce7;border-color:#16a34a;font-weight:700}.opt.wrong{background:#fee2e2;border-color:#dc2626}
+.unlock{width:100%;font-size:18px;font-weight:800;padding:14px;border:0;border-radius:12px;background:#f97316;color:#fff;margin-top:10px;min-height:52px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{border:1px solid #e5e7eb;padding:7px;text-align:left;vertical-align:top}th{background:#fff7ed}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav a{background:#fff;border-radius:12px;padding:12px;text-decoration:none;color:#1f2937;font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,.08);font-size:15px}
+.order li{margin:6px 0}.small{font-size:14px;color:#6b7280}
+.sticky-fig{position:sticky;top:6px;z-index:20;background:#fff;border:1px solid #fed7aa;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.16);padding:6px 8px;margin:10px 0}
+.sticky-fig svg{margin:0;max-height:42vh}
+@media (max-height:700px){.sticky-fig svg{max-height:38vh}}
+.problem{background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px;line-height:1.5}.problem b{color:#b45309}
+.plain{background:#fdf2f8;border-radius:10px;padding:10px 12px;margin:10px 0}
+.progress{font-weight:800;color:#1d4ed8;margin:10px 0 4px}
+.stepq{background:#eff6ff;border:2px dashed #2563eb;border-radius:14px;padding:14px;margin:12px 0}
+.stepq.done{border-style:solid;border-color:#16a34a;background:#f0fdf4}
+.step-no{font-weight:800;color:#1d4ed8;margin:0 0 6px}
+.expl-step{margin-top:7px;font-size:14px;line-height:1.5;padding:8px 10px;background:#fff;border-radius:10px;padding:10px 12px}
+.feedback{font-weight:700;min-height:1.2em;margin:4px 0;font-size:14px}
+.opt:disabled{color:#374151;opacity:1;-webkit-text-fill-color:#374151}
+
+/* compact one-section / one-step UI */
+.wrap{padding:10px 12px 24px}
+header{padding:14px 16px;margin-bottom:10px;border-radius:16px}
+header h1{font-size:22px;margin:0 0 4px}header p{margin:2px 0;font-size:15px}
+.card{margin:10px 0;padding:14px 14px}
+.order{margin:6px 0;padding-left:22px}.order li{margin:2px 0;font-size:15px}
+.picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pick{font-size:16px;font-weight:700;padding:12px 10px;border-radius:12px;border:2px solid #fed7aa;background:#fff7ed;text-align:left;min-height:58px;color:#1f2937}
+.pick small{display:block;font-size:13px;color:#b45309;font-weight:700}
+.pick.done{border-color:#16a34a;background:#f0fdf4}
+.topbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.back{flex:none;font-size:15px;font-weight:800;padding:9px 12px;border-radius:10px;border:2px solid #fed7aa;background:#fff7ed;color:#1f2937}
+.topbar h2{font-size:19px;flex:1}
+.topbar .points{margin:0;flex:none}
+.sticky-fig{top:4px;margin:6px 0;padding:4px 6px}
+.sticky-fig svg{max-height:300px}
+@media (max-height:700px){.sticky-fig svg{max-height:240px}}
+.prob-toggle{width:100%;font-size:14px;padding:8px;font-weight:800;padding:10px;border-radius:10px;border:2px dashed #f59e0b;background:#fffbeb;color:#92400e;margin:6px 0}
+.problem{margin:6px 0}.plain{margin:5px 0;padding:7px 10px;font-size:14px;line-height:1.45}
+.progress-wrap{display:flex;align-items:center;gap:10px;margin:8px 0}
+.progress{margin:0;flex:none;font-size:15px}
+.bar{flex:1;height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#f97316;border-radius:999px;transition:width .3s}
+.summary{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.sum-chip{font-size:13px;font-weight:700;padding:6px 9px;border-radius:999px;border:1.5px solid #16a34a;background:#f0fdf4;color:#14532d}
+.sum-expl{width:100%;background:#f0fdf4;border-radius:10px;padding:10px 12px;font-size:15px}
+.stepq{margin:6px 0;padding:9px 11px;font-size:15px;line-height:1.5}.stepq p{margin:4px 0}
+.next-btn{width:100%;font-size:17px;font-weight:800;padding:11px;border:0;border-radius:12px;background:#f97316;color:#fff;margin-top:10px;min-height:46px}
+.complete{background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:16px;margin:10px 0;text-align:center}
+.complete .final{font-size:20px;font-weight:800;margin:6px 0}
+.complete .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.complete button{font-size:16px;font-weight:800;padding:13px;border-radius:12px;border:0;background:#16a34a;color:#fff}
+.complete button.alt{background:#fff;color:#14532d;border:2px solid #16a34a}
+[hidden]{display:none!important}
+
+.land-note{font-size:14px;font-weight:700}
+@media (orientation:landscape) and (max-height:520px){
+ .wrap{max-width:none;padding:8px 12px}
+ header{padding:10px 14px}header h1{font-size:19px}
+ .picker{grid-template-columns:repeat(4,1fr)}
+ .order{display:flex;flex-wrap:wrap;gap:2px 18px}
+ section.card[id^="s"]{display:grid;grid-template-columns:44% 56%;column-gap:14px;align-items:start;margin:0;padding:10px 12px}
+ section.card[id^="s"][hidden]{display:none!important}
+ .topbar{grid-column:1/-1;margin-bottom:4px}
+ .sticky-fig{position:sticky;top:4px;margin:0}
+ .sticky-fig svg{max-height:calc(100vh - 92px)}
+ .side{min-width:0;max-height:calc(100vh - 78px);overflow-y:auto;padding-right:2px}
+ .stepq{font-size:14px}.opt{font-size:14px;padding:7px 10px;min-height:38px}
+ .plain,.problem,.expl-step{font-size:13.5px}
+ .next-btn{padding:9px;min-height:42px}
+}
+
+.topbar .sec-head{flex:1;min-width:0}
+.topbar h2{white-space:nowrap;font-size:18px}
+@media (max-width:520px){.topbar .badge{display:none}.topbar h2{font-size:17px}.topbar .points{font-size:14px}.back{padding:8px 9px;font-size:14px}}
+#final-note{font-size:14px}
+@media (orientation:landscape) and (max-height:520px){
+ .prob-toggle{padding:5px;font-size:13px;margin:2px 0}
+ .plain{padding:5px 8px;font-size:12.5px;line-height:1.4;margin:3px 0}
+ .progress-wrap{margin:4px 0}.progress{font-size:13px}
+ .summary{margin:2px 0}.sum-chip{font-size:12px;padding:4px 7px}
+ .stepq{padding:8px 10px}
+ .step-no{display:none}
+ .opts{grid-template-columns:repeat(3,1fr);gap:6px}
+ .opt{text-align:center;padding:7px 6px}
+ .feedback{min-height:0}
+ .expl-step{padding:6px 9px}
+ .next-btn{margin-top:7px;padding:8px;min-height:40px;font-size:15px}
+ .complete{padding:10px}.complete .final{font-size:17px}
+ header p{font-size:13px}
+ .pick{min-height:50px;padding:9px;font-size:14px}
+}
+@media (orientation:portrait){
+ .sticky-fig svg{max-height:272px}
+ .card{padding:12px}
+ .prob-toggle{padding:7px}
+ .opts{gap:6px}
+}
+
+.sticky-fig svg{transition:max-height .25s}
+#final-note{padding:10px 14px}#final-note h2{font-size:16px;display:inline;margin-right:8px}#final-note p{display:inline;margin:0 6px 0 0;font-size:13.5px}
+@media (orientation:portrait){
+ section.answered .sticky-fig svg{max-height:178px}
+ section.has-summary .sticky-fig svg{max-height:228px}
+ section.has-summary.answered .sticky-fig svg{max-height:165px}
+ .sum-chip{font-size:12px;padding:4px 7px}
+ .summary{margin:3px 0;gap:4px}
+ header{padding:11px 14px}header h1{font-size:20px}header p{font-size:13.5px}
+ .pick{min-height:52px;padding:9px 10px;font-size:15px}
+}
+
+@media (orientation:portrait){
+ .wrap{padding:8px 10px 10px}
+ section.card[id^="s"]{margin:0;padding:10px 12px}
+ .plain{font-size:13px;padding:6px 9px}
+ .prob-toggle{padding:6px;font-size:13px}
+ .progress-wrap{margin:5px 0}
+ .stepq{padding:8px 10px}
+ .opt{padding:7px 10px;min-height:38px}
+ section.answered .sticky-fig svg{max-height:160px}
+ section.has-summary.answered .sticky-fig svg{max-height:148px}
+}
+
+.topbar .points{white-space:nowrap}
+@media (orientation:landscape) and (max-height:520px){
+ .topbar .sec-head{flex:none}.topbar .badge{font-size:12px;padding:2px 8px}
+ #final-note{display:none}
+ header{padding:8px 14px;margin-bottom:8px}header h1{display:inline;font-size:18px;margin-right:10px}header p{display:inline;font-size:12.5px}
+ #list-view{padding:10px 14px}#list-view h2{font-size:17px}
+}
+@media (orientation:portrait){
+ section.answered .plain{display:none}
+ section.answered .sticky-fig svg{max-height:208px}
+ section.has-summary.answered .sticky-fig svg{max-height:192px}
+}
+
+/* problem statement open by default, one-screen fit */
+.problem{font-size:13px;line-height:1.4;padding:7px 9px}
+.problem p{margin:3px 0}
+.prob-toggle{padding:4px;font-size:12.5px;margin:3px 0}
+.prob-body{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:52px}
+.plain{font-size:12.5px;line-height:1.4;padding:5px 8px;margin:4px 0}
+.expl-step svg{max-height:118px;width:auto;max-width:100%;margin:4px auto}
+.summary{max-height:62px;overflow-y:auto;flex:none}
+section.answered .plain{display:none}
+@media (orientation:landscape) and (max-height:520px){
+ .side{display:flex;flex-direction:column;height:calc(100vh - 76px);overflow:hidden}
+ .prob-toggle,.plain,.progress-wrap{flex:none}
+ .prob-body{flex:1 1 auto}
+ section.answered .prob-body{flex:0 1 58px}
+ .stepq{flex:none;max-height:66%;overflow-y:auto}
+ .complete{flex:none;overflow-y:auto}
+}
+@media (orientation:portrait){
+ section.card[id^="s"]{display:flex;flex-direction:column;height:calc(100dvh - 16px)}
+ section.card[id^="s"][hidden]{display:none!important}
+ .topbar,.sticky-fig{flex:none}
+ .sticky-fig svg{max-height:232px}
+ section.has-summary .sticky-fig svg{max-height:198px}
+ section.answered .sticky-fig svg{max-height:178px}
+ section.has-summary.answered .sticky-fig svg{max-height:162px}
+ .side{display:flex;flex-direction:column;flex:1;min-height:0}
+ .prob-toggle,.plain,.progress-wrap{flex:none}
+ .prob-body{flex:1 1 auto}
+ section.answered .prob-body{flex:0 1 74px}
+ .stepq{flex:none;max-height:58%;overflow-y:auto}
+ .complete{flex:none;overflow-y:auto}
+}
+
+/* tighten so problem+step and explanation+next fit */
+.problem{font-size:12.5px;line-height:1.38}
+.plain{font-size:12px;padding:4px 8px}
+.prob-toggle{padding:2px;font-size:12px}
+.expl-step{font-size:13px;line-height:1.4;padding:6px 9px}
+.expl-step svg{max-height:66px}
+.feedback{margin:2px 0;font-size:13px}
+@media (orientation:landscape) and (max-height:520px){
+ section.answered .prob-body{flex:0 1 42px}
+ .stepq{max-height:72%}
+ .opt{min-height:34px;padding:5px 6px}
+}
+@media (orientation:portrait){
+ .sticky-fig svg{max-height:206px}
+ section.has-summary .sticky-fig svg{max-height:182px}
+ section.answered .sticky-fig svg{max-height:152px}
+ section.has-summary.answered .sticky-fig svg{max-height:140px}
+ section.answered .prob-body{flex:0 1 56px}
+ .opts{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+ .opt{min-height:36px;padding:6px 8px;text-align:center}
+ .stepq{max-height:64%}
+}
+
+.next-btn{position:sticky;bottom:0;z-index:3;box-shadow:0 -4px 12px rgba(0,0,0,.18)}
+.expl-step svg{max-height:52px}
+@media (orientation:landscape) and (max-height:520px){.stepq{max-height:76%}}
+@media (orientation:portrait){.stepq{max-height:80%}}
+
+@media (orientation:landscape) and (max-height:520px){
+ .expl-step svg{display:none}
+ section.answered .prob-body{flex:0 1 38px}
+}
+
+.stepq{flex:0 1 auto;min-height:0;max-height:100%}
+section.answered .prob-body{min-height:0}
+.prob-body{flex:1 10 auto}
+
+/* variant (number-changed) */
+.pick .status{display:block;font-size:12px;font-weight:800;color:#16a34a;min-height:15px}
+.complete .variant-btn{width:100%;font-size:17px;font-weight:800;padding:13px;border-radius:12px;border:0;background:#f97316;color:#fff;margin-top:10px}
+.complete .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.complete .row3 button{font-size:14px;padding:11px 4px}
+
+section.completed .prob-body{flex:0 1 34px;min-height:0}
+section.completed .plain{display:none}
+section.completed .summary{max-height:36px}
+.complete .variant-btn{padding:10px;margin-top:8px}
+@media (orientation:landscape) and (max-height:520px){
+ section.completed .prob-body{flex:0 1 26px}
+ .complete{padding:8px}.complete .final{font-size:16px;margin:3px 0}
+ .complete .variant-btn{padding:8px;font-size:15px}
+ .complete .row,.complete .row3{margin-top:7px}
+ .complete button{padding:9px}
+}
+
+.problem table{font-size:10.5px;letter-spacing:-0.02em} .problem td,.problem th{padding:3px 2px;overflow-wrap:anywhere}
+.hint{font-size:13px;color:#92400e;background:#fffbeb;border-radius:8px;padding:6px 9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.row3 button{font-size:15px;font-weight:800;padding:12px;border-radius:12px;border:0;background:#16a34a;color:#fff}
+.row3 button.alt{background:#fff;color:#14532d;border:2px solid #16a34a}
+.variant-btn{width:100%;font-size:17px;font-weight:800;padding:13px;border:0;border-radius:12px;background:#f97316;color:#fff;margin-top:10px}
+</style></head><body><div class="wrap">
+<header><h1>理科 間違いステップ式</h1><p>11月模試で間違えた20問を、1つずつ解く</p><p>1問終わるごとに1円（同じ問題は1回だけ）。終わったら条件を変えた問題にも挑戦。</p></header>
+<section class="card" id="list-view"><h2>間違えた問題 一覧</h2><p class="small">上から順にやるのがおすすめ。答えると解説が出て次へ進む。</p><div class="picker">
+<button type="button" class="pick" data-open="s1">1. 問1（ウ）浮力<small>3点・物理・浮力</small></button>
+<button type="button" class="pick" data-open="s2">2. 問2（ア）気体の集め方<small>3点・化学・気体</small></button>
+<button type="button" class="pick" data-open="s3">3. 問2（イ）密度<small>3点・化学・密度</small></button>
+<button type="button" class="pick" data-open="s4">4. 問2（ウ）鉄の製錬<small>3点・化学・酸化と還元</small></button>
+<button type="button" class="pick" data-open="s5">5. 問3（ア）顕微鏡<small>3点・生物・顕微鏡</small></button>
+<button type="button" class="pick" data-open="s6">6. 問4（ア）火成岩<small>2点・地学・火成岩</small></button>
+<button type="button" class="pick" data-open="s7">7. 問4（イ）（う）湿度と水蒸気量<small>3点（あ・い合わせて。うは2点）・地学・湿度</small></button>
+<button type="button" class="pick" data-open="s8">8. 問4（ウ）気団<small>2点・地学・気団</small></button>
+<button type="button" class="pick" data-open="s9">9. 問5（イ）鏡の像の動き<small>4点・物理・光の反射</small></button>
+<button type="button" class="pick" data-open="s10">10. 問5（エ）像の数<small>4点・物理・光の反射</small></button>
+<button type="button" class="pick" data-open="s11">11. 問6（ウ）バリウムイオンのグラフ<small>4点・化学・中和とイオン</small></button>
+<button type="button" class="pick" data-open="s12">12. 問6（エ）中和の計算<small>4点・化学・中和</small></button>
+<button type="button" class="pick" data-open="s13">13. 問7（ア）酵素<small>4点・生物・消化</small></button>
+<button type="button" class="pick" data-open="s14">14. 問7（イ）操作<small>4点・生物・消化の実験</small></button>
+<button type="button" class="pick" data-open="s15">15. 問7（ウ）実験の結論<small>各2点・生物・消化の実験</small></button>
+<button type="button" class="pick" data-open="s16">16. 問7（エ）だ液と温度<small>4点・生物・消化の実験</small></button>
+<button type="button" class="pick" data-open="s17">17. 問8（ア）太陽<small>4点・地学・太陽</small></button>
+<button type="button" class="pick" data-open="s18">18. 問8（ウ）（あ）黒点の移動<small>2点・地学・太陽</small></button>
+<button type="button" class="pick" data-open="s19">19. 問8（ウ）（い）黒点の形<small>2点・地学・太陽</small></button>
+<button type="button" class="pick" data-open="s20">20. 問8（エ）黒点の大きさ<small>4点・地学・太陽</small></button>
+</div><p><a href="index.html">ホームに戻る</a></p></section>
+<section class="card" id="s1" hidden data-field="物理・浮力" data-title="問1（ウ）浮力" data-final="6番（X:水中にある部分の体積、Y:0.50、Z:3.0）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問1（ウ）浮力</h2><span class="badge must">物理・浮力</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>重さ2.00Nの物体Pと重さ0.20Nの物体Qは、どちらも高さ5.0cm、底面積10cm²の直方体である。ばねばかりにつるした物体Pを水の入ったビーカーに底面が水平になるように保ちながらゆっくり沈め、物体Pの底面の水面からの距離とばねばかりの示す値の関係を調べた。<br><table><tr><th>底面の水面からの距離〔cm〕</th><td>0</td><td>2.5</td><td>5.0</td><td>7.5</td></tr><tr><th>ばねばかりの示す値〔N〕</th><td>2.00</td><td>1.75</td><td>1.50</td><td>1.50</td></tr></table>「物体Pにはたらく浮力の大きさは物体Pの（X）に関係し、その大きさは最大（Y）Nである。また、物体Qについても物体Pと同様の操作を行うと、物体Qは少し沈み水面に浮いて静止した。このとき物体Qの水面より上に出ている部分の高さは（Z）cmであった。」X〜Zの組み合わせとして最も適するものを1〜8から選べ。1. X:底面の水面からの距離 Y:0.50 Z:2.0　2. X:底面の水面からの距離 Y:0.50 Z:3.0　3. X:底面の水面からの距離 Y:1.50 Z:2.0　4. X:底面の水面からの距離 Y:1.50 Z:3.0　5. X:水中にある部分の体積 Y:0.50 Z:2.0　6. X:水中にある部分の体積 Y:0.50 Z:3.0　7. X:水中にある部分の体積 Y:1.50 Z:2.0　8. X:水中にある部分の体積 Y:1.50 Z:3.0（糸の質量や体積は考えない）</p></div></div><div class="plain">ばねばかりの減った分が浮力。全部沈んだら増えない。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>底面が水面から5.0cmのとき、浮力は何N？</p><div class="opts"><button type="button" class="opt" data-ok="0">0.25N</button><button type="button" class="opt" data-ok="1">0.50N</button><button type="button" class="opt" data-ok="0">1.50N</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：空気中2.00Nとの差を見る。</p><div class="expl-step" hidden>2.00−1.50＝0.50N。減った分を水が支えている。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>底面の距離が5.0cmから7.5cmになっても示す値が変わらない理由は？</p><div class="opts"><button type="button" class="opt" data-ok="0">水圧が深さとともに消えてしまうから</button><button type="button" class="opt" data-ok="1">物体が全部水中にあり、水中部分の体積が変わらないから</button><button type="button" class="opt" data-ok="0">ばねばかりのばねが伸びきってしまったから</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：高さは5.0cm。5.0cmで全部沈む。</p><div class="expl-step" hidden>全部沈んだあとは深くしても水中部分の体積は同じなので、浮力は最大0.50Nのまま。だからXは水中にある部分の体積。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>物体Qが浮いて静止しているとき、浮力は何N？</p><div class="opts"><button type="button" class="opt" data-ok="1">0.20N</button><button type="button" class="opt" data-ok="0">0.50N</button><button type="button" class="opt" data-ok="0">2.00N</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：静止＝重さと浮力がつり合う。</p><div class="expl-step" hidden>Qの重さ0.20Nと浮力がつり合うので浮力は0.20N。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>高さ5.0cm全部沈むと浮力0.50N。浮力0.20Nになる水中部分の高さは？</p><div class="opts"><button type="button" class="opt" data-ok="0">3.0cm</button><button type="button" class="opt" data-ok="0">1.0cm</button><button type="button" class="opt" data-ok="1">2.0cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：0.20÷0.50＝0.4。高さの0.4倍。</p><div class="expl-step" hidden>5.0×0.4＝2.0cmが水中。水面上に出るのは5.0−2.0＝3.0cmでZ＝3.0。</div></div>
+</div></section>
+<section class="card" id="s1v" hidden data-field="物理・浮力" data-title="問1（ウ）浮力" data-final="2.0cm"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問1（ウ）浮力・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>同じ形（高さ5.0cm）で重さ0.30Nの物体Rを浮かべた。全部沈めたときの浮力は0.50Nである。水面上に出ている部分の高さを求めよ。</p></div></div><div class="plain">浮力＝重さになる水中部分の割合を出す。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>浮いているときの浮力は？</p><div class="opts"><button type="button" class="opt" data-ok="0">0.50N</button><button type="button" class="opt" data-ok="1">0.30N</button><button type="button" class="opt" data-ok="0">0.20N</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：つり合いを考える。</p><div class="expl-step" hidden>重さ0.30Nとつり合うので0.30N。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>水中部分の高さは？</p><div class="opts"><button type="button" class="opt" data-ok="1">3.0cm</button><button type="button" class="opt" data-ok="0">2.0cm</button><button type="button" class="opt" data-ok="0">4.0cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：5.0×（0.30÷0.50）。</p><div class="expl-step" hidden>5.0×0.6＝3.0cm。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>水面上に出ている高さは？</p><div class="opts"><button type="button" class="opt" data-ok="0">3.0cm</button><button type="button" class="opt" data-ok="0">1.0cm</button><button type="button" class="opt" data-ok="1">2.0cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：全体から水中部分を引く。</p><div class="expl-step" hidden>5.0−3.0＝2.0cm。</div></div>
+</div></section>
+<section class="card" id="s2" hidden data-field="化学・気体" data-title="問2（ア）気体の集め方" data-final="4番（X:水に溶けにくい、Y:空気よりも密度が大きい）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（ア）気体の集め方</h2><span class="badge must">化学・気体</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>右の図は、気体の性質をもとにその気体に適した集め方を示したものである。図の流れは次の通り。「（X）か？」→はい：水上置換法／いいえ：「（Y）か？」→はい：下方置換法／いいえ：上方置換法。XとYにあてはまる気体の性質の組み合わせとして最も適するものを選べ。1. X:水に溶けやすい Y:空気よりも密度が小さい　2. X:水に溶けやすい Y:空気よりも密度が大きい　3. X:水に溶けにくい Y:空気よりも密度が小さい　4. X:水に溶けにくい Y:空気よりも密度が大きい</p></div></div><div class="plain">溶けやすさ→密度の順に、流れ図をたどる。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>水上置換法が使えるのはどんな気体？</p><div class="opts"><button type="button" class="opt" data-ok="0">水に溶けやすい気体</button><button type="button" class="opt" data-ok="1">水に溶けにくい気体</button><button type="button" class="opt" data-ok="0">空気より軽い気体だけ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：水の中で集めても溶けてしまわないこと。</p><div class="expl-step" hidden>水に溶けにくい気体なら水上置換法で集められる。だからXは水に溶けにくい。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>下方置換法は、集める気体が空気と比べてどうなときに使う？</p><div class="opts"><button type="button" class="opt" data-ok="0">密度が小さいとき</button><button type="button" class="opt" data-ok="0">密度が同じとき</button><button type="button" class="opt" data-ok="1">密度が大きいとき</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：重い気体は下にたまる。</p><div class="expl-step" hidden>空気より密度が大きい（重い）気体は下にたまるので下方置換法。だからYは空気よりも密度が大きい。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>上方置換法になるのはどんな気体？</p><div class="opts"><button type="button" class="opt" data-ok="1">水に溶けやすく空気より軽い気体</button><button type="button" class="opt" data-ok="0">水に溶けにくく空気より重い気体</button><button type="button" class="opt" data-ok="0">水に溶けやすく空気より重い気体</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：流れ図の「いいえ・いいえ」をたどる。</p><div class="expl-step" hidden>Xでいいえ＝水に溶けやすい、Yでいいえ＝空気より軽い。この組み合わせが上方置換法になる。</div></div>
+</div></section>
+<section class="card" id="s2v" hidden data-field="化学・気体" data-title="問2（ア）気体の集め方" data-final="アンモニア：上方置換法、酸素：水上置換法"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（ア）気体の集め方・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>アンモニアは水に非常によく溶け、空気より密度が小さい。集め方はどれか。また酸素は水に溶けにくい。集め方はどれか。</p></div></div><div class="plain">溶けやすさ→密度の順に判定する。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>アンモニアの集め方は？</p><div class="opts"><button type="button" class="opt" data-ok="0">水上置換法</button><button type="button" class="opt" data-ok="0">下方置換法</button><button type="button" class="opt" data-ok="1">上方置換法</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：溶けやすいので水上は不可、軽いので上へ。</p><div class="expl-step" hidden>水に溶けやすく空気より軽いので上方置換法。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>酸素の集め方は？</p><div class="opts"><button type="button" class="opt" data-ok="0">上方置換法</button><button type="button" class="opt" data-ok="1">水上置換法</button><button type="button" class="opt" data-ok="0">下方置換法</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：水に溶けにくい。</p><div class="expl-step" hidden>水に溶けにくいので水上置換法が使える。</div></div>
+</div></section>
+<section class="card" id="s3" hidden data-field="化学・密度" data-title="問2（イ）密度" data-final="2番（物体Aと物体C）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（イ）密度</h2><span class="badge must">化学・密度</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>次の図は、物体A〜Dの体積と質量を測定した結果をまとめたものである（横軸：体積〔cm³〕、縦軸：質量〔g〕）。グラフから読み取れる値は次の通り。A：体積1.0cm³・質量7.5g、B：体積2.0cm³・質量約18.5g、C：体積2.0cm³・質量15.0g、D：体積約2.7cm³・質量約8.5g。物体A〜Dの中で、同じ種類の物質でできていると考えられるものの組み合わせとして最も適するものを選べ。1.物体Aと物体B　2.物体Aと物体C　3.物体Aと物体D　4.物体Bと物体C　5.物体Bと物体D　6.物体Cと物体D</p></div></div><div class="plain">同じ物質＝密度（質量÷体積）が同じ。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>物体Aの密度は何g/cm³？</p><div class="opts"><button type="button" class="opt" data-ok="1">7.5g/cm³</button><button type="button" class="opt" data-ok="0">1.0g/cm³</button><button type="button" class="opt" data-ok="0">15.0g/cm³</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：質量÷体積＝7.5÷1.0。</p><div class="expl-step" hidden>7.5÷1.0＝7.5g/cm³。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>物体Cの密度は何g/cm³？</p><div class="opts"><button type="button" class="opt" data-ok="0">2.0g/cm³</button><button type="button" class="opt" data-ok="1">7.5g/cm³</button><button type="button" class="opt" data-ok="0">30.0g/cm³</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：15.0÷2.0を計算する。</p><div class="expl-step" hidden>15.0÷2.0＝7.5g/cm³でAと同じ。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>BとDの密度はA・Cと比べてどうか？</p><div class="opts"><button type="button" class="opt" data-ok="0">BもDも密度は7.5g/cm³で、A・Cとまったく同じ</button><button type="button" class="opt" data-ok="0">BもDも密度は約3g/cm³で、A・Cとはちがう</button><button type="button" class="opt" data-ok="1">Bは約9.3g/cm³、Dは約3.1g/cm³でどちらも違う</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：Bは18.5÷2.0、Dは8.5÷2.7。</p><div class="expl-step" hidden>Bは約9.3、Dは約3.1で、A・Cの7.5とは違う。同じ物質はAとC。</div></div>
+</div></section>
+<section class="card" id="s3v" hidden data-field="化学・密度" data-title="問2（イ）密度" data-final="QとR"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（イ）密度・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>物体P：体積2.0cm³・質量17.0g、Q：体積3.0cm³・質量22.5g、R：体積4.0cm³・質量30.0g。同じ物質と考えられる組み合わせはどれか。</p></div></div><div class="plain">全員の密度を出して比べる。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>Pの密度は？</p><div class="opts"><button type="button" class="opt" data-ok="1">8.5g/cm³</button><button type="button" class="opt" data-ok="0">7.5g/cm³</button><button type="button" class="opt" data-ok="0">17.0g/cm³</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：17.0÷2.0。</p><div class="expl-step" hidden>8.5g/cm³。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>QとRの密度は？</p><div class="opts"><button type="button" class="opt" data-ok="0">Qは7.5、Rは8.5</button><button type="button" class="opt" data-ok="1">どちらも7.5g/cm³</button><button type="button" class="opt" data-ok="0">どちらも8.5g/cm³</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：22.5÷3.0と30.0÷4.0。</p><div class="expl-step" hidden>どちらも7.5g/cm³。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>同じ物質は？</p><div class="opts"><button type="button" class="opt" data-ok="0">PとQ</button><button type="button" class="opt" data-ok="0">PとR</button><button type="button" class="opt" data-ok="1">QとR</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：密度が等しい組み合わせ。</p><div class="expl-step" hidden>QとRが同じ密度。</div></div>
+</div></section>
+<section class="card" id="s4" hidden data-field="化学・酸化と還元" data-title="問2（ウ）鉄の製錬" data-final="6番（あ:還元、い:3、う:酸化）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（ウ）鉄の製錬</h2><span class="badge must">化学・酸化と還元</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>次の①〜③は、溶鉱炉の中で鉄鉱石から鉄を取り出すための過程を順に説明したものである。①溶鉱炉に鉄鉱石（酸化鉄Fe₂O₃）とコークス（炭素）、石灰石を入れて、加熱する。②コークスと送り込まれた酸素が反応して生じた一酸化炭素によって鉄鉱石が（あ）され、鉄（Fe）が取り出される。このときの化学反応式は、Fe₂O₃＋（い）CO→2Fe＋3CO₂と表される。③このときの鉄は、炭素を多く含んでいるため、酸素を吹きこんで炭素を（う）させ、二酸化炭素にして取り除き、純度の高い鉄ができる。（あ）〜（う）の組み合わせとして最も適するものを選べ。1.あ:酸化 い:2 う:酸化　2.あ:酸化 い:3 う:酸化　3.あ:酸化 い:2 う:還元　4.あ:酸化 い:3 う:還元　5.あ:還元 い:2 う:酸化　6.あ:還元 い:3 う:酸化　7.あ:還元 い:2 う:還元　8.あ:還元 い:3 う:還元</p></div></div><div class="plain">酸素を奪われる＝還元、酸素と結びつく＝酸化。原子の数をそろえる。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>酸化鉄Fe₂O₃が酸素を奪われて鉄Feになる変化は？</p><div class="opts"><button type="button" class="opt" data-ok="0">酸化</button><button type="button" class="opt" data-ok="1">還元</button><button type="button" class="opt" data-ok="0">中和</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：酸素が取れる変化の名前。</p><div class="expl-step" hidden>酸素を奪われる変化は還元。あは還元。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>Fe₂O₃＋（い）CO→2Fe＋3CO₂で、炭素原子の数を左右でそろえると（い）は？</p><div class="opts"><button type="button" class="opt" data-ok="0">2</button><button type="button" class="opt" data-ok="0">4</button><button type="button" class="opt" data-ok="1">3</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：右辺のCO₂が3個ある。</p><div class="expl-step" hidden>右辺に炭素が3個あるので、左辺のCOも3個。いは3。酸素も左6個・右6個でそろう。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>炭素が酸素と結びついて二酸化炭素になる変化は？</p><div class="opts"><button type="button" class="opt" data-ok="1">酸化</button><button type="button" class="opt" data-ok="0">還元</button><button type="button" class="opt" data-ok="0">蒸留</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：酸素と結びつく変化。</p><div class="expl-step" hidden>酸素と結びつくので酸化。うは酸化。</div></div>
+</div></section>
+<section class="card" id="s4v" hidden data-field="化学・酸化と還元" data-title="問2（ウ）鉄の製錬" data-final="酸化銅：還元される、炭素：酸化される"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（ウ）鉄の製錬・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>酸化銅CuOと炭素を混ぜて加熱すると、2CuO＋C→2Cu＋CO₂という反応が起こる。酸化銅と炭素はそれぞれ酸化・還元のどちらか。</p></div></div><div class="plain">酸素の行き先を追う。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>酸化銅CuOはどうなる？</p><div class="opts"><button type="button" class="opt" data-ok="0">酸化される</button><button type="button" class="opt" data-ok="1">還元される</button><button type="button" class="opt" data-ok="0">変化しない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：酸素を奪われて銅になる。</p><div class="expl-step" hidden>酸素を奪われるので還元される。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>炭素Cはどうなる？</p><div class="opts"><button type="button" class="opt" data-ok="0">還元される</button><button type="button" class="opt" data-ok="0">変化しない</button><button type="button" class="opt" data-ok="1">酸化される</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：酸素と結びついてCO₂になる。</p><div class="expl-step" hidden>酸素と結びつくので酸化される。</div></div>
+</div></section>
+<section class="card" id="s5" hidden data-field="生物・顕微鏡" data-title="問3（ア）顕微鏡" data-final="3番（X:近づける、Y:遠ざけ、Z:せまく暗く）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ア）顕微鏡</h2><span class="badge must">生物・顕微鏡</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>次の①〜⑤は、顕微鏡の使い方を順に説明したものである。①接眼レンズをのぞきながら、反射鏡で視野全体の明るさを調節する。②プレパラートをステージにのせ、クリップで固定する。③横から見ながら、対物レンズとプレパラートを（X）。④調節ねじを回して、対物レンズとプレパラートを（Y）ながら、ピントを合わせる。⑤レボルバーを回し、対物レンズを高倍率のものに変える。このとき視野が（Z）なるので、しぼりで調節する。（X）〜（Z）の組み合わせとして最も適するものを選べ。1.X:遠ざける Y:近づけ Z:せまく暗く　2.X:遠ざける Y:近づけ Z:広く明るく　3.X:近づける Y:遠ざけ Z:せまく暗く　4.X:近づける Y:遠ざけ Z:広く明るく</p></div></div><div class="plain">割らない手順と、倍率を上げたときの視野を考える。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>③で横から見ながら対物レンズをどうする？プレパラートを割らないための手順を考えよう。</p><div class="opts"><button type="button" class="opt" data-ok="1">できるだけ近づける</button><button type="button" class="opt" data-ok="0">できるだけ遠ざける</button><button type="button" class="opt" data-ok="0">横にずらす</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：あとで遠ざけながらピントを合わせる準備。</p><div class="expl-step" hidden>まず横から見ながら近づける（X）。のぞきながら近づけるとぶつけて割る危険がある。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>④でピントを合わせるとき、対物レンズとプレパラートをどうする？</p><div class="opts"><button type="button" class="opt" data-ok="0">近づけながら合わせる</button><button type="button" class="opt" data-ok="1">遠ざけながら合わせる</button><button type="button" class="opt" data-ok="0">動かさずに合わせる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：近づけた状態から始める。</p><div class="expl-step" hidden>遠ざけながらピントを合わせる（Y）。近づけながらだとぶつかる。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>高倍率に変えると視野はどうなる？</p><div class="opts"><button type="button" class="opt" data-ok="0">広く明るくなる</button><button type="button" class="opt" data-ok="0">広く暗くなる</button><button type="button" class="opt" data-ok="1">せまく暗くなる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：大きく見る分、見える範囲は…。</p><div class="expl-step" hidden>高倍率では視野がせまく暗くなる（Z）。だからしぼりで明るさを調節する。</div></div>
+</div></section>
+<section class="card" id="s5v" hidden data-field="生物・顕微鏡" data-title="問3（ア）顕微鏡" data-final="中央へ移動し、大きく・少なく見える"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ア）顕微鏡・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>低倍率で観察していた微生物が視野の右上に見えた。高倍率で見る前に、微生物を視野のどこへ移動しておくべきか。また高倍率にすると微生物の見かけの大きさと数はどうなるか。</p></div></div><div class="plain">高倍率では中心付近しか見えない。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>微生物をどこへ移動する？</p><div class="opts"><button type="button" class="opt" data-ok="1">視野の中央</button><button type="button" class="opt" data-ok="0">視野の右上のはし</button><button type="button" class="opt" data-ok="0">視野の左下のはし</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：高倍率では中央付近しか残らない。</p><div class="expl-step" hidden>視野の中央に移動しておく。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>高倍率にすると見かけの大きさは？</p><div class="opts"><button type="button" class="opt" data-ok="0">小さくなる</button><button type="button" class="opt" data-ok="1">大きくなる</button><button type="button" class="opt" data-ok="0">変わらない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：倍率が上がる。</p><div class="expl-step" hidden>大きく見える。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>視野に入る微生物の数は？</p><div class="opts"><button type="button" class="opt" data-ok="0">多くなる</button><button type="button" class="opt" data-ok="0">変わらない</button><button type="button" class="opt" data-ok="1">少なくなる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：見える範囲がせまくなる。</p><div class="expl-step" hidden>範囲がせまくなるので数は少なくなる。</div></div>
+</div></section>
+<section class="card" id="s6" hidden data-field="地学・火成岩" data-title="問4（ア）火成岩" data-final="1番（X:a、Y:少ない、Z:ア）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ア）火成岩</h2><span class="badge must">地学・火成岩</span></div><p class="points">2点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>次の文は、火成岩の種類と火成岩に含まれる鉱物の割合について説明したものである。図は、含まれる鉱物の割合〔％〕を示したもので、左側（アの範囲）ではカンラン石が多く、キ石も多い。中央には安山岩・せん緑岩があり、カクセン石などが含まれる。右側（イの範囲）ではクロウンモが現れ、鉱物bの割合が増えていく。鉱物aはどの火成岩にも大きな割合で含まれている。ただし、鉱物a、bはチョウ石、セキエイのいずれかである。「チョウ石は鉱物（X）であり、安山岩やせん緑岩に含まれる有色鉱物の割合は、無色鉱物の割合より（Y）。また、図の（Z）には、玄武岩・斑れい岩が入る。」（X）〜（Z）の組み合わせとして最も適するものを選べ。1.X:a Y:少ない Z:ア　2.X:a Y:少ない Z:イ　3.X:a Y:多い Z:ア　4.X:a Y:多い Z:イ　5.X:b Y:少ない Z:ア　6.X:b Y:少ない Z:イ　7.X:b Y:多い Z:ア　8.X:b Y:多い Z:イ</p></div></div><div class="plain">どの岩にも多い鉱物と、白っぽい岩で増える鉱物を見分ける。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>鉱物bは右側（白っぽい岩の側）でだけ増えている。bは何か？</p><div class="opts"><button type="button" class="opt" data-ok="0">チョウ石</button><button type="button" class="opt" data-ok="1">セキエイ</button><button type="button" class="opt" data-ok="0">カンラン石</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：セキエイは花こう岩などに多い無色鉱物。</p><div class="expl-step" hidden>右側で増えるbはセキエイ。だから、どこにも大きな割合であるaがチョウ石でX＝a。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>安山岩・せん緑岩では、有色鉱物と無色鉱物のどちらが多い？</p><div class="opts"><button type="button" class="opt" data-ok="0">有色鉱物が多い</button><button type="button" class="opt" data-ok="0">同じくらい</button><button type="button" class="opt" data-ok="1">無色鉱物が多い</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：中央の範囲で、チョウ石（無色）が大きな割合を占める。</p><div class="expl-step" hidden>無色鉱物（主にチョウ石）の方が多く、有色鉱物は少ない。Y＝少ない。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>玄武岩・斑れい岩はカンラン石やキ石が多い黒っぽい岩。図のア・イのどちらに入る？</p><div class="opts"><button type="button" class="opt" data-ok="1">ア</button><button type="button" class="opt" data-ok="0">イ</button><button type="button" class="opt" data-ok="0">中央</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：カンラン石が多いのは左側のア。</p><div class="expl-step" hidden>カンラン石・キ石が多いアの範囲に玄武岩・斑れい岩が入る。Z＝ア。</div></div>
+</div></section>
+<section class="card" id="s6v" hidden data-field="地学・火成岩" data-title="問4（ア）火成岩" data-final="無色鉱物で有色鉱物は少なく、カンラン石は玄武岩に多い"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ア）火成岩・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>花こう岩は白っぽく、セキエイとチョウ石を多く含む。玄武岩は黒っぽく、カンラン石やキ石を多く含む。次の問いに答えよ。</p></div></div><div class="plain">白っぽい＝無色鉱物が多い、黒っぽい＝有色鉱物が多い。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>セキエイとチョウ石は有色鉱物・無色鉱物のどちら？</p><div class="opts"><button type="button" class="opt" data-ok="0">有色鉱物</button><button type="button" class="opt" data-ok="1">無色鉱物</button><button type="button" class="opt" data-ok="0">どちらでもない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：白や透明に近い鉱物。</p><div class="expl-step" hidden>どちらも無色鉱物。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>花こう岩に含まれる有色鉱物の割合は無色鉱物より？</p><div class="opts"><button type="button" class="opt" data-ok="0">多い</button><button type="button" class="opt" data-ok="0">同じ</button><button type="button" class="opt" data-ok="1">少ない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：白っぽい岩であることから考える。</p><div class="expl-step" hidden>無色鉱物が多く、有色鉱物は少ない。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>カンラン石が多いのは花こう岩と玄武岩のどちら？</p><div class="opts"><button type="button" class="opt" data-ok="1">玄武岩</button><button type="button" class="opt" data-ok="0">花こう岩</button><button type="button" class="opt" data-ok="0">どちらも同じ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：黒っぽい岩に多い鉱物。</p><div class="expl-step" hidden>玄武岩に多い。</div></div>
+</div></section>
+<section class="card" id="s7" hidden data-field="地学・湿度" data-title="問4（イ）（う）湿度と水蒸気量" data-final="（あ・い）3番（あ:当たらない、い:12℃）、（う）2番（高い）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（イ）（う）湿度と水蒸気量</h2><span class="badge must">地学・湿度</span></div><p class="points">3点（あ・い合わせて。うは2点）</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>乾湿計と湿度表を用いて、校庭の気温と湿度を測定したところ、気温は15℃、湿度は68％であった。湿度表の一部は次の通り（乾球温度計の示度15℃の行：乾球と湿球の示度の差1.0℃→湿度89％、2.0℃→78％、3.0℃→68％、4.0℃→58％、5.0℃→48％）。「乾湿計は風通しのよい、直射日光が（あ）、地面から約1.5mの高さに置く。校庭での測定では、湿球温度計の示度は（い）であった。また、湿度が68％で変わらないとき、空気1m³中に含まれる水蒸気量は気温が（う）ほど多い。」（あ）（い）の組み合わせは1.あ:当たる い:12℃　2.あ:当たる い:18℃　3.あ:当たらない い:12℃　4.あ:当たらない い:18℃。（う）の選択肢は1.低い　2.高い。</p></div></div><div class="plain">湿度表で差を読み、気温と飽和水蒸気量の関係を使う。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>乾球15℃で湿度68％のとき、乾球と湿球の示度の差は何℃？</p><div class="opts"><button type="button" class="opt" data-ok="0">2.0℃</button><button type="button" class="opt" data-ok="1">3.0℃</button><button type="button" class="opt" data-ok="0">4.0℃</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：湿度表の15℃の行で68を探す。</p><div class="expl-step" hidden>差3.0℃のところが68％。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>湿球温度計の示度（い）は何℃？</p><div class="opts"><button type="button" class="opt" data-ok="0">18℃</button><button type="button" class="opt" data-ok="0">15℃</button><button type="button" class="opt" data-ok="1">12℃</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：乾球15℃から差3.0℃を引く。</p><div class="expl-step" hidden>15−3.0＝12℃。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>湿度68％のまま気温が高くなると、空気1m³中の水蒸気量はどうなる？</p><div class="opts"><button type="button" class="opt" data-ok="1">多くなる</button><button type="button" class="opt" data-ok="0">少なくなる</button><button type="button" class="opt" data-ok="0">変わらない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：気温が高いほど、空気が含める水蒸気の限界（飽和水蒸気量）が大きい。</p><div class="expl-step" hidden>飽和水蒸気量が増えるので、同じ湿度68％でも実際の水蒸気量は多くなる。うは「高い」。</div></div>
+</div></section>
+<section class="card" id="s7v" hidden data-field="地学・湿度" data-title="問4（イ）（う）湿度と水蒸気量" data-final="湿球16℃、水蒸気量は少なくなる"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（イ）（う）湿度と水蒸気量・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>乾球温度計が18℃、湿度表で差2.0℃のとき湿度は78％であった。湿球温度計の示度と、湿度が同じまま気温が下がったときの水蒸気量の変化を答えよ。</p></div></div><div class="plain">差を引く。気温と飽和水蒸気量の関係を使う。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>湿球温度計の示度は？</p><div class="opts"><button type="button" class="opt" data-ok="0">20℃</button><button type="button" class="opt" data-ok="1">16℃</button><button type="button" class="opt" data-ok="0">18℃</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：18−2.0。</p><div class="expl-step" hidden>16℃。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>湿度が同じまま気温が下がると水蒸気量は？</p><div class="opts"><button type="button" class="opt" data-ok="0">多くなる</button><button type="button" class="opt" data-ok="0">変わらない</button><button type="button" class="opt" data-ok="1">少なくなる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：飽和水蒸気量が小さくなる。</p><div class="expl-step" hidden>少なくなる。</div></div>
+</div></section>
+<section class="card" id="s8" hidden data-field="地学・気団" data-title="問4（ウ）気団" data-final="4番（X:湿って、Y:乾燥して、Z:冬）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ウ）気団</h2><span class="badge must">地学・気団</span></div><p class="points">2点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>次の文は、日本付近の大陸と海洋で発達する3つの気団について説明したものである。「オホーツク海気団と小笠原気団は（X）おり、シベリア気団は（Y）いる。これらの気団のうち、シベリア気団は、（Z）の時期に発達して、日本の天気に大きな影響を与える。」（X）〜（Z）の組み合わせとして最も適するものを選べ。1.X:乾燥して Y:湿って Z:夏　2.X:乾燥して Y:湿って Z:冬　3.X:湿って Y:乾燥して Z:夏　4.X:湿って Y:乾燥して Z:冬</p></div></div><div class="plain">海の気団と大陸の気団、発達する時期を分けて考える。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>オホーツク海気団と小笠原気団は、どちらも海の上でできる。空気はどうなっている？</p><div class="opts"><button type="button" class="opt" data-ok="0">乾燥している</button><button type="button" class="opt" data-ok="1">湿っている</button><button type="button" class="opt" data-ok="0">どちらともいえない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：海の上では水蒸気をたくさん含む。</p><div class="expl-step" hidden>海で発達する気団は湿っている。X＝湿って。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>シベリア気団は大陸の上でできる。空気はどうなっている？</p><div class="opts"><button type="button" class="opt" data-ok="0">湿っている</button><button type="button" class="opt" data-ok="0">暖かく湿っている</button><button type="button" class="opt" data-ok="1">乾燥している</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：大陸の上では水蒸気が少ない。</p><div class="expl-step" hidden>乾燥している。Y＝乾燥して。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>シベリア気団が発達して日本の天気に大きな影響を与える時期は？</p><div class="opts"><button type="button" class="opt" data-ok="1">冬</button><button type="button" class="opt" data-ok="0">夏</button><button type="button" class="opt" data-ok="0">梅雨の時期</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：北西の季節風が吹く時期。</p><div class="expl-step" hidden>冬に発達し、冷たく乾燥した北西の季節風をもたらす。Z＝冬。</div></div>
+</div></section>
+<section class="card" id="s8v" hidden data-field="地学・気団" data-title="問4（ウ）気団" data-final="小笠原気団：暖かく湿って夏、オホーツク海気団：冷たく湿っている"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ウ）気団・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>夏に日本をおおう小笠原気団と、梅雨の時期に関係するオホーツク海気団について答えよ。</p></div></div><div class="plain">どちらも海の気団。温度の違いを考える。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>小笠原気団の性質は？</p><div class="opts"><button type="button" class="opt" data-ok="0">冷たく乾燥している</button><button type="button" class="opt" data-ok="1">暖かく湿っている</button><button type="button" class="opt" data-ok="0">冷たく湿っている</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：南の海でできる。</p><div class="expl-step" hidden>暖かく湿っている。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>オホーツク海気団の性質は？</p><div class="opts"><button type="button" class="opt" data-ok="0">暖かく乾燥している</button><button type="button" class="opt" data-ok="0">暖かく湿っている</button><button type="button" class="opt" data-ok="1">冷たく湿っている</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：北の海でできる。</p><div class="expl-step" hidden>冷たく湿っている。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>小笠原気団が発達する時期は？</p><div class="opts"><button type="button" class="opt" data-ok="1">夏</button><button type="button" class="opt" data-ok="0">冬</button><button type="button" class="opt" data-ok="0">秋の終わり</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：南高北低の気圧配置。</p><div class="expl-step" hidden>夏に発達する。</div></div>
+</div></section>
+<section class="card" id="s9" hidden data-field="物理・光の反射" data-title="問5（イ）鏡の像の動き" data-final="4番（X:から遠ざかり、Y:小さくなる、Z:から遠ざかる）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（イ）鏡の像の動き</h2><span class="badge must">物理・光の反射</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>Kさんは鏡にうつる像の見え方について調べた。〔実験1〕①図1のようにプレートにABCの文字を書いた。②図2のように、このプレートを床に置いた鏡の上に固定し、P₁から鏡を見たところ、鏡にプレートの像がうつって見えた。なお、P₁からプレートを直接見ると、図1のように見える。③プレートを真上に動かしたところ、鏡にうつるプレートの像も動いた。次の文は、〔実験1〕の③における鏡にうつるプレートの像の動きについて説明したものである。「プレートから出た光が鏡に反射してP₁に届くことで、鏡にうつるプレートの像が見える。プレートを真上に動かすと、プレート内のある同じ一点から出た光が鏡で反射する位置はプレート側（X）、反射するときの反射角は（Y）。そのため、鏡にうつるプレートの像はプレート側（Z）。」（X）〜（Z）の組み合わせとして最も適するものを選べ。1.X:に近づき Y:大きくなる Z:に近づく　2.X:に近づき Y:小さくなる Z:に近づく　3.X:から遠ざかり Y:大きくなる Z:から遠ざかる　4.X:から遠ざかり Y:小さくなる Z:から遠ざかる（図2は横から見た図で、鏡は床に水平に置かれ、プレートは鏡の上、P₁は鏡の横にあって鏡を見ている）</p></div></div><div class="plain">像は鏡の向こうに、物体と鏡から同じ距離にできる。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>プレートを真上に動かすと、プレートと鏡との距離はどうなる？</p><div class="opts"><button type="button" class="opt" data-ok="1">大きくなる</button><button type="button" class="opt" data-ok="0">小さくなる</button><button type="button" class="opt" data-ok="0">変わらない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：鏡は床に置いたまま。</p><div class="expl-step" hidden>距離は大きくなる。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>鏡にうつる像は、鏡に対してプレートと反対側の、鏡から同じ距離の位置にできる。プレートが鏡から遠ざかると像はどうなる？</p><div class="opts"><button type="button" class="opt" data-ok="0">鏡に近づく</button><button type="button" class="opt" data-ok="1">鏡から遠ざかる</button><button type="button" class="opt" data-ok="0">動かない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：像までの距離＝物体までの距離。</p><div class="expl-step" hidden>像も鏡から遠ざかる。つまりプレート側から遠ざかる。Z＝から遠ざかる。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>プレートが高くなると、同じ一点から出てP₁に届く光が鏡で反射する位置は、プレート側とP₁側のどちらへ寄る？</p><div class="opts"><button type="button" class="opt" data-ok="0">プレート側に近づく（プレート側へ寄る）</button><button type="button" class="opt" data-ok="0">鏡の真ん中の位置のまま動かない</button><button type="button" class="opt" data-ok="1">プレート側から遠ざかる（P₁側へ寄る）</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：像が鏡の向こう深くへ下がるので、P₁から像へ引いた直線が鏡と交わる点はP₁側へ寄る。</p><div class="expl-step" hidden>反射する位置はプレート側から遠ざかる。X＝から遠ざかり。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>そのとき反射角（鏡に垂直な線との角度）はどうなる？</p><div class="opts"><button type="button" class="opt" data-ok="0">大きくなる</button><button type="button" class="opt" data-ok="1">小さくなる</button><button type="button" class="opt" data-ok="0">変わらない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：プレートが高くなると、光は鏡に対してより立った向きで反射する。</p><div class="expl-step" hidden>反射角は小さくなる。Y＝小さくなる。</div></div>
+</div></section>
+<section class="card" id="s9v" hidden data-field="物理・光の反射" data-title="問5（イ）鏡の像の動き" data-final="像は鏡に近づき、反射する位置はプレート側に近づき、反射角は大きくなる"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（イ）鏡の像の動き・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>同じ装置で、今度はプレートを真下に動かして鏡に近づけた。反射する位置・反射角・像の動きはどうなるか。</p></div></div><div class="plain">元の問題と逆向きに考える。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>像は鏡に対してどうなる？</p><div class="opts"><button type="button" class="opt" data-ok="1">鏡に近づく</button><button type="button" class="opt" data-ok="0">鏡から遠ざかる</button><button type="button" class="opt" data-ok="0">動かない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：物体が近づけば像も近づく。</p><div class="expl-step" hidden>鏡に近づく。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>反射する位置はプレート側にどうなる？</p><div class="opts"><button type="button" class="opt" data-ok="0">遠ざかる</button><button type="button" class="opt" data-ok="1">近づく</button><button type="button" class="opt" data-ok="0">変わらない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：像が浅くなるので交点はプレート側へ寄る。</p><div class="expl-step" hidden>プレート側に近づく。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>反射角はどうなる？</p><div class="opts"><button type="button" class="opt" data-ok="0">小さくなる</button><button type="button" class="opt" data-ok="0">変わらない</button><button type="button" class="opt" data-ok="1">大きくなる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：プレートが低くなると、光は鏡に対してより寝た向きで反射する。</p><div class="expl-step" hidden>大きくなる。</div></div>
+</div></section>
+<section class="card" id="s10" hidden data-field="物理・光の反射" data-title="問5（エ）像の数" data-final="2番（鏡a:2個、鏡b:1個）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（エ）像の数</h2><span class="badge must">物理・光の反射</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>〔実験2〕①図3のように、机の上に同じ鏡2枚を垂直に立て、両方の鏡の端が90°になるように合わせた。②アの位置に物体を置き、P₂から鏡を見たところ、鏡に物体の像がうつって見えた。図4は、鏡a、鏡b、物体、P₂の位置関係を真上から見て示したものである。格子1目盛りを1とすると、鏡aは横向きで長さ4、鏡bは縦向きで長さ4、2枚は端で直角に接している。物体アは鏡bから右に1、鏡aから下に3の位置にあり、P₂は鏡bから右に4、鏡aから下に2の位置にある。物体もP₂も、2枚の鏡で囲まれた側（鏡aの下、鏡bの右）にある。〔実験2〕で、P₂から鏡a、bにうつって見えるアの位置に置いた物体の像の数の組み合わせとして最も適するものを選べ。ただし、置いた物体やP₂の高さは鏡より低く、0は見える像がないことを表す。1.鏡a:2個 鏡b:2個　2.鏡a:2個 鏡b:1個　3.鏡a:2個 鏡b:0　4.鏡a:1個 鏡b:2個　5.鏡a:1個 鏡b:1個　6.鏡a:1個 鏡b:0</p></div></div><div class="plain">像は鏡の向こうに、鏡から同じ距離。2回反射した像も数える。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>鏡aだけにうつる像（1回反射）はP₂から見えるか？</p><div class="opts"><button type="button" class="opt" data-ok="1">見える</button><button type="button" class="opt" data-ok="0">見えない</button><button type="button" class="opt" data-ok="0">鏡bにしか見えない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：像は鏡aの向こう、鏡aから上に3の位置。P₂から像へ引いた直線は鏡aの範囲を通る。</p><div class="expl-step" hidden>見える。これが鏡aの1個目。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>光が鏡b、鏡aの順に反射してP₂に届く経路（問5ウで確かめた経路）がある。この像はどちらの鏡の中に見える？</p><div class="opts"><button type="button" class="opt" data-ok="0">鏡bの中</button><button type="button" class="opt" data-ok="1">鏡aの中</button><button type="button" class="opt" data-ok="0">どちらにも見えない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：最後に反射した鏡の中に像が見える。</p><div class="expl-step" hidden>最後に鏡aで反射するので、鏡aの中に2個目の像が見える。鏡aは合計2個。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>鏡bだけにうつる像（1回反射）はP₂から見えるか？</p><div class="opts"><button type="button" class="opt" data-ok="0">見えない</button><button type="button" class="opt" data-ok="0">鏡aにしか見えない</button><button type="button" class="opt" data-ok="1">見える</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：像は鏡bの向こう、鏡bから左に1の位置。P₂から像への直線は鏡bの範囲を通る。</p><div class="expl-step" hidden>見える。これが鏡bの1個目。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>光が鏡a、鏡bの順に反射する像は、鏡bの中に見えるか？</p><div class="opts"><button type="button" class="opt" data-ok="1">見えない（鏡bの範囲をはずれる）</button><button type="button" class="opt" data-ok="0">見える（鏡bの範囲を通る）</button><button type="button" class="opt" data-ok="0">鏡aの中にだけ見える</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：2回反射した像の位置からP₂へ引いた直線が、鏡bの範囲を通るか確かめる。</p><div class="expl-step" hidden>直線は鏡bの端より外側を通るので見えない。鏡bは1個だけ。</div></div>
+</div></section>
+<section class="card" id="s10v" hidden data-field="物理・光の反射" data-title="問5（エ）像の数" data-final="鏡a：1個、鏡b：2個"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（エ）像の数・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>鏡a（横向き・長さ4）と鏡b（縦向き・長さ3）が直角に接している。物体は鏡bから右に3、鏡aから下に1の位置にあり、Pは鏡bから右に4、鏡aから下に3の位置にある。Pから鏡a、bにうつって見える像の数はそれぞれ何個か。</p></div></div><div class="plain">1回反射と2回反射を分けて、直線が鏡の範囲を通るか確かめる。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>鏡aに1回反射した像は見えるか？</p><div class="opts"><button type="button" class="opt" data-ok="1">見える</button><button type="button" class="opt" data-ok="0">見えない</button><button type="button" class="opt" data-ok="0">分からない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：像は鏡aの上に1の位置で、直線は鏡aの範囲を通る。</p><div class="expl-step" hidden>見える。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>鏡bに1回反射した像は見えるか？</p><div class="opts"><button type="button" class="opt" data-ok="0">見えない</button><button type="button" class="opt" data-ok="1">見える</button><button type="button" class="opt" data-ok="0">分からない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：像は鏡bの左に3の位置で、直線は鏡bの範囲を通る。</p><div class="expl-step" hidden>見える。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>2回反射した像はどちらの鏡に見えるか？</p><div class="opts"><button type="button" class="opt" data-ok="0">鏡aに見える</button><button type="button" class="opt" data-ok="0">どちらにも見えない</button><button type="button" class="opt" data-ok="1">鏡bに見える</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：2回反射した像へ引いた直線は鏡bの範囲を通るが、鏡aの範囲ははずれる。</p><div class="expl-step" hidden>鏡bに2個目が見え、鏡aは1個、鏡bは2個。</div></div>
+</div></section>
+<section class="card" id="s11" hidden data-field="化学・中和とイオン" data-title="問6（ウ）バリウムイオンのグラフ" data-final="5番（B:2n、C:1n、D:0、E:0、F:0）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（ウ）バリウムイオンのグラフ</h2><span class="badge must">化学・中和とイオン</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>〔実験〕①うすい水酸化バリウム水溶液20.0cm³を入れたビーカーA〜Fを用意した。②図のように、ビーカーAには水5.0cm³とうすい硫酸5.0cm³を加え、ビーカーBにはうすい硫酸5.0cm³を加えた。さらに、ビーカーC〜Fにはうすい硫酸を5.0cm³ずつ増やしながら加えたところ、すべてのビーカーで白色の物質が生じた（C:10.0cm³、D:15.0cm³、E:20.0cm³、F:25.0cm³）。③ビーカーA〜Fの中のものをそれぞれすべてろ過し、ろ液と白色の物質に分けた。④ろ紙上に残った白色の物質をそれぞれよく乾燥させてから、質量を測定した。表：ビーカーA 0.3g、B 0.3g、C 0.6g、D 0.9g、E 0.9g、F 0.9g。〔実験〕で用いたうすい水酸化バリウム水溶液20.0cm³に含まれるイオンの総数を9n〔個〕としたとき、〔実験〕の③の操作で得られたビーカーB〜Fのろ液に含まれるバリウムイオンの数を表したグラフとして最も適するものを選べ。グラフの選択肢は、B・C・D・E・Fの順にバリウムイオンの数〔個〕を表したものである。1. B:6n C:4n D:2n E:0 F:0　2. B:4n C:3n D:2n E:1n F:0　3. B:3n C:2n D:1n E:0 F:0　4. B:1.5n C:0.75n D:0 E:0 F:0　5. B:2n C:1n D:0 E:0 F:0　6. B:3n C:1.5n D:0 E:0 F:0</p></div></div><div class="plain">水酸化バリウムはBa²⁺1個とOH⁻2個。沈殿が最大になる所でちょうど反応しきる。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>水酸化バリウム水溶液20.0cm³中のイオン総数が9n個のとき、バリウムイオンは何個？</p><div class="opts"><button type="button" class="opt" data-ok="0">9n個</button><button type="button" class="opt" data-ok="1">3n個</button><button type="button" class="opt" data-ok="0">6n個</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：Ba(OH)₂はバリウムイオン1個と水酸化物イオン2個に分かれる。</p><div class="expl-step" hidden>イオンの比は1:2なので、バリウムイオンは9n×（1÷3）＝3n個。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>白色の物質の質量が最大0.9gになるのは、うすい硫酸を何cm³加えたときからか？</p><div class="opts"><button type="button" class="opt" data-ok="0">10.0cm³</button><button type="button" class="opt" data-ok="0">20.0cm³</button><button type="button" class="opt" data-ok="1">15.0cm³</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：表で0.9gに初めてなるビーカーを見る。</p><div class="expl-step" hidden>Dの15.0cm³で最大になり、それ以上加えても増えない。15.0cm³でバリウムイオンがすべて沈殿した。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>ビーカーB（硫酸5.0cm³）のろ液に残るバリウムイオンは何個？</p><div class="opts"><button type="button" class="opt" data-ok="1">2n個</button><button type="button" class="opt" data-ok="0">1n個</button><button type="button" class="opt" data-ok="0">3n個</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：15.0cm³で3n個すべて沈殿する。5.0cm³はその3分の1。</p><div class="expl-step" hidden>5.0cm³では1n個が沈殿し、3n−1n＝2n個残る。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>ビーカーC・D・E・Fのろ液のバリウムイオンは？</p><div class="opts"><button type="button" class="opt" data-ok="0">C:2n D:1n E:0 F:0</button><button type="button" class="opt" data-ok="1">C:1n D:0 E:0 F:0</button><button type="button" class="opt" data-ok="0">C:1n D:1n E:1n F:1n</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：硫酸の量に比例して沈殿し、15.0cm³でなくなる。</p><div class="expl-step" hidden>C（10.0cm³）は1n個残り、D以降は0。グラフは5番。</div></div>
+</div></section>
+<section class="card" id="s11v" hidden data-field="化学・中和とイオン" data-title="問6（ウ）バリウムイオンのグラフ" data-final="5.0cm³で1n個、10.0cm³で0"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（ウ）バリウムイオンのグラフ・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>うすい水酸化バリウム水溶液20.0cm³中のイオン総数が6n個で、うすい硫酸10.0cm³を加えたときに沈殿が最大になった。硫酸5.0cm³を加えたビーカーと10.0cm³を加えたビーカーのろ液に残るバリウムイオンの数を求めよ。</p></div></div><div class="plain">まずバリウムイオンの総数を出す。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>はじめのバリウムイオンは何個？</p><div class="opts"><button type="button" class="opt" data-ok="0">6n個</button><button type="button" class="opt" data-ok="0">4n個</button><button type="button" class="opt" data-ok="1">2n個</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：総数6nの3分の1。</p><div class="expl-step" hidden>2n個。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>硫酸5.0cm³では何個沈殿するか？</p><div class="opts"><button type="button" class="opt" data-ok="1">1n個</button><button type="button" class="opt" data-ok="0">2n個</button><button type="button" class="opt" data-ok="0">0.5n個</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：10.0cm³で2n個すべて沈殿する半分。</p><div class="expl-step" hidden>1n個沈殿する。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>ろ液に残るバリウムイオンは、5.0cm³のときと10.0cm³のときで？</p><div class="opts"><button type="button" class="opt" data-ok="0">どちらも1n個</button><button type="button" class="opt" data-ok="1">5.0cm³で1n個、10.0cm³で0</button><button type="button" class="opt" data-ok="0">5.0cm³で2n個、10.0cm³で1n個</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：残り＝はじめ−沈殿した分。</p><div class="expl-step" hidden>5.0cm³で1n個、10.0cm³で0。</div></div>
+</div></section>
+<section class="card" id="s12" hidden data-field="化学・中和" data-title="問6（エ）中和の計算" data-final="5番（X:30.0、Y:0.54）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（エ）中和の計算</h2><span class="badge must">化学・中和</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>〔実験〕の結果（問6ウと同じ実験：水酸化バリウム水溶液20.0cm³にうすい硫酸を加えると、硫酸15.0cm³で白色の物質が最大0.9g生じ、それ以上加えても増えない）をもとに、生じる白色の物質の質量についてKさんが考察した。「うすい水酸化バリウム水溶液20.0cm³にうすい硫酸を加えて生じる白色の物質は最大0.9gであった。生じる白色の物質の質量を1.8gにするには、うすい水酸化バリウム水溶液40.0cm³にうすい硫酸を最低（X）cm³加えればよい。また、うすい硫酸15.0cm³に水を加えて50.0cm³にし、そのうち30.0cm³を取り出してうすい水酸化バリウム水溶液20.0cm³に加えたとき、生じる白色の物質の質量は（Y）gであると考えられる。」（X）（Y）の組み合わせとして最も適するものを選べ。1.X:22.5 Y:0.36　2.X:22.5 Y:0.54　3.X:22.5 Y:0.90　4.X:30.0 Y:0.36　5.X:30.0 Y:0.54　6.X:30.0 Y:0.90</p></div></div><div class="plain">ちょうど反応する量の比は、水酸化バリウム20.0：硫酸15.0で固定。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>水酸化バリウム水溶液40.0cm³（元の2倍）をちょうど反応させる硫酸は何cm³？</p><div class="opts"><button type="button" class="opt" data-ok="0">15.0cm³</button><button type="button" class="opt" data-ok="1">30.0cm³</button><button type="button" class="opt" data-ok="0">22.5cm³</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：20.0cm³に対して15.0cm³。両方2倍にする。</p><div class="expl-step" hidden>30.0cm³。これで沈殿は0.9×2＝1.8gになる。X＝30.0。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>うすい硫酸15.0cm³に水を加えて50.0cm³にした液30.0cm³には、元のうすい硫酸が何cm³分含まれている？</p><div class="opts"><button type="button" class="opt" data-ok="0">30.0cm³分</button><button type="button" class="opt" data-ok="0">15.0cm³分</button><button type="button" class="opt" data-ok="1">9.0cm³分</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：15.0×（30.0÷50.0）を計算する。</p><div class="expl-step" hidden>15.0×0.6＝9.0cm³分。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>硫酸9.0cm³分を水酸化バリウム水溶液20.0cm³に加えたときの沈殿は何g？</p><div class="opts"><button type="button" class="opt" data-ok="1">0.54g</button><button type="button" class="opt" data-ok="0">0.90g</button><button type="button" class="opt" data-ok="0">0.36g</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：15.0cm³で0.9g。9.0cm³はその0.6倍。</p><div class="expl-step" hidden>0.9×0.6＝0.54g。Y＝0.54。</div></div>
+</div></section>
+<section class="card" id="s12v" hidden data-field="化学・中和" data-title="問6（エ）中和の計算" data-final="硫酸15.0cm³、沈殿0.3g"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（エ）中和の計算・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>水酸化バリウム水溶液20.0cm³にうすい硫酸10.0cm³を加えると沈殿が最大0.6g生じた。水酸化バリウム水溶液30.0cm³で沈殿0.9gを生じさせるには硫酸が最低何cm³必要か。また、うすい硫酸10.0cm³に水を加えて40.0cm³にし、そのうち20.0cm³を水酸化バリウム水溶液20.0cm³に加えたときの沈殿は何gか。</p></div></div><div class="plain">ちょうど反応する比20.0:10.0を使う。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>水酸化バリウム30.0cm³に必要な硫酸は？</p><div class="opts"><button type="button" class="opt" data-ok="0">10.0cm³</button><button type="button" class="opt" data-ok="1">15.0cm³</button><button type="button" class="opt" data-ok="0">20.0cm³</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：30.0は20.0の1.5倍。硫酸も1.5倍。</p><div class="expl-step" hidden>10.0×1.5＝15.0cm³。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>うすめた液20.0cm³に含まれる元の硫酸は？</p><div class="opts"><button type="button" class="opt" data-ok="1">5.0cm³分</button><button type="button" class="opt" data-ok="0">10.0cm³分</button><button type="button" class="opt" data-ok="0">20.0cm³分</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：10.0×（20.0÷40.0）。</p><div class="expl-step" hidden>5.0cm³分。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>そのときの沈殿は？</p><div class="opts"><button type="button" class="opt" data-ok="0">0.6g</button><button type="button" class="opt" data-ok="0">0.15g</button><button type="button" class="opt" data-ok="1">0.3g</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：10.0cm³で0.6gの半分。</p><div class="expl-step" hidden>0.3g。</div></div>
+</div></section>
+<section class="card" id="s13" hidden data-field="生物・消化" data-title="問7（ア）酵素" data-final="1番（アミラーゼ）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（ア）酵素</h2><span class="badge must">生物・消化</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>Kさんは、だ液のはたらきについて調べるために、次のような実験を行った。〔実験1〕①デンプン溶液を試験管A〜Dに5cm³ずつ分けて入れた。②試験管AとCにはうすめただ液を2cm³ずつ加え、試験管BとDには水を2cm³ずつ加えた。③図のように、試験管A〜Dを約40℃の湯に入れて15分間放置した。④試験管AとBにヨウ素液を加えて、溶液の色の変化を調べた。また、試験管CとDにベネジクト液を加えてからある操作を行い、溶液の色の変化を調べた。表1：A（だ液・ヨウ素液）変化なし、B（水・ヨウ素液）濃い青紫色になった、C（だ液・ベネジクト液）赤褐色になった、D（水・ベネジクト液）変化なし。だ液に含まれる、デンプンを消化する酵素はどれか。最も適するものを選べ。1.アミラーゼ　2.ペプシン　3.トリプシン　4.リパーゼ</p></div></div><div class="plain">酵素ごとに、はたらく養分と場所が決まっている。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>だ液が消化する養分はどれか？実験で使った溶液から考えよう。</p><div class="opts"><button type="button" class="opt" data-ok="0">脂肪</button><button type="button" class="opt" data-ok="1">デンプン</button><button type="button" class="opt" data-ok="0">タンパク質</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：デンプン溶液を使っている。</p><div class="expl-step" hidden>デンプンを消化している。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>ペプシンはどこではたらく酵素か？</p><div class="opts"><button type="button" class="opt" data-ok="0">だ液の中</button><button type="button" class="opt" data-ok="0">すい液の中</button><button type="button" class="opt" data-ok="1">胃液の中</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：胃でタンパク質を消化する。</p><div class="expl-step" hidden>ペプシンは胃液の酵素で、タンパク質を消化する。だ液の酵素ではない。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>リパーゼが消化する養分は？</p><div class="opts"><button type="button" class="opt" data-ok="1">脂肪</button><button type="button" class="opt" data-ok="0">デンプン</button><button type="button" class="opt" data-ok="0">タンパク質</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：すい液などに含まれる。</p><div class="expl-step" hidden>リパーゼは脂肪を消化する。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>だ液に含まれ、デンプンを消化する酵素は？</p><div class="opts"><button type="button" class="opt" data-ok="0">トリプシン</button><button type="button" class="opt" data-ok="1">アミラーゼ</button><button type="button" class="opt" data-ok="0">ペプシン</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：トリプシンはすい液でタンパク質を消化する。</p><div class="expl-step" hidden>アミラーゼが正解。</div></div>
+</div></section>
+<section class="card" id="s13v" hidden data-field="生物・消化" data-title="問7（ア）酵素" data-final="ペプシン：タンパク質、リパーゼ：脂肪、アミラーゼ：デンプン"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（ア）酵素・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>次の酵素と消化する養分の組み合わせを答えよ。ペプシン、リパーゼ、アミラーゼは、それぞれタンパク質・脂肪・デンプンのどれを消化するか。</p></div></div><div class="plain">酵素ごとに決まった養分だけにはたらく。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>ペプシンが消化するのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">脂肪</button><button type="button" class="opt" data-ok="0">デンプン</button><button type="button" class="opt" data-ok="1">タンパク質</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：胃液の酵素。</p><div class="expl-step" hidden>タンパク質。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>リパーゼが消化するのは？</p><div class="opts"><button type="button" class="opt" data-ok="1">脂肪</button><button type="button" class="opt" data-ok="0">タンパク質</button><button type="button" class="opt" data-ok="0">デンプン</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：すい液などに含まれる。</p><div class="expl-step" hidden>脂肪。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>アミラーゼが消化するのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">タンパク質</button><button type="button" class="opt" data-ok="1">デンプン</button><button type="button" class="opt" data-ok="0">脂肪</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：だ液・すい液に含まれる。</p><div class="expl-step" hidden>デンプン。</div></div>
+</div></section>
+<section class="card" id="s14" hidden data-field="生物・消化の実験" data-title="問7（イ）操作" data-final="2番（沸騰石を入れて加熱する）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（イ）操作</h2><span class="badge must">生物・消化の実験</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>〔実験1〕（問7アと同じ実験）の④では、試験管AとBにヨウ素液を加えて色の変化を調べ、試験管CとDにベネジクト液を加えてから「ある操作」を行い、色の変化を調べた。〔実験1〕の④の下線部の操作として最も適するものを選べ。1.氷水でよく冷やす　2.沸騰石を入れて加熱する　3.日光が当たるところに放置する　4.暗室に一晩放置する</p></div></div><div class="plain">ベネジクト液の反応が起こる条件を思い出す。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>ベネジクト液は何を調べる試薬か？</p><div class="opts"><button type="button" class="opt" data-ok="0">デンプンがあるか</button><button type="button" class="opt" data-ok="1">麦芽糖などの糖があるか</button><button type="button" class="opt" data-ok="0">タンパク質があるか</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：デンプンはヨウ素液で調べる。</p><div class="expl-step" hidden>ベネジクト液は麦芽糖などの糖を調べる試薬。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>ベネジクト液を加えたあと、色の変化を見るために必要な操作は？</p><div class="opts"><button type="button" class="opt" data-ok="0">冷やす</button><button type="button" class="opt" data-ok="0">暗い所に置く</button><button type="button" class="opt" data-ok="1">加熱する</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：糖があると赤褐色の沈殿ができる条件を思い出す。</p><div class="expl-step" hidden>加熱すると、糖がある場合に赤褐色になる。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>加熱するときに沸騰石を入れる理由は？</p><div class="opts"><button type="button" class="opt" data-ok="1">急に沸騰して液が飛び出すのを防ぐため</button><button type="button" class="opt" data-ok="0">ベネジクト液の色を濃くするため</button><button type="button" class="opt" data-ok="0">加熱中の液の温度を下げるため</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：突沸を防ぐための工夫。</p><div class="expl-step" hidden>急な沸騰（突沸）を防ぐため。だから操作は2番。</div></div>
+</div></section>
+<section class="card" id="s14v" hidden data-field="生物・消化の実験" data-title="問7（イ）操作" data-final="ヨウ素液は加熱不要、赤褐色は麦芽糖などの糖"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（イ）操作・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>ヨウ素液を加える試験管とベネジクト液を加える試験管で、操作の違いを答えよ。</p></div></div><div class="plain">2つの試薬で、操作と分かることを分ける。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>ヨウ素液を加えたあと加熱は必要か？</p><div class="opts"><button type="button" class="opt" data-ok="0">必要である</button><button type="button" class="opt" data-ok="1">必要ない</button><button type="button" class="opt" data-ok="0">冷やす必要がある</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：デンプンがあればそのまま青紫色になる。</p><div class="expl-step" hidden>加熱は必要ない。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>ベネジクト液で赤褐色になったことから分かるのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">デンプンが残っている</button><button type="button" class="opt" data-ok="0">タンパク質ができた</button><button type="button" class="opt" data-ok="1">麦芽糖などの糖ができた</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：糖に反応する試薬。</p><div class="expl-step" hidden>麦芽糖などの糖ができたことが分かる。</div></div>
+</div></section>
+<section class="card" id="s15" hidden data-field="生物・消化の実験" data-title="問7（ウ）実験の結論" data-final="（あ）1番（AとB）、（い）6番（CとD）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（ウ）実験の結論</h2><span class="badge must">生物・消化の実験</span></div><p class="points">各2点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>〔実験1〕（問7アと同じ実験）の結果についてまとめた次の文の（あ）（い）にあてはまるものを、あとの1〜6からそれぞれ一つずつ選べ。「だ液によってデンプンがなくなることは、試験管（あ）の結果からわかる。また、だ液によってデンプンが麦芽糖などに変化することは、試験管（い）の結果からわかる。」1.AとB　2.AとC　3.AとD　4.BとC　5.BとD　6.CとD（表1：A だ液＋ヨウ素液→変化なし、B 水＋ヨウ素液→濃い青紫色、C だ液＋ベネジクト液→赤褐色、D 水＋ベネジクト液→変化なし）</p></div></div><div class="plain">比べるのは「だ液と水」だけが違う組み合わせ。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>デンプンがなくなったことを示すのは、ヨウ素液で色が変わらなかった試験管。どれか？</p><div class="opts"><button type="button" class="opt" data-ok="1">A</button><button type="button" class="opt" data-ok="0">B</button><button type="button" class="opt" data-ok="0">C</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：ヨウ素液を使ったのはAとB。</p><div class="expl-step" hidden>Aは変化なしで、デンプンがなくなっている。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>Aと比べる相手として正しいのは、だ液の代わりに水を入れて同じヨウ素液で調べた試験管。どれか？</p><div class="opts"><button type="button" class="opt" data-ok="0">C</button><button type="button" class="opt" data-ok="1">B</button><button type="button" class="opt" data-ok="0">D</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：条件の違いをだ液の有無だけにする。</p><div class="expl-step" hidden>Bと比べることで、だ液のはたらきでデンプンがなくなったと分かる。あはAとBで1番。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>麦芽糖などができたことを示すのは、ベネジクト液で赤褐色になった試験管。どれか？</p><div class="opts"><button type="button" class="opt" data-ok="0">D</button><button type="button" class="opt" data-ok="0">A</button><button type="button" class="opt" data-ok="1">C</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：ベネジクト液を使ったのはCとD。</p><div class="expl-step" hidden>Cが赤褐色で、麦芽糖などができている。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>Cと比べる相手はどれか？</p><div class="opts"><button type="button" class="opt" data-ok="1">D</button><button type="button" class="opt" data-ok="0">B</button><button type="button" class="opt" data-ok="0">A</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：水を入れてベネジクト液で調べた試験管。</p><div class="expl-step" hidden>Dと比べる。いはCとDで6番。</div></div>
+</div></section>
+<section class="card" id="s15v" hidden data-field="生物・消化の実験" data-title="問7（ウ）実験の結論" data-final="デンプンがなくなる：AとB、麦芽糖などに変化：CとD"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（ウ）実験の結論・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>試験管の条件を入れ替えた。A：水＋ヨウ素液→濃い青紫色、B：だ液＋ヨウ素液→変化なし、C：水＋ベネジクト液→変化なし、D：だ液＋ベネジクト液→赤褐色。デンプンがなくなることと、麦芽糖などに変化することは、それぞれどの組み合わせから分かるか。</p></div></div><div class="plain">だ液と水の比較になっている組み合わせを探す。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>デンプンがなくなることが分かる組み合わせは？</p><div class="opts"><button type="button" class="opt" data-ok="0">AとC</button><button type="button" class="opt" data-ok="1">AとB</button><button type="button" class="opt" data-ok="0">BとD</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：ヨウ素液の2本を比べる。</p><div class="expl-step" hidden>AとB。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>麦芽糖などに変化することが分かる組み合わせは？</p><div class="opts"><button type="button" class="opt" data-ok="1">CとD</button><button type="button" class="opt" data-ok="0">AとD</button><button type="button" class="opt" data-ok="0">BとC</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：ベネジクト液の2本を比べる。</p><div class="expl-step" hidden>CとD。</div></div>
+</div></section>
+<section class="card" id="s16" hidden data-field="生物・消化の実験" data-title="問7（エ）だ液と温度" data-final="7番（X:ない、Y:少ない、Z:正しい）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（エ）だ液と温度</h2><span class="badge must">生物・消化の実験</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>Kさんは、「体温付近の40℃より低い温度では、だ液ははたらきにくくなるのではないか」という仮説を立て、これを検証するために〔実験2〕を行った。①〔実験1〕で用いたデンプン溶液を試験管E〜Hに5cm³ずつ分けて入れた。②試験管E、Fにはうすめただ液を2cm³ずつ加え、試験管G、Hには水を2cm³ずつ加えた。③試験管E、Gを10℃、試験管F、Hを2℃に保ち、15分間放置した。④試験管E〜Hにヨウ素液を加えて、溶液の色の変化を調べた。表2：E（だ液・10℃）うすい青紫色になった、F（だ液・2℃）濃い青紫色になった、G（水・10℃）濃い青紫色になった、H（水・2℃）濃い青紫色になった。次の文は、Kさんが〔実験1〕をふまえて行った〔実験2〕についての考察である。「ヨウ素液とデンプンの反応において、温度によるちがいは（X）。試験管EやFでは、〔実験1〕の試験管Aに比べて、分解されたデンプンの量が（Y）ことから、立てた仮説は（Z）といえる。」（X）〜（Z）の組み合わせとして最も適するものを選べ。1.X:ある Y:多い Z:正しい　2.X:ある Y:多い Z:誤り　3.X:ある Y:少ない Z:正しい　4.X:ある Y:少ない Z:誤り　5.X:ない Y:多い Z:正しい　6.X:ない Y:多い Z:誤り　7.X:ない Y:少ない Z:正しい　8.X:ない Y:少ない Z:誤り（〔実験1〕の試験管Aはだ液・約40℃で、ヨウ素液で変化なし）</p></div></div><div class="plain">水の試験管G・Hが、ヨウ素液自体の温度の影響を確かめる対照。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>水を入れたG（10℃）とH（2℃）は、どちらも濃い青紫色になった。このことから、ヨウ素液とデンプンの反応に温度によるちがいは？</p><div class="opts"><button type="button" class="opt" data-ok="0">ある</button><button type="button" class="opt" data-ok="1">ない</button><button type="button" class="opt" data-ok="0">分からない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：だ液がない条件で温度だけを変えて比べている。</p><div class="expl-step" hidden>どちらも同じ色なので、ヨウ素液の反応自体に温度によるちがいはない。X＝ない。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>E（だ液・10℃）はうすい青紫色、F（だ液・2℃）は濃い青紫色で、A（だ液・約40℃）は変化なし。EやFで分解されたデンプンの量はAと比べて？</p><div class="opts"><button type="button" class="opt" data-ok="0">多い</button><button type="button" class="opt" data-ok="0">同じ</button><button type="button" class="opt" data-ok="1">少ない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：青紫色が残る＝デンプンが残っている。</p><div class="expl-step" hidden>デンプンが残っているので、分解された量はAより少ない。Y＝少ない。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>仮説「40℃より低い温度では、だ液ははたらきにくくなる」は？</p><div class="opts"><button type="button" class="opt" data-ok="1">正しい</button><button type="button" class="opt" data-ok="0">誤り</button><button type="button" class="opt" data-ok="0">どちらともいえない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：低温ではデンプンの分解が進んでいない。</p><div class="expl-step" hidden>仮説は正しいといえる。Z＝正しい。</div></div>
+</div></section>
+<section class="card" id="s16v" hidden data-field="生物・消化の実験" data-title="問7（エ）だ液と温度" data-final="20℃では分解量が少なく、低温でははたらきにくい"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（エ）だ液と温度・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>だ液を入れた試験管を40℃と20℃に保ち、ヨウ素液を加えた。40℃では変化なし、20℃ではうすい青紫色になった。水を入れた対照はどちらも濃い青紫色だった。分かることを答えよ。</p></div></div><div class="plain">色が残るほどデンプンが残っている。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>20℃で分解されたデンプンの量は40℃と比べて？</p><div class="opts"><button type="button" class="opt" data-ok="0">多い</button><button type="button" class="opt" data-ok="1">少ない</button><button type="button" class="opt" data-ok="0">同じ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：うすい青紫色＝デンプンが少し残っている。</p><div class="expl-step" hidden>少ない。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>この結果から、だ液のはたらきと温度の関係は？</p><div class="opts"><button type="button" class="opt" data-ok="0">温度はだ液のはたらきと関係ない</button><button type="button" class="opt" data-ok="0">低温であるほどよくはたらくようになる</button><button type="button" class="opt" data-ok="1">体温付近より低いと、はたらきにくくなる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：対照の水では温度で色が変わっていない。</p><div class="expl-step" hidden>体温付近より低いと、はたらきにくくなる。</div></div>
+</div></section>
+<section class="card" id="s17" hidden data-field="地学・太陽" data-title="問8（ア）太陽" data-final="2番（太陽は表面より中心部の方が高温である）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問8（ア）太陽</h2><span class="badge must">地学・太陽</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>Kさんは、太陽の表面について調べるために観察を行った。太陽について説明として最も適するものを選べ。1.太陽は惑星である。　2.太陽は表面より中心部の方が高温である。　3.太陽の活動が穏やかになると、大規模なオーロラが見られる。　4.太陽はおもに二酸化炭素でできている。</p></div></div><div class="plain">恒星・成分・活動・温度の4つを1つずつ確かめる。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>太陽は惑星・恒星・衛星のどれか？</p><div class="opts"><button type="button" class="opt" data-ok="0">惑星</button><button type="button" class="opt" data-ok="1">恒星</button><button type="button" class="opt" data-ok="0">衛星</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：自ら光を出している天体。</p><div class="expl-step" hidden>太陽は自ら光る恒星。1は誤り。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>太陽の主成分は？</p><div class="opts"><button type="button" class="opt" data-ok="0">二酸化炭素</button><button type="button" class="opt" data-ok="0">酸素と窒素</button><button type="button" class="opt" data-ok="1">水素とヘリウム</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：地球の大気とは違う。</p><div class="expl-step" hidden>水素とヘリウムが主成分。4は誤り。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>大規模なオーロラが見られやすいのは、太陽の活動がどうなときか？</p><div class="opts"><button type="button" class="opt" data-ok="1">活発なとき</button><button type="button" class="opt" data-ok="0">穏やかなとき</button><button type="button" class="opt" data-ok="0">活動と関係ない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：太陽から出る粒子の流れが強くなるとき。</p><div class="expl-step" hidden>活動が活発なときに見られやすい。3は誤り。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>太陽の表面と中心部では、どちらが高温か？</p><div class="opts"><button type="button" class="opt" data-ok="0">表面</button><button type="button" class="opt" data-ok="1">中心部</button><button type="button" class="opt" data-ok="0">同じ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：中心部で核融合が起こっている。</p><div class="expl-step" hidden>中心部の方が高温。2が正しい。</div></div>
+</div></section>
+<section class="card" id="s17v" hidden data-field="地学・太陽" data-title="問8（ア）太陽" data-final="黒点は温度が低く暗い、表面は約6000℃、活動が活発だと黒点が増える"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問8（ア）太陽・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>太陽について、正しい説明を選ぶ練習。黒点・成分・活動について答えよ。</p></div></div><div class="plain">黒点・表面温度・活動の3つを確かめる。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>黒点が暗く見える理由は？</p><div class="opts"><button type="button" class="opt" data-ok="0">まわりより温度が高いから</button><button type="button" class="opt" data-ok="1">まわりより温度が低いから</button><button type="button" class="opt" data-ok="0">影になっているから</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：温度が低い部分は暗く見える。</p><div class="expl-step" hidden>まわりより温度が低いから。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>太陽の表面温度はおよそ何℃か？</p><div class="opts"><button type="button" class="opt" data-ok="0">約600℃</button><button type="button" class="opt" data-ok="1">約6000℃</button><button type="button" class="opt" data-ok="0">約60万℃</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：中心部は約1600万℃。</p><div class="expl-step" hidden>表面は約6000℃。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>太陽の活動が活発になると増えるものは？</p><div class="opts"><button type="button" class="opt" data-ok="1">黒点の数</button><button type="button" class="opt" data-ok="0">月の満ち欠け</button><button type="button" class="opt" data-ok="0">昼の長さ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：活動の目安になる。</p><div class="expl-step" hidden>黒点の数が増える。</div></div>
+</div></section>
+<section class="card" id="s18" hidden data-field="地学・太陽" data-title="問8（ウ）（あ）黒点の移動" data-final="3番（太陽は自転している）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問8（ウ）（あ）黒点の移動</h2><span class="badge must">地学・太陽</span></div><p class="points">2点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>〔観察〕直径10cmの円をかいた記録用紙を太陽投影板に固定した天体望遠鏡を太陽の方向に向け、円と太陽の像を合わせた。しばらくすると、太陽の像が記録用紙の円からずれていた。ふたたび、円と太陽の像を合わせて、記録用紙にうつった黒点をすばやくスケッチした。図2のAは、観察をはじめた日の黒点の記録であり、黒点Pの直径は2mmであった。Bは3日後、Cは6日後の記録であり、黒点はしだいに移動し、円のふちに近づくにつれて黒点の形はだ円形に変化して見えた。また、観察を始めてから7日後、黒点は見えなくなった。図2では、Aで黒点Pは円の中心付近からやや東寄りにあり、Bでは西寄りに、Cでは西のふち近くにある（円の上が北、下が南、左が西、右が東）。「黒点が移動したことから、（あ）ことがわかる。」（あ）にあてはまるものを選べ。1.地球は公転している　2.太陽の表面温度は低くなっている　3.太陽は自転している</p></div></div><div class="plain">黒点の動きの向きと、その原因を考える。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>黒点はA（初日）からC（6日後）にかけて、どの向きへ移動したか？</p><div class="opts"><button type="button" class="opt" data-ok="1">東から西へ</button><button type="button" class="opt" data-ok="0">西から東へ</button><button type="button" class="opt" data-ok="0">北から南へ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：Aは東寄り、Cは西のふち近く。</p><div class="expl-step" hidden>東から西へ移動した。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>黒点が太陽の表面にあって一緒に動いているとすると、太陽はどうなっていると考えられるか？</p><div class="opts"><button type="button" class="opt" data-ok="0">公転している</button><button type="button" class="opt" data-ok="1">自転している</button><button type="button" class="opt" data-ok="0">止まっている</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：表面の模様が動くのは、太陽自体が回っているため。</p><div class="expl-step" hidden>太陽が自転していることが分かる。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>地球の公転で説明できる現象はどれか？</p><div class="opts"><button type="button" class="opt" data-ok="0">昼と夜の繰り返し</button><button type="button" class="opt" data-ok="0">黒点の移動</button><button type="button" class="opt" data-ok="1">季節の変化</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：公転は1年かけて太陽のまわりを回る運動。</p><div class="expl-step" hidden>季節の変化は公転（と地軸の傾き）による。黒点の移動は太陽の自転による。</div></div>
+</div></section>
+<section class="card" id="s18v" hidden data-field="地学・太陽" data-title="問8（ウ）（あ）黒点の移動" data-final="約28日"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問8（ウ）（あ）黒点の移動・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>黒点が太陽の東のふちから現れて西のふちへ移動し、約14日で見えなくなった。太陽の自転周期はおよそ何日と考えられるか。</p></div></div><div class="plain">見えているのは太陽の半分だけ。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>黒点が見えている間、太陽はどれだけ回ったか？</p><div class="opts"><button type="button" class="opt" data-ok="0">4分の1回転</button><button type="button" class="opt" data-ok="1">半回転</button><button type="button" class="opt" data-ok="0">1回転</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：表側の半分を横切った。</p><div class="expl-step" hidden>半回転した。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>自転周期はおよそ何日か？</p><div class="opts"><button type="button" class="opt" data-ok="0">約14日</button><button type="button" class="opt" data-ok="1">約28日</button><button type="button" class="opt" data-ok="0">約7日</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：半回転に約14日かかる。</p><div class="expl-step" hidden>約28日（実際は約27日）。</div></div>
+</div></section>
+<section class="card" id="s19" hidden data-field="地学・太陽" data-title="問8（ウ）（い）黒点の形" data-final="2番（太陽は球形である）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問8（ウ）（い）黒点の形</h2><span class="badge must">地学・太陽</span></div><p class="points">2点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>〔観察〕（問8ウあと同じ観察）では、黒点はしだいに移動し、円のふちに近づくにつれて黒点の形はだ円形に変化して見えた。「黒点の形は円のふちに近づくにつれてだ円形に変化して見えたことから、（い）ことがわかる。」（い）にあてはまるものを選べ。1.太陽は地球よりも質量が大きい　2.太陽は球形である　3.黒点は自ら形を変える</p></div></div><div class="plain">ふちで形がどう見えるかと、その理由を考える。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>黒点が円の中心付近にあるときと、ふち近くにあるときで形の見え方はどう変わったか？</p><div class="opts"><button type="button" class="opt" data-ok="1">中心付近では丸く、ふち近くではだ円形につぶれて見えた</button><button type="button" class="opt" data-ok="0">中心付近ではだ円形で、ふち近くでは丸く見えた</button><button type="button" class="opt" data-ok="0">形は変わらなかった</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：観察の記録を思い出す。</p><div class="expl-step" hidden>ふちに近づくにつれてだ円形に変化して見えた。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>球の表面にある丸い模様を、球のはしの方で見るとどう見えるか？</p><div class="opts"><button type="button" class="opt" data-ok="0">丸いまま大きく見える</button><button type="button" class="opt" data-ok="1">横につぶれただ円形に見える</button><button type="button" class="opt" data-ok="0">見えなくなる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：斜めから見るので横方向が縮んで見える。</p><div class="expl-step" hidden>だ円形につぶれて見える。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>このことから分かるのはどれか？</p><div class="opts"><button type="button" class="opt" data-ok="1">太陽は球形である</button><button type="button" class="opt" data-ok="0">黒点は自ら形を変える</button><button type="button" class="opt" data-ok="0">太陽の質量が大きい</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：平らな円盤なら、どこでも丸く見えるはず。</p><div class="expl-step" hidden>太陽が球形であることが分かる。</div></div>
+</div></section>
+<section class="card" id="s19v" hidden data-field="地学・太陽" data-title="問8（ウ）（い）黒点の形" data-final="だ円形につぶれて見え、球形だと分かる"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問8（ウ）（い）黒点の形・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>地球儀の表面に丸いシールをはり、正面と、はしの方で見比べた。見え方と、そこから分かることを答えよ。</p></div></div><div class="plain">太陽の黒点と同じ見え方になる。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>はしの方にあるシールはどう見えるか？</p><div class="opts"><button type="button" class="opt" data-ok="0">丸く見える</button><button type="button" class="opt" data-ok="1">だ円形につぶれて見える</button><button type="button" class="opt" data-ok="0">大きく見える</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：斜めから見るため。</p><div class="expl-step" hidden>だ円形につぶれて見える。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>この見え方から分かるのは？</p><div class="opts"><button type="button" class="opt" data-ok="1">地球儀が球形であること</button><button type="button" class="opt" data-ok="0">シールが形を変えたこと</button><button type="button" class="opt" data-ok="0">シールが移動したこと</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：球の表面だからつぶれて見える。</p><div class="expl-step" hidden>球形であることが分かる。</div></div>
+</div></section>
+<section class="card" id="s20" hidden data-field="地学・太陽" data-title="問8（エ）黒点の大きさ" data-final="約2.2倍（1番）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問8（エ）黒点の大きさ</h2><span class="badge must">地学・太陽</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>〔観察〕では、直径10cmの円に太陽の像を合わせ、黒点Pの直径は2mmであった。太陽の実際の直径を地球の直径の109倍とすると、黒点Pの直径は地球の直径の約何倍か。最も適するものを選べ。1.2.2倍　2.5.5倍　3.22倍　4.55倍　5.109倍</p></div></div><div class="plain">まず像の中で黒点が太陽の何分の1かを求める。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>太陽の像の直径10cmは何mmか？</p><div class="opts"><button type="button" class="opt" data-ok="0">10mm</button><button type="button" class="opt" data-ok="1">100mm</button><button type="button" class="opt" data-ok="0">1000mm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1cm＝10mm。</p><div class="expl-step" hidden>100mm。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>黒点Pの直径2mmは、太陽の像の直径100mmの何分の1か？</p><div class="opts"><button type="button" class="opt" data-ok="0">5分の1</button><button type="button" class="opt" data-ok="0">25分の1</button><button type="button" class="opt" data-ok="1">50分の1</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：2÷100を簡単にする。</p><div class="expl-step" hidden>50分の1。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>太陽の実際の直径は地球の109倍。黒点Pの直径は地球の直径の約何倍か？</p><div class="opts"><button type="button" class="opt" data-ok="1">約2.2倍</button><button type="button" class="opt" data-ok="0">約22倍</button><button type="button" class="opt" data-ok="0">約55倍</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：109÷50を計算する。</p><div class="expl-step" hidden>109÷50＝2.18で約2.2倍。</div></div>
+</div></section>
+<section class="card" id="s20v" hidden data-field="地学・太陽" data-title="問8（エ）黒点の大きさ" data-final="約2.7倍"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問8（エ）黒点の大きさ・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>直径12cmの円に太陽の像を合わせたところ、黒点の直径は3mmであった。太陽の実際の直径を地球の直径の109倍とすると、黒点の直径は地球の直径の約何倍か。</p></div></div><div class="plain">像の中での割合を先に出す。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>太陽の像の直径12cmは何mmか？</p><div class="opts"><button type="button" class="opt" data-ok="0">12mm</button><button type="button" class="opt" data-ok="1">120mm</button><button type="button" class="opt" data-ok="0">1200mm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1cm＝10mm。</p><div class="expl-step" hidden>120mm。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>黒点3mmは像の直径の何分の1か？</p><div class="opts"><button type="button" class="opt" data-ok="1">40分の1</button><button type="button" class="opt" data-ok="0">4分の1</button><button type="button" class="opt" data-ok="0">30分の1</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：3÷120。</p><div class="expl-step" hidden>40分の1。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>地球の直径の約何倍か？</p><div class="opts"><button type="button" class="opt" data-ok="0">約27倍</button><button type="button" class="opt" data-ok="1">約2.7倍</button><button type="button" class="opt" data-ok="0">約0.27倍</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：109÷40。</p><div class="expl-step" hidden>2.725で約2.7倍。</div></div>
+</div></section>
+<section class="card" id="final-note"><h2>最後に</h2><p>全部終わったら、条件変えも全部✓にしよう。</p><p><a href="index.html">ホームに戻る</a></p></section>
+</div>
+<script>
+(function(){
+var order=["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20"];
+var doneState={}; var resets={};
+
+var REC_KEY="kurumi-rika-moshi-v1";
+function loadRec(){try{var d=JSON.parse(localStorage.getItem(REC_KEY)||'null');if(d&&typeof d==='object')return d;}catch(e){}return{cleared:{},variantCleared:{},paid:{},mistakes:{},totalAttempts:0,totalCorrect:0};}
+function saveRec(r){try{localStorage.setItem(REC_KEY,JSON.stringify(r));}catch(e){}}
+var rec=loadRec(); rec.cleared=rec.cleared||{};rec.variantCleared=rec.variantCleared||{};rec.paid=rec.paid||{};rec.mistakes=rec.mistakes||{};
+Object.keys(rec.cleared).forEach(function(id){if(!doneState[id])doneState[id]={};doneState[id].orig=true;});
+Object.keys(rec.variantCleared).forEach(function(id){if(!doneState[id])doneState[id]={};doneState[id].variant=true;});
+order.forEach(updatePick);
+function recordMistake(sec,stepIdx,stepEl){
+  var id=sec.id; var m=rec.mistakes[id]||{field:sec.dataset.field||'',group:sec.dataset.field||'',question:sec.dataset.title||id,answer:sec.dataset.final||'',count:0,cleared:false,at:null};
+  m.count=(m.count||0)+1; m.cleared=false; m.at=new Date().toISOString(); rec.mistakes[id]=m; saveRec(rec);
+}
+function recordClear(sec,isVariant){
+  var base=baseOf(sec.id);
+  if(isVariant){rec.variantCleared[base]=true;}
+  else{rec.cleared[base]=true; if(!rec.paid[base])rec.paid[base]=true;
+    if(rec.mistakes[sec.id])rec.mistakes[sec.id].cleared=true;}
+  rec.earnedYen=Object.keys(rec.paid).length; saveRec(rec);
+}
+
+function baseOf(id){return id.slice(-1)==='v'?id.slice(0,-1):id;}
+function updatePick(base){
+  var pick=document.querySelector('[data-open="'+base+'"]'); if(!pick)return;
+  var st=pick.querySelector('.status');
+  if(!st){st=document.createElement('span');st.className='status';pick.appendChild(st);}
+  var d=doneState[base]||{};
+  st.textContent=(d.orig?'✓ 元 ':'')+(d.variant?'✓ 条件変え':'');
+  if(d.orig)pick.classList.add('done');
+}
+var listView=document.getElementById('list-view');
+var finalNote=document.getElementById('final-note');
+var header=document.querySelector('header');
+var sections={};
+document.querySelectorAll('section.card[id^="s"]').forEach(function(sec){sections[sec.id]=sec;});
+
+function showList(){
+  Object.keys(sections).forEach(function(id){sections[id].hidden=true;});
+  listView.hidden=false; if(finalNote)finalNote.hidden=false; header.hidden=false;
+  window.scrollTo(0,0);
+}
+function openSection(id){
+  Object.keys(sections).forEach(function(k){sections[k].hidden=(k!==id);});
+  listView.hidden=true; if(finalNote)finalNote.hidden=true; header.hidden=true;
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-open]').forEach(function(btn){
+  btn.addEventListener('click',function(){openSection(btn.dataset.open);});
+});
+document.querySelectorAll('[data-back]').forEach(function(btn){
+  btn.addEventListener('click',showList);
+});
+document.querySelectorAll('[data-prob-toggle]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var body=btn.nextElementSibling;
+    body.hidden=!body.hidden;
+    btn.textContent=body.hidden?'問題文を見る':'問題文を閉じる';
+  });
+});
+
+Object.keys(sections).forEach(function(id){
+  var sec=sections[id];
+  var steps=[].slice.call(sec.querySelectorAll('.stepq'));
+  var prog=sec.querySelector('[data-progress]');
+  var bar=sec.querySelector('[data-bar]');
+  var summary=sec.querySelector('[data-summary]');
+  var current=0, doneCount=0;
+
+  function updateProgress(){
+    var shown=Math.min(current+1,steps.length);
+    prog.textContent='ステップ '+shown+'/'+steps.length;
+    bar.style.width=(doneCount/steps.length*100)+'%';
+  }
+  function showStep(idx){
+    steps.forEach(function(st,i){st.hidden=(i!==idx);});
+    current=idx; updateProgress();
+    window.scrollTo(0,0);
+  }
+  function addSummary(idx,answerText,explHTML){
+    var chip=document.createElement('button');
+    chip.type='button'; chip.className='sum-chip';
+    chip.textContent='✓ '+(idx+1)+'：'+answerText;
+    chip.addEventListener('click',function(){
+      var open=summary.querySelector('.sum-expl');
+      if(open){var was=open.dataset.for===String(idx); open.remove(); if(was)return;}
+      var d=document.createElement('div');
+      d.className='sum-expl'; d.dataset.for=String(idx); d.innerHTML=explHTML;
+      summary.appendChild(d);
+    });
+    summary.appendChild(chip);
+  }
+  function completeSection(lastAnswer){
+    steps.forEach(function(st){st.hidden=true;});
+    prog.textContent='ステップ '+steps.length+'/'+steps.length+' 完了';
+    bar.style.width='100%';
+    sec.classList.add('completed');
+    var base=baseOf(id), isVariant=(id!==base);
+    if(!doneState[base])doneState[base]={};
+    if(isVariant)doneState[base].variant=true; else doneState[base].orig=true;
+    updatePick(base); recordClear(sec,isVariant);
+    var card=document.createElement('div');
+    card.className='complete';
+    var nextId=order[order.indexOf(base)+1];
+    if(isVariant){
+      card.innerHTML='<div>条件を変えた問題も終わり</div><div class="final">答え：'+sec.dataset.final+'</div>'+
+        '<div class="row3">'+(nextId?'<button type="button" data-next-sec>次の問題へ</button>':'')+
+        '<button type="button" class="alt" data-retry>もう1回</button>'+
+        '<button type="button" class="alt" data-to-list>一覧に戻る</button></div>';
+    }else{
+      card.innerHTML='<div>この問題は終わり</div><div class="final">答え：'+sec.dataset.final+'</div>'+
+        '<button type="button" class="variant-btn" data-variant>条件を変えた問題に挑戦</button>'+
+        '<div class="row">'+(nextId?'<button type="button" data-next-sec>次の問題へ</button>':'')+
+        '<button type="button" class="alt" data-to-list>一覧に戻る</button></div>';
+    }
+    (sec.querySelector('.side')||sec).appendChild(card);
+    var nb=card.querySelector('[data-next-sec]');
+    if(nb)nb.addEventListener('click',function(){openSection(nextId);});
+    var vb=card.querySelector('[data-variant]');
+    if(vb)vb.addEventListener('click',function(){openSection(base+'v');});
+    var rb=card.querySelector('[data-retry]');
+    if(rb)rb.addEventListener('click',function(){card.remove(); resets[id]();});
+    card.querySelector('[data-to-list]').addEventListener('click',showList);
+    window.scrollTo(0,0);
+  }
+  resets[id]=function(){
+    summary.innerHTML=''; doneCount=0;
+    sec.classList.remove('answered'); sec.classList.remove('has-summary'); sec.classList.remove('completed');
+    steps.forEach(function(st){
+      st._state.wrong=0; st._state.finished=false; st.classList.remove('done');
+      st.querySelector('.feedback').textContent='';
+      st.querySelector('.hint').hidden=true;
+      st.querySelector('.expl-step').hidden=true;
+      var nb=st.querySelector('.next-btn'); if(nb)nb.remove();
+      st.querySelectorAll('.opt').forEach(function(b){b.disabled=false;b.classList.remove('correct');b.classList.remove('wrong');});
+    });
+    showStep(0);
+  };
+
+  steps.forEach(function(st,idx){
+    var state={wrong:0,finished:false}; st._state=state;
+    var fb=st.querySelector('.feedback'), hint=st.querySelector('.hint'), expl=st.querySelector('.expl-step');
+    var correctBtn=st.querySelector('.opt[data-ok="1"]');
+    st.querySelectorAll('.opt').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(state.finished)return;
+        if(btn.dataset.ok==='1'){
+          btn.classList.add('correct'); fb.textContent='正解。その調子。'; rec.totalAttempts=(rec.totalAttempts||0)+1; rec.totalCorrect=(rec.totalCorrect||0)+1; saveRec(rec); finish();
+        }else{
+          btn.classList.add('wrong'); btn.disabled=true; state.wrong++; recordMistake(sec,idx,st); rec.totalAttempts=(rec.totalAttempts||0)+1; saveRec(rec);
+          if(state.wrong>=2){
+            st.querySelectorAll('.opt').forEach(function(b){if(b.dataset.ok==='1')b.classList.add('correct'); b.disabled=true;});
+            fb.textContent='答えはこれ。解説を読んで次へ進もう。'; finish();
+          }else{
+            fb.textContent='ちがう。もう1回考えてみよう。'; hint.hidden=false;
+          }
+        }
+      });
+    });
+    function finish(){
+      if(state.finished)return; state.finished=true;
+      st.classList.add('done'); expl.hidden=false; hint.hidden=true;
+      st.querySelectorAll('.opt').forEach(function(b){b.disabled=true;});
+      doneCount++; updateProgress(); sec.classList.add('answered');
+      var nb=document.createElement('button');
+      nb.type='button'; nb.className='next-btn';
+      nb.textContent=(idx+1<steps.length)?'次へ':'答えを見る';
+      nb.addEventListener('click',function(){
+        addSummary(idx,correctBtn.textContent.trim(),expl.innerHTML); sec.classList.remove('answered'); sec.classList.add('has-summary');
+        if(idx+1<steps.length){showStep(idx+1);}
+        else{completeSection(correctBtn.textContent.trim());}
+      });
+      st.appendChild(nb);
+    }
+  });
+  showStep(0);
+});
+showList();
+})();
+</script>
+</body></html>

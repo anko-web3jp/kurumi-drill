@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>社会 間違いステップ式｜11月模試</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-size:15px;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#fff7ed;color:#1f2937;line-height:1.55;font-size:17px}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 48px}
+header{background:linear-gradient(135deg,#f97316,#dc2626);color:#fff;border-radius:20px;padding:22px 18px;margin-bottom:16px}
+header h1{font-size:26px;line-height:1.35;margin:0 0 8px}header p{margin:4px 0}
+.card{background:#fff;border-radius:18px;padding:18px 16px;margin:16px 0;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}h2{font-size:21px;line-height:1.4;margin:0}h3{font-size:18px;margin:14px 0 6px}
+.badge{flex:none;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;color:#fff}.badge.must{background:#dc2626}.badge.ok{background:#16a34a}.badge.hard{background:#6b7280}
+.points{color:#b45309;font-weight:700;margin:6px 0}
+svg{width:100%;height:auto;display:block;margin:10px 0}
+.step{background:#fffbeb;border-left:5px solid #f59e0b;border-radius:10px;padding:12px 14px;margin:12px 0}.step b{display:block;margin-bottom:4px}
+.answer{background:#dcfce7;border-radius:10px;padding:10px 12px;font-weight:700;font-size:18px}
+.formula{background:#eef2ff;border-radius:10px;padding:10px 12px;font-weight:700;text-align:center;font-size:18px;overflow-wrap:anywhere}
+.remember{background:#fdf2f8;border-radius:10px;padding:12px 14px;font-weight:700}
+.quiz{background:#eff6ff;border:2px dashed #2563eb;border-radius:14px;padding:14px;margin:12px 0}.quiz-title{font-weight:800;color:#1d4ed8;margin:0 0 6px}
+.opts{display:grid;gap:8px}.opt{font-size:15px;padding:8px 11px;border-radius:12px;border:2px solid #93c5fd;background:#fff;text-align:left;min-height:40px}
+.opt.correct{background:#dcfce7;border-color:#16a34a;font-weight:700}.opt.wrong{background:#fee2e2;border-color:#dc2626}
+.unlock{width:100%;font-size:18px;font-weight:800;padding:14px;border:0;border-radius:12px;background:#f97316;color:#fff;margin-top:10px;min-height:52px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{border:1px solid #e5e7eb;padding:7px;text-align:left;vertical-align:top}th{background:#fff7ed}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav a{background:#fff;border-radius:12px;padding:12px;text-decoration:none;color:#1f2937;font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,.08);font-size:15px}
+.order li{margin:6px 0}.small{font-size:14px;color:#6b7280}
+.sticky-fig{position:sticky;top:6px;z-index:20;background:#fff;border:1px solid #fed7aa;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.16);padding:6px 8px;margin:10px 0}
+.sticky-fig svg{margin:0;max-height:42vh}
+@media (max-height:700px){.sticky-fig svg{max-height:38vh}}
+.problem{background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px;line-height:1.5}.problem b{color:#b45309}
+.plain{background:#fdf2f8;border-radius:10px;padding:10px 12px;margin:10px 0}
+.progress{font-weight:800;color:#1d4ed8;margin:10px 0 4px}
+.stepq{background:#eff6ff;border:2px dashed #2563eb;border-radius:14px;padding:14px;margin:12px 0}
+.stepq.done{border-style:solid;border-color:#16a34a;background:#f0fdf4}
+.step-no{font-weight:800;color:#1d4ed8;margin:0 0 6px}
+.expl-step{margin-top:7px;font-size:14px;line-height:1.5;padding:8px 10px;background:#fff;border-radius:10px;padding:10px 12px}
+.feedback{font-weight:700;min-height:1.2em;margin:4px 0;font-size:14px}
+.opt:disabled{color:#374151;opacity:1;-webkit-text-fill-color:#374151}
+
+/* compact one-section / one-step UI */
+.wrap{padding:10px 12px 24px}
+header{padding:14px 16px;margin-bottom:10px;border-radius:16px}
+header h1{font-size:22px;margin:0 0 4px}header p{margin:2px 0;font-size:15px}
+.card{margin:10px 0;padding:14px 14px}
+.order{margin:6px 0;padding-left:22px}.order li{margin:2px 0;font-size:15px}
+.picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pick{font-size:16px;font-weight:700;padding:12px 10px;border-radius:12px;border:2px solid #fed7aa;background:#fff7ed;text-align:left;min-height:58px;color:#1f2937}
+.pick small{display:block;font-size:13px;color:#b45309;font-weight:700}
+.pick.done{border-color:#16a34a;background:#f0fdf4}
+.topbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.back{flex:none;font-size:15px;font-weight:800;padding:9px 12px;border-radius:10px;border:2px solid #fed7aa;background:#fff7ed;color:#1f2937}
+.topbar h2{font-size:19px;flex:1}
+.topbar .points{margin:0;flex:none}
+.sticky-fig{top:4px;margin:6px 0;padding:4px 6px}
+.sticky-fig svg{max-height:300px}
+@media (max-height:700px){.sticky-fig svg{max-height:240px}}
+.prob-toggle{width:100%;font-size:14px;padding:8px;font-weight:800;padding:10px;border-radius:10px;border:2px dashed #f59e0b;background:#fffbeb;color:#92400e;margin:6px 0}
+.problem{margin:6px 0}.plain{margin:5px 0;padding:7px 10px;font-size:14px;line-height:1.45}
+.progress-wrap{display:flex;align-items:center;gap:10px;margin:8px 0}
+.progress{margin:0;flex:none;font-size:15px}
+.bar{flex:1;height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#f97316;border-radius:999px;transition:width .3s}
+.summary{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.sum-chip{font-size:13px;font-weight:700;padding:6px 9px;border-radius:999px;border:1.5px solid #16a34a;background:#f0fdf4;color:#14532d}
+.sum-expl{width:100%;background:#f0fdf4;border-radius:10px;padding:10px 12px;font-size:15px}
+.stepq{margin:6px 0;padding:9px 11px;font-size:15px;line-height:1.5}.stepq p{margin:4px 0}
+.next-btn{width:100%;font-size:17px;font-weight:800;padding:11px;border:0;border-radius:12px;background:#f97316;color:#fff;margin-top:10px;min-height:46px}
+.complete{background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:16px;margin:10px 0;text-align:center}
+.complete .final{font-size:20px;font-weight:800;margin:6px 0}
+.complete .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.complete button{font-size:16px;font-weight:800;padding:13px;border-radius:12px;border:0;background:#16a34a;color:#fff}
+.complete button.alt{background:#fff;color:#14532d;border:2px solid #16a34a}
+[hidden]{display:none!important}
+
+.land-note{font-size:14px;font-weight:700}
+@media (orientation:landscape) and (max-height:520px){
+ .wrap{max-width:none;padding:8px 12px}
+ header{padding:10px 14px}header h1{font-size:19px}
+ .picker{grid-template-columns:repeat(4,1fr)}
+ .order{display:flex;flex-wrap:wrap;gap:2px 18px}
+ section.card[id^="s"]{display:grid;grid-template-columns:44% 56%;column-gap:14px;align-items:start;margin:0;padding:10px 12px}
+ section.card[id^="s"][hidden]{display:none!important}
+ .topbar{grid-column:1/-1;margin-bottom:4px}
+ .sticky-fig{position:sticky;top:4px;margin:0}
+ .sticky-fig svg{max-height:calc(100vh - 92px)}
+ .side{min-width:0;max-height:calc(100vh - 78px);overflow-y:auto;padding-right:2px}
+ .stepq{font-size:14px}.opt{font-size:14px;padding:7px 10px;min-height:38px}
+ .plain,.problem,.expl-step{font-size:13.5px}
+ .next-btn{padding:9px;min-height:42px}
+}
+
+.topbar .sec-head{flex:1;min-width:0}
+.topbar h2{white-space:nowrap;font-size:18px}
+@media (max-width:520px){.topbar .badge{display:none}.topbar h2{font-size:17px}.topbar .points{font-size:14px}.back{padding:8px 9px;font-size:14px}}
+#final-note{font-size:14px}
+@media (orientation:landscape) and (max-height:520px){
+ .prob-toggle{padding:5px;font-size:13px;margin:2px 0}
+ .plain{padding:5px 8px;font-size:12.5px;line-height:1.4;margin:3px 0}
+ .progress-wrap{margin:4px 0}.progress{font-size:13px}
+ .summary{margin:2px 0}.sum-chip{font-size:12px;padding:4px 7px}
+ .stepq{padding:8px 10px}
+ .step-no{display:none}
+ .opts{grid-template-columns:repeat(3,1fr);gap:6px}
+ .opt{text-align:center;padding:7px 6px}
+ .feedback{min-height:0}
+ .expl-step{padding:6px 9px}
+ .next-btn{margin-top:7px;padding:8px;min-height:40px;font-size:15px}
+ .complete{padding:10px}.complete .final{font-size:17px}
+ header p{font-size:13px}
+ .pick{min-height:50px;padding:9px;font-size:14px}
+}
+@media (orientation:portrait){
+ .sticky-fig svg{max-height:272px}
+ .card{padding:12px}
+ .prob-toggle{padding:7px}
+ .opts{gap:6px}
+}
+
+.sticky-fig svg{transition:max-height .25s}
+#final-note{padding:10px 14px}#final-note h2{font-size:16px;display:inline;margin-right:8px}#final-note p{display:inline;margin:0 6px 0 0;font-size:13.5px}
+@media (orientation:portrait){
+ section.answered .sticky-fig svg{max-height:178px}
+ section.has-summary .sticky-fig svg{max-height:228px}
+ section.has-summary.answered .sticky-fig svg{max-height:165px}
+ .sum-chip{font-size:12px;padding:4px 7px}
+ .summary{margin:3px 0;gap:4px}
+ header{padding:11px 14px}header h1{font-size:20px}header p{font-size:13.5px}
+ .pick{min-height:52px;padding:9px 10px;font-size:15px}
+}
+
+@media (orientation:portrait){
+ .wrap{padding:8px 10px 10px}
+ section.card[id^="s"]{margin:0;padding:10px 12px}
+ .plain{font-size:13px;padding:6px 9px}
+ .prob-toggle{padding:6px;font-size:13px}
+ .progress-wrap{margin:5px 0}
+ .stepq{padding:8px 10px}
+ .opt{padding:7px 10px;min-height:38px}
+ section.answered .sticky-fig svg{max-height:160px}
+ section.has-summary.answered .sticky-fig svg{max-height:148px}
+}
+
+.topbar .points{white-space:nowrap}
+@media (orientation:landscape) and (max-height:520px){
+ .topbar .sec-head{flex:none}.topbar .badge{font-size:12px;padding:2px 8px}
+ #final-note{display:none}
+ header{padding:8px 14px;margin-bottom:8px}header h1{display:inline;font-size:18px;margin-right:10px}header p{display:inline;font-size:12.5px}
+ #list-view{padding:10px 14px}#list-view h2{font-size:17px}
+}
+@media (orientation:portrait){
+ section.answered .plain{display:none}
+ section.answered .sticky-fig svg{max-height:208px}
+ section.has-summary.answered .sticky-fig svg{max-height:192px}
+}
+
+/* problem statement open by default, one-screen fit */
+.problem{font-size:13px;line-height:1.4;padding:7px 9px}
+.problem p{margin:3px 0}
+.prob-toggle{padding:4px;font-size:12.5px;margin:3px 0}
+.prob-body{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:52px}
+.plain{font-size:12.5px;line-height:1.4;padding:5px 8px;margin:4px 0}
+.expl-step svg{max-height:118px;width:auto;max-width:100%;margin:4px auto}
+.summary{max-height:62px;overflow-y:auto;flex:none}
+section.answered .plain{display:none}
+@media (orientation:landscape) and (max-height:520px){
+ .side{display:flex;flex-direction:column;height:calc(100vh - 76px);overflow:hidden}
+ .prob-toggle,.plain,.progress-wrap{flex:none}
+ .prob-body{flex:1 1 auto}
+ section.answered .prob-body{flex:0 1 58px}
+ .stepq{flex:none;max-height:66%;overflow-y:auto}
+ .complete{flex:none;overflow-y:auto}
+}
+@media (orientation:portrait){
+ section.card[id^="s"]{display:flex;flex-direction:column;height:calc(100dvh - 16px)}
+ section.card[id^="s"][hidden]{display:none!important}
+ .topbar,.sticky-fig{flex:none}
+ .sticky-fig svg{max-height:232px}
+ section.has-summary .sticky-fig svg{max-height:198px}
+ section.answered .sticky-fig svg{max-height:178px}
+ section.has-summary.answered .sticky-fig svg{max-height:162px}
+ .side{display:flex;flex-direction:column;flex:1;min-height:0}
+ .prob-toggle,.plain,.progress-wrap{flex:none}
+ .prob-body{flex:1 1 auto}
+ section.answered .prob-body{flex:0 1 74px}
+ .stepq{flex:none;max-height:58%;overflow-y:auto}
+ .complete{flex:none;overflow-y:auto}
+}
+
+/* tighten so problem+step and explanation+next fit */
+.problem{font-size:12.5px;line-height:1.38}
+.plain{font-size:12px;padding:4px 8px}
+.prob-toggle{padding:2px;font-size:12px}
+.expl-step{font-size:13px;line-height:1.4;padding:6px 9px}
+.expl-step svg{max-height:66px}
+.feedback{margin:2px 0;font-size:13px}
+@media (orientation:landscape) and (max-height:520px){
+ section.answered .prob-body{flex:0 1 42px}
+ .stepq{max-height:72%}
+ .opt{min-height:34px;padding:5px 6px}
+}
+@media (orientation:portrait){
+ .sticky-fig svg{max-height:206px}
+ section.has-summary .sticky-fig svg{max-height:182px}
+ section.answered .sticky-fig svg{max-height:152px}
+ section.has-summary.answered .sticky-fig svg{max-height:140px}
+ section.answered .prob-body{flex:0 1 56px}
+ .opts{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+ .opt{min-height:36px;padding:6px 8px;text-align:center}
+ .stepq{max-height:64%}
+}
+
+.next-btn{position:sticky;bottom:0;z-index:3;box-shadow:0 -4px 12px rgba(0,0,0,.18)}
+.expl-step svg{max-height:52px}
+@media (orientation:landscape) and (max-height:520px){.stepq{max-height:76%}}
+@media (orientation:portrait){.stepq{max-height:80%}}
+
+@media (orientation:landscape) and (max-height:520px){
+ .expl-step svg{display:none}
+ section.answered .prob-body{flex:0 1 38px}
+}
+
+.stepq{flex:0 1 auto;min-height:0;max-height:100%}
+section.answered .prob-body{min-height:0}
+.prob-body{flex:1 10 auto}
+
+/* variant (number-changed) */
+.pick .status{display:block;font-size:12px;font-weight:800;color:#16a34a;min-height:15px}
+.complete .variant-btn{width:100%;font-size:17px;font-weight:800;padding:13px;border-radius:12px;border:0;background:#f97316;color:#fff;margin-top:10px}
+.complete .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.complete .row3 button{font-size:14px;padding:11px 4px}
+
+section.completed .prob-body{flex:0 1 34px;min-height:0}
+section.completed .plain{display:none}
+section.completed .summary{max-height:36px}
+.complete .variant-btn{padding:10px;margin-top:8px}
+@media (orientation:landscape) and (max-height:520px){
+ section.completed .prob-body{flex:0 1 26px}
+ .complete{padding:8px}.complete .final{font-size:16px;margin:3px 0}
+ .complete .variant-btn{padding:8px;font-size:15px}
+ .complete .row,.complete .row3{margin-top:7px}
+ .complete button{padding:9px}
+}
+
+.problem table{font-size:10.5px;letter-spacing:-0.02em} .problem td,.problem th{padding:3px 2px;overflow-wrap:anywhere}
+.hint{font-size:13px;color:#92400e;background:#fffbeb;border-radius:8px;padding:6px 9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.row3 button{font-size:15px;font-weight:800;padding:12px;border-radius:12px;border:0;background:#16a34a;color:#fff}
+.row3 button.alt{background:#fff;color:#14532d;border:2px solid #16a34a}
+.variant-btn{width:100%;font-size:17px;font-weight:800;padding:13px;border:0;border-radius:12px;background:#f97316;color:#fff;margin-top:10px}
+</style></head><body><div class="wrap">
+<header><h1>社会 間違いステップ式</h1><p>11月模試で間違えた23問を、1つずつ潰して解く</p><p>1問終わるごとに1円（同じ問題は1回だけ）。終わったら条件を変えた問題にも挑戦。</p></header>
+<section class="card" id="list-view"><h2>間違えた問題 一覧</h2><p class="small">上から順にやるのがおすすめ。答えると解説が出て次へ進む。</p><div class="picker">
+<button type="button" class="pick" data-open="s1">1. 問1（ウ）南アフリカの輸出<small>3点・地理・貿易</small></button>
+<button type="button" class="pick" data-open="s2">2. 問1（エ）(i) ワインづくりの広がり<small>3点・地理・歴史</small></button>
+<button type="button" class="pick" data-open="s3">3. 問1（エ）(ii) ワインとぶどうの表<small>3点・地理・資料読み取り</small></button>
+<button type="button" class="pick" data-open="s4">4. 問2（ア）原子力発電のメモ<small>3点・地理・エネルギー</small></button>
+<button type="button" class="pick" data-open="s5">5. 問2（ウ）原子力発電量の表<small>4点・地理・資料読み取り</small></button>
+<button type="button" class="pick" data-open="s6">6. 問2（オ）南鳥島<small>2点・地理・領土</small></button>
+<button type="button" class="pick" data-open="s7">7. 問3（ア）古代の年代順<small>3点・歴史・古代</small></button>
+<button type="button" class="pick" data-open="s8">8. 問3（オ）律令・地頭・キリスト教<small>4点・歴史・古代〜近世</small></button>
+<button type="button" class="pick" data-open="s9">9. 問4（ア）伊藤博文の年代順<small>3点・歴史・近代</small></button>
+<button type="button" class="pick" data-open="s10">10. 問4（ウ）加藤高明・軍出身者・日中戦争<small>3点・歴史・大正〜昭和</small></button>
+<button type="button" class="pick" data-open="s11">11. 問4（エ）55年体制<small>3点・歴史・戦後</small></button>
+<button type="button" class="pick" data-open="s12">12. 問4（オ）世界の政党の調査<small>3点・歴史・世界</small></button>
+<button type="button" class="pick" data-open="s13">13. 問5（ア）社会保障給付費の表<small>3点・公民・社会保障</small></button>
+<button type="button" class="pick" data-open="s14">14. 問5（イ）社会保障制度<small>3点・公民・社会保障</small></button>
+<button type="button" class="pick" data-open="s15">15. 問5（オ）厚生労働省<small>3点・公民・行政</small></button>
+<button type="button" class="pick" data-open="s16">16. 問6（イ）刑事裁判<small>4点・公民・裁判</small></button>
+<button type="button" class="pick" data-open="s17">17. 問6（ウ）国会の法律案<small>3点・公民・国会</small></button>
+<button type="button" class="pick" data-open="s18">18. 問6（エ）不信任決議<small>3点・公民・政治</small></button>
+<button type="button" class="pick" data-open="s19">19. 問6（オ）年代別投票率<small>3点・公民・選挙</small></button>
+<button type="button" class="pick" data-open="s20">20. 問7（ア）為替相場<small>3点・公民・経済</small></button>
+<button type="button" class="pick" data-open="s21">21. 問7（イ）世界恐慌<small>3点・歴史・世界</small></button>
+<button type="button" class="pick" data-open="s22">22. 問7（ウ）農業の表（米・中・印）<small>3点・地理・農業</small></button>
+<button type="button" class="pick" data-open="s23">23. 問7（エ）天然ガスの資料<small>3点・地理・エネルギー</small></button>
+</div><p><a href="index.html">ホームに戻る</a></p></section>
+<section class="card" id="s1" hidden data-field="地理・貿易" data-title="問1（ウ）南アフリカの輸出" data-final="4（白金族・石炭が上位のグラフ）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問1（ウ）南アフリカの輸出</h2><span class="badge must">地理・貿易</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>2022年のチリ、イタリア、南アフリカ共和国、中国のいずれかの輸出品と割合（％）である。南アフリカ共和国のグラフを選べ。<br>1．銅鉱23.1、銅21.8、無機化合物11.5、魚介類8.0、野菜・果実7.9、その他27.7<br>2．機械類41.0、衣類5.1、自動車4.5、金属製品4.3、繊維品4.1、その他41.0<br>3．機械類22.5、医薬品7.5、自動車6.5、鉄鋼4.5、衣類4.5、その他54.6<br>4．白金族13.7、石炭11.0、自動車9.1、機械類7.0、鉄鋼5.5、その他53.6</p></div></div><div class="plain">国の得意な資源・産業で見分ける</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>銅鉱と銅だけで約45％を占める1は、銅の産出で有名などの国か。</p><div class="opts"><button type="button" class="opt" data-ok="1">チリ</button><button type="button" class="opt" data-ok="0">イタリア</button><button type="button" class="opt" data-ok="0">中華人民共和国</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：南アメリカの細長い国を思い出す。</p><div class="expl-step" hidden>1はチリ。銅鉱と銅が輸出の中心です。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>機械類41.0％が最大で、衣類や繊維品も入る2はどの国か。</p><div class="opts"><button type="button" class="opt" data-ok="1">中華人民共和国</button><button type="button" class="opt" data-ok="0">チリ</button><button type="button" class="opt" data-ok="0">南アフリカ共和国</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：世界の工場と呼ばれる国。</p><div class="expl-step" hidden>2は中国。機械類が大きく、衣類・繊維品も輸出しています。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>機械類・医薬品・自動車が上位の3は、ヨーロッパのどの国か。</p><div class="opts"><button type="button" class="opt" data-ok="0">中華人民共和国</button><button type="button" class="opt" data-ok="0">南アフリカ共和国</button><button type="button" class="opt" data-ok="1">イタリア</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：残ったヨーロッパの国。</p><div class="expl-step" hidden>3はイタリア。工業製品が中心です。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>では白金族・石炭など鉱産資源が上位の4はどの国か。</p><div class="opts"><button type="button" class="opt" data-ok="1">南アフリカ共和国</button><button type="button" class="opt" data-ok="0">イタリア共和国</button><button type="button" class="opt" data-ok="0">チリ共和国</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：白金族はレアメタルの仲間。</p><div class="expl-step" hidden>4が南アフリカ共和国。白金族や石炭などの資源が目立ちます。</div></div>
+</div></section>
+<section class="card" id="s1v" hidden data-field="地理・貿易" data-title="問1（ウ）南アフリカの輸出" data-final="1（チリ）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問1（ウ）南アフリカの輸出・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>同じ1〜4のグラフで、チリのグラフはどれか。</p></div></div><div class="plain">銅が輸出の中心の国を探す</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>チリで産出量が世界有数の鉱産資源はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="1">銅</button><button type="button" class="opt" data-ok="0">鉄鉱石</button><button type="button" class="opt" data-ok="0">石油</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：アンデス山脈の鉱山。</p><div class="expl-step" hidden>チリは銅の産出で世界有数です。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>銅鉱と銅が上位2つを占めるグラフはどれか。</p><div class="opts"><button type="button" class="opt" data-ok="0">2</button><button type="button" class="opt" data-ok="0">4</button><button type="button" class="opt" data-ok="1">1</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：割合を足すと約45％。</p><div class="expl-step" hidden>1がチリです。</div></div>
+</div></section>
+<section class="card" id="s2" hidden data-field="地理・歴史" data-title="問1（エ）(i) ワインづくりの広がり" data-final="1（X：正 Y：正）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問1（エ）(i) ワインづくりの広がり</h2><span class="badge must">地理・歴史</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>資料1 ワインの歴史<br><table border='1'><tr><th>年代</th><th>できごと</th></tr><tr><td>紀元前</td><td>メソポタミアでワインがつくられるようになった。その後エジプトにも広まり、さらにギリシャやローマへ広まった。</td></tr><tr><td>16世紀</td><td>スペインが南北アメリカ大陸に伝えた。</td></tr><tr><td>17世紀</td><td>オランダが現在の南アフリカ共和国に伝えた。</td></tr><tr><td>18世紀</td><td>イギリスが現在のオーストラリアやニュージーランドに伝えた。</td></tr></table>X 資料1によると、ワインづくりは「オリエント」とよばれる地域から世界に広がっていった。<br>Y 資料1によると、世界の6つの州のうち、ワインづくりがおこなわれるようになった時期が最も遅かったのはオセアニア州と考えられる。<br>1．X：正 Y：正　2．X：正 Y：誤　3．X：誤 Y：正　4．X：誤 Y：誤</p></div></div><div class="plain">始まりの場所と、最後に伝わった州を見る</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>メソポタミアやエジプトがある、西アジアから北東アフリカ一帯を何とよぶか。</p><div class="opts"><button type="button" class="opt" data-ok="1">オリエント</button><button type="button" class="opt" data-ok="0">オセアニア</button><button type="button" class="opt" data-ok="0">イベリア</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：古代文明の発祥地。</p><div class="expl-step" hidden>メソポタミア・エジプトはオリエントとよばれる地域です。Xは正しい。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>オーストラリアやニュージーランドがある州はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="0">アフリカ州</button><button type="button" class="opt" data-ok="0">ヨーロッパ州</button><button type="button" class="opt" data-ok="1">オセアニア州</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：太平洋の島々も含む州。</p><div class="expl-step" hidden>オーストラリアなどはオセアニア州です。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>資料1でオセアニアへ伝わったのは何世紀で、順番はどうなるか。</p><div class="opts"><button type="button" class="opt" data-ok="1">18世紀で最も遅い</button><button type="button" class="opt" data-ok="0">16世紀で最も早い</button><button type="button" class="opt" data-ok="0">17世紀で真ん中</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：表の最後の行を見る。</p><div class="expl-step" hidden>18世紀で、表の中で最も遅い。Yも正しい。</div></div>
+</div></section>
+<section class="card" id="s2v" hidden data-field="地理・歴史" data-title="問1（エ）(i) ワインづくりの広がり" data-final="オランダ・17世紀（アフリカ州）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問1（エ）(i) ワインづくりの広がり・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>資料1で、アフリカ州へワインづくりが伝わった時期と伝えた国の組み合わせはどれか。</p></div></div><div class="plain">南アフリカの行を見る</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>南アフリカ共和国がある州はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="1">アフリカ州</button><button type="button" class="opt" data-ok="0">南アメリカ州</button><button type="button" class="opt" data-ok="0">アジア州</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：大陸の名前がそのまま州名。</p><div class="expl-step" hidden>南アフリカはアフリカ州です。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>資料1で南アフリカに伝えた国と世紀はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="0">スペイン・16世紀</button><button type="button" class="opt" data-ok="0">イギリス・18世紀</button><button type="button" class="opt" data-ok="1">オランダ・17世紀</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：表の3行目。</p><div class="expl-step" hidden>オランダが17世紀に伝えました。</div></div>
+</div></section>
+<section class="card" id="s3" hidden data-field="地理・資料読み取り" data-title="問1（エ）(ii) ワインとぶどうの表" data-final="2（aとc）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問1（エ）(ii) ワインとぶどうの表</h2><span class="badge must">地理・資料読み取り</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>資料2 ワイン生産量上位5か国（2022年、単位：万トン）<table border='1'><tr><th>国</th><th>ワイン</th><th>ぶどう</th></tr><tr><td>イタリア</td><td>540</td><td>844</td></tr><tr><td>フランス</td><td>461</td><td>620</td></tr><tr><td>スペイン</td><td>364</td><td>590</td></tr><tr><td>アメリカ合衆国</td><td>206</td><td>541</td></tr><tr><td>中国</td><td>182</td><td>1,538</td></tr><tr><td>世界全体</td><td>2,736</td><td>7,821</td></tr></table>メモ：ぶどう生産量上位10か国はアメリカ、チリ、アルゼンチン、フランス、スペイン、イタリア、トルコ、南アフリカ、インド、中国。資料1では紀元前にギリシャやローマへワインづくりが広まった。<br>a 資料2の5か国は、ぶどう生産量の上位10か国に含まれている。<br>b 資料2の5か国のワイン生産量の合計は、世界全体の7割以上を占めている。<br>c イタリアのワインづくりは、2,000年以上の歴史がある。<br>d 資料2の5か国では、ワイン生産量が多い国ほどぶどう生産量も多い。<br>1．aとb　2．aとc　3．aとd　4．bとc　5．bとd　6．cとd</p></div></div><div class="plain">1文ずつ、表とメモで確かめる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/5 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/5</p><p>a：イタリア・フランス・スペイン・アメリカ・中国は、メモのぶどう上位10か国に入っているか。</p><div class="opts"><button type="button" class="opt" data-ok="1">5か国とも入っている</button><button type="button" class="opt" data-ok="0">中国だけ入っていない</button><button type="button" class="opt" data-ok="0">スペインだけ入っていない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：メモの国名と照らす。</p><div class="expl-step" hidden>5か国とも上位10か国に入っています。aは正しい。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/5</p><p>b：5か国のワイン合計540+461+364+206+182はいくつか。</p><div class="opts"><button type="button" class="opt" data-ok="1">1,753万トン</button><button type="button" class="opt" data-ok="0">1,571万トン</button><button type="button" class="opt" data-ok="0">1,953万トン</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：上から順に足す。</p><div class="expl-step" hidden>合計は1,753万トンです。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/5</p><p>世界全体2,736万トンの7割は約1,915万トン。1,753はそれ以上か。</p><div class="opts"><button type="button" class="opt" data-ok="0">7割をこえている</button><button type="button" class="opt" data-ok="0">ちょうど7割である</button><button type="button" class="opt" data-ok="1">7割に届いていない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1,753と1,915を比べる。</p><div class="expl-step" hidden>7割に届いていないのでbは誤りです。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/5</p><p>c：紀元前にローマへ広まったワインづくりは、現在のイタリアで何年以上の歴史になるか。</p><div class="opts"><button type="button" class="opt" data-ok="0">約500年</button><button type="button" class="opt" data-ok="0">約1,000年</button><button type="button" class="opt" data-ok="1">2,000年以上</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：紀元前から2022年まで。</p><div class="expl-step" hidden>紀元前から続くので2,000年以上。cは正しい。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/5</p><p>d：中国はワイン最下位だが、ぶどう生産量は5か国で何位か。</p><div class="opts"><button type="button" class="opt" data-ok="1">1位である</button><button type="button" class="opt" data-ok="0">3位である</button><button type="button" class="opt" data-ok="0">5位である</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：中国のぶどう1,538を見る。</p><div class="expl-step" hidden>中国はぶどう1位なのにワインは最下位。dは誤りです。</div></div>
+</div></section>
+<section class="card" id="s3v" hidden data-field="地理・資料読み取り" data-title="問1（エ）(ii) ワインとぶどうの表" data-final="2（aとc）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問1（エ）(ii) ワインとぶどうの表・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>表：A国ワイン300・ぶどう500、B国ワイン200・ぶどう900、世界ワイン1,000（万トン）。正しい文の組み合わせはどれか。<br>a AとBのワイン合計は世界の5割である。 b ワインが多い国ほどぶどうも多い。 c BのぶどうはAより多い。<br>1．aとb　2．aとc　3．bとc</p></div></div><div class="plain">合計と順位を分けて見る</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>AとBのワイン合計300+200は、世界1,000の何割か。</p><div class="opts"><button type="button" class="opt" data-ok="1">5割</button><button type="button" class="opt" data-ok="0">3割</button><button type="button" class="opt" data-ok="0">7割</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：500÷1,000。</p><div class="expl-step" hidden>5割なのでaは正しい。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>ワインはAが多いが、ぶどうが多いのはどちらか。</p><div class="opts"><button type="button" class="opt" data-ok="0">A国</button><button type="button" class="opt" data-ok="0">同じ</button><button type="button" class="opt" data-ok="1">B国</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：500と900を比べる。</p><div class="expl-step" hidden>ぶどうはBが多く、bは誤り、cは正しい。答えは2です。</div></div>
+</div></section>
+<section class="card" id="s4" hidden data-field="地理・エネルギー" data-title="問2（ア）原子力発電のメモ" data-final="3（北海道・関東・近畿ではおこなわれていない）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（ア）原子力発電のメモ</h2><span class="badge must">地理・エネルギー</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>メモ①原子力発電はウランの核分裂の熱で蒸気をつくりタービンを回す。燃料のウランは鉱石から抽出・濃縮したもので、蒸気を冷やす大量の水が必要。<br>メモ②2024年度の日本の総発電量は8,537億kWhで、原子力は10.5％。原子力発電がおこなわれたのは6県で、発電量が多い順に福井県、佐賀県、鹿児島県、愛媛県、宮城県、島根県。各県の発電量に占める原子力の割合は福井84.2％、佐賀95.3％、鹿児島79.0％、愛媛36.7％、宮城14.2％、島根13.7％。<br>1．原子力発電は再生可能エネルギーを利用した発電方法の一つである。<br>2．2024年度、原子力による発電量は900億kWhをこえている。<br>3．2024年度、北海道地方、関東地方、近畿地方では原子力発電がおこなわれていない。<br>4．2024年度に原子力発電がおこなわれた県のうち4県は、各県の発電量に占める原子力の割合が最も高い。</p></div></div><div class="plain">選択肢を1つずつメモと照らす</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>1：ウランは使えばなくなる資源か、くり返し使える再生可能エネルギーか。</p><div class="opts"><button type="button" class="opt" data-ok="0">太陽光と同じ再生可能</button><button type="button" class="opt" data-ok="0">風力と同じ再生可能</button><button type="button" class="opt" data-ok="1">有限な資源で再生可能ではない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：鉱石から取り出す燃料。</p><div class="expl-step" hidden>ウランは有限なので1は誤りです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>2：8,537億kWhの10.5％はおよそいくつか。</p><div class="opts"><button type="button" class="opt" data-ok="1">約896億kWh</button><button type="button" class="opt" data-ok="0">約1,050億kWh</button><button type="button" class="opt" data-ok="0">約854億kWh</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：8,537×0.105を計算する。</p><div class="expl-step" hidden>約896億kWhで、900億をこえません。2は誤りです。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>3：福井・佐賀・鹿児島・愛媛・宮城・島根に、北海道・関東・近畿の県はあるか。</p><div class="opts"><button type="button" class="opt" data-ok="1">どれも含まれていない</button><button type="button" class="opt" data-ok="0">近畿の県が1つある</button><button type="button" class="opt" data-ok="0">関東の県が1つある</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：福井は中部地方（北陸）。</p><div class="expl-step" hidden>6県に北海道・関東・近畿の県はありません。3は正しい。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>4：割合が最も高い県はどこで、4県すべてが同時に最も高いことはあるか。</p><div class="opts"><button type="button" class="opt" data-ok="0">福井県で、4県とも最高</button><button type="button" class="opt" data-ok="1">佐賀県で、4県とも最高にはならない</button><button type="button" class="opt" data-ok="0">鹿児島県で、4県とも最高</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：95.3％の県を探す。</p><div class="expl-step" hidden>最高は佐賀県95.3％だけ。4は誤りです。</div></div>
+</div></section>
+<section class="card" id="s4v" hidden data-field="地理・エネルギー" data-title="問2（ア）原子力発電のメモ" data-final="2（800億kWh）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（ア）原子力発電のメモ・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>総発電量8,000億kWh、原子力10％の年について正しい文はどれか。<br>1．原子力は再生可能エネルギーである。 2．原子力の発電量は800億kWhである。 3．原子力の発電量は900億kWhをこえる。</p></div></div><div class="plain">割合の計算から確かめる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>8,000億の10％はいくつか。</p><div class="opts"><button type="button" class="opt" data-ok="0">80億kWh</button><button type="button" class="opt" data-ok="0">8,000億kWh</button><button type="button" class="opt" data-ok="1">800億kWh</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：8,000×0.1。</p><div class="expl-step" hidden>800億kWhです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>800億は900億をこえているか。</p><div class="opts"><button type="button" class="opt" data-ok="0">こえている</button><button type="button" class="opt" data-ok="0">ちょうど同じ</button><button type="button" class="opt" data-ok="1">こえていない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：数を比べる。</p><div class="expl-step" hidden>こえていないので、正しいのは2です。</div></div>
+</div></section>
+<section class="card" id="s5" hidden data-field="地理・資料読み取り" data-title="問2（ウ）原子力発電量の表" data-final="7（X：誤 Y：誤 Z：正）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（ウ）原子力発電量の表</h2><span class="badge must">地理・資料読み取り</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>資料3 日本の総発電量と原子力による発電量（単位：百万kWh）<table border='1'><tr><th>年</th><th>総発電量</th><th>原子力</th></tr><tr><td>1970</td><td>359,539</td><td>4,581</td></tr><tr><td>1975</td><td>475,794</td><td>25,125</td></tr><tr><td>1980</td><td>577,521</td><td>82,591</td></tr><tr><td>1985</td><td>671,952</td><td>159,578</td></tr><tr><td>1990</td><td>857,272</td><td>202,272</td></tr><tr><td>1995</td><td>989,880</td><td>291,254</td></tr><tr><td>2000</td><td>1,091,500</td><td>322,050</td></tr><tr><td>2005</td><td>1,157,926</td><td>304,755</td></tr><tr><td>2010</td><td>1,156,888</td><td>288,230</td></tr><tr><td>2015</td><td>1,024,185</td><td>9,437</td></tr><tr><td>2020</td><td>948,979</td><td>37,011</td></tr></table>年表：1970年敦賀原子力発電所1号機が運転開始し福井県で原子力発電が始まった。1995年福井県の原子力発電所で冷却材のナトリウムが漏れる事故。2011年福島第一原子力発電所で重大事故。<br>X 資料3の年のうち、総発電量が最も多い年は、原子力による発電量も最も多い。<br>Y 資料3の年のうち、福井県で原子力発電がおこなわれるようになった年は、総発電量に占める原子力の割合が最も低い。<br>Z 資料3の1975年以降の年のうち、5年前に比べて原子力の発電量が最も増加した年に、福井県敦賀市の原子力発電所で事故が発生した。<br>1．X正Y正Z正 2．X正Y正Z誤 3．X正Y誤Z正 4．X正Y誤Z誤 5．X誤Y正Z正 6．X誤Y正Z誤 7．X誤Y誤Z正 8．X誤Y誤Z誤</p></div></div><div class="plain">最大の年・割合・増加量を別々に見る</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/5 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/5</p><p>X：総発電量が最も多い年と、原子力が最も多い年はそれぞれいつか。</p><div class="opts"><button type="button" class="opt" data-ok="1">総量2005年・原子力2000年</button><button type="button" class="opt" data-ok="0">総量も原子力も2005年</button><button type="button" class="opt" data-ok="0">総量も原子力も2000年</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：各列の最大を探す。</p><div class="expl-step" hidden>総量は2005年、原子力は2000年で違う。Xは誤りです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/5</p><p>Y：福井で始まった1970年の割合4,581÷359,539は約何％か。</p><div class="opts"><button type="button" class="opt" data-ok="1">約1.3％</button><button type="button" class="opt" data-ok="0">約12.7％</button><button type="button" class="opt" data-ok="0">約0.13％</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：4,581は359,539の約100分の1。</p><div class="expl-step" hidden>約1.3％です。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/5</p><p>2015年の割合9,437÷1,024,185は約0.9％。1970年は最も低いか。</p><div class="opts"><button type="button" class="opt" data-ok="0">1970年が最も低い</button><button type="button" class="opt" data-ok="0">同じ割合である</button><button type="button" class="opt" data-ok="1">2015年の方が低い</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1.3％と0.9％を比べる。</p><div class="expl-step" hidden>2015年の方が低いのでYは誤りです。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/5</p><p>Z：原子力の5年間の増加が最も大きいのは、1990→1995年の約8.9万など、どの期間か。</p><div class="opts"><button type="button" class="opt" data-ok="0">1980年までの期間</button><button type="button" class="opt" data-ok="0">2000年までの期間</button><button type="button" class="opt" data-ok="1">1995年までの期間</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：差が大きい所を探す。</p><div class="expl-step" hidden>1990年202,272→1995年291,254の増加約88,982が最大です。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/5</p><p>1995年に福井県の原子力発電所で起きたことは何か。</p><div class="opts"><button type="button" class="opt" data-ok="1">ナトリウム漏れ事故</button><button type="button" class="opt" data-ok="0">重大な爆発事故</button><button type="button" class="opt" data-ok="0">運転の開始</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：年表の1995年を見る。</p><div class="expl-step" hidden>ナトリウム漏れ事故がありました。Zは正しい。</div></div>
+</div></section>
+<section class="card" id="s5v" hidden data-field="地理・資料読み取り" data-title="問2（ウ）原子力発電量の表" data-final="3（X：誤 Y：正）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（ウ）原子力発電量の表・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>表：2000年 総量1,000・原子力300、2005年 総量1,200・原子力240、2010年 総量1,100・原子力110。X 総量が最も多い年は原子力も最も多い。Y 原子力の割合が最も低いのは2010年である。X・Yの正誤はどれか。<br>1．X正Y正 2．X正Y誤 3．X誤Y正 4．X誤Y誤</p></div></div><div class="plain">最大の年と割合を分ける</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>総量が最も多い2005年の原子力240は、最大か。</p><div class="opts"><button type="button" class="opt" data-ok="0">3年の中で最大である</button><button type="button" class="opt" data-ok="1">2000年の300より少ない</button><button type="button" class="opt" data-ok="0">2010年の110と同じである</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：原子力の列を見る。</p><div class="expl-step" hidden>最大は2000年なのでXは誤りです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>2010年の割合110÷1,100は何％か。</p><div class="opts"><button type="button" class="opt" data-ok="0">1％</button><button type="button" class="opt" data-ok="0">20％</button><button type="button" class="opt" data-ok="1">10％</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：110は1,100の10分の1。</p><div class="expl-step" hidden>10％で3年の中で最も低く、Yは正しい。答えは3です。</div></div>
+</div></section>
+<section class="card" id="s6" hidden data-field="地理・領土" data-title="問2（オ）南鳥島" data-final="2（あ：東 い：排他的経済水域）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（オ）南鳥島</h2><span class="badge must">地理・領土</span></div><p class="points">2点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>南鳥島は、日本の領土の［あ］の端に位置する島である。周囲6kmほどの小さな島だが、周辺1,000km以内に他の陸地がないため、この島があることだけでおよそ43万km²におよぶ［い］が日本のものとなる。<br>1．あ：東 い：領海　2．あ：東 い：排他的経済水域　3．あ：南 い：領海　4．あ：南 い：排他的経済水域</p></div></div><div class="plain">島の位置と、海の広さの名前を分ける</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>南鳥島は日本の領土のどの端にあるか。</p><div class="opts"><button type="button" class="opt" data-ok="0">西の端</button><button type="button" class="opt" data-ok="1">東の端</button><button type="button" class="opt" data-ok="0">北の端</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：名前の「南」に引っ張られない。</p><div class="expl-step" hidden>南鳥島は東の端（最東端）です。最南端は沖ノ鳥島です。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>領海は沿岸から何海里までか。</p><div class="opts"><button type="button" class="opt" data-ok="1">12海里</button><button type="button" class="opt" data-ok="0">50海里</button><button type="button" class="opt" data-ok="0">200海里</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：領海と排他的経済水域の数字。</p><div class="expl-step" hidden>領海は12海里までです。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>沿岸から200海里まで、魚や資源を取る権利が認められる海域は何か。</p><div class="opts"><button type="button" class="opt" data-ok="0">領海とよばれる水域</button><button type="button" class="opt" data-ok="0">公海とよばれる水域</button><button type="button" class="opt" data-ok="1">排他的経済水域</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：43万km²という広さに注目。</p><div class="expl-step" hidden>広い海域は排他的経済水域です。</div></div>
+</div></section>
+<section class="card" id="s6v" hidden data-field="地理・領土" data-title="問2（オ）南鳥島" data-final="1（あ：南 い：排他的経済水域）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（オ）南鳥島・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>沖ノ鳥島は日本の領土の［あ］の端にあり、周辺に広い［い］をもたらす。組み合わせはどれか。<br>1．あ：南 い：排他的経済水域 2．あ：東 い：領海 3．あ：北 い：排他的経済水域</p></div></div><div class="plain">南鳥島と沖ノ鳥島を区別する</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>沖ノ鳥島は日本の最南端か、最東端か。</p><div class="opts"><button type="button" class="opt" data-ok="0">最東端</button><button type="button" class="opt" data-ok="0">最北端</button><button type="button" class="opt" data-ok="1">最南端</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：南鳥島は最東端だった。</p><div class="expl-step" hidden>沖ノ鳥島は最南端です。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>200海里までの資源の権利がある海域は何か。</p><div class="opts"><button type="button" class="opt" data-ok="1">排他的経済水域</button><button type="button" class="opt" data-ok="0">領海とよばれる水域</button><button type="button" class="opt" data-ok="0">内水とよばれる水域</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：広さの名前。</p><div class="expl-step" hidden>排他的経済水域で、答えは1です。</div></div>
+</div></section>
+<section class="card" id="s7" hidden data-field="歴史・古代" data-title="問3（ア）古代の年代順" data-final="3（II→I→III）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ア）古代の年代順</h2><span class="badge must">歴史・古代</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>古代の地方に関するできごとI〜IIIを年代の古い順に並べよ。<br>I 桓武天皇から征夷大将軍に任命された坂上田村麻呂が、東北地方の蝦夷を平定した。<br>II 聖武天皇の命令により、国ごとに国分寺と国分尼寺が建てられた。<br>III 北関東で、平将門が周辺の武士団を率いて大きな反乱をおこした。<br>1．I→II→III 2．I→III→II 3．II→I→III 4．II→III→I 5．III→I→II 6．III→II→I</p></div></div><div class="plain">天皇と時代（奈良・平安前期・平安中期）で並べる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>聖武天皇と国分寺は、どの時代のできごとか。</p><div class="opts"><button type="button" class="opt" data-ok="1">奈良時代</button><button type="button" class="opt" data-ok="0">平安時代</button><button type="button" class="opt" data-ok="0">鎌倉時代</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：大仏をつくった天皇。</p><div class="expl-step" hidden>聖武天皇は奈良時代（8世紀前半）です。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>桓武天皇と坂上田村麻呂は、奈良時代と比べてどの時期か。</p><div class="opts"><button type="button" class="opt" data-ok="0">奈良時代より前の飛鳥時代</button><button type="button" class="opt" data-ok="1">奈良時代の直後・平安時代のはじめ</button><button type="button" class="opt" data-ok="0">平安時代の後の鎌倉時代</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：平安京に都を移した天皇。</p><div class="expl-step" hidden>桓武天皇は平安時代のはじめ（8世紀末）です。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>平将門の反乱は、坂上田村麻呂と比べてどの時期か。</p><div class="opts"><button type="button" class="opt" data-ok="0">田村麻呂より前の奈良時代</button><button type="button" class="opt" data-ok="0">田村麻呂と同じ平安初期</button><button type="button" class="opt" data-ok="1">田村麻呂より後の平安時代中期</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：武士が力をつけてきた頃。</p><div class="expl-step" hidden>平将門は10世紀前半で、最も新しい。順はII→I→IIIです。</div></div>
+</div></section>
+<section class="card" id="s7v" hidden data-field="歴史・古代" data-title="問3（ア）古代の年代順" data-final="2（II→III→I）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ア）古代の年代順・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>できごとを古い順に並べよ。I 平安京に都が移された。 II 大化の改新がおこなわれた。 III 平城京に都が移された。<br>1．I→II→III 2．II→III→I 3．III→II→I</p></div></div><div class="plain">都の移り変わりで並べる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>最も古いのはどれか。</p><div class="opts"><button type="button" class="opt" data-ok="0">平安京への遷都</button><button type="button" class="opt" data-ok="1">大化の改新</button><button type="button" class="opt" data-ok="0">平城京への遷都</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：645年のできごと。</p><div class="expl-step" hidden>大化の改新が最も古いです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>平城京と平安京ではどちらが先か。</p><div class="opts"><button type="button" class="opt" data-ok="0">平安京</button><button type="button" class="opt" data-ok="0">同じ年</button><button type="button" class="opt" data-ok="1">平城京</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：奈良の都が先。</p><div class="expl-step" hidden>平城京→平安京で、答えは2です。</div></div>
+</div></section>
+<section class="card" id="s8" hidden data-field="歴史・古代〜近世" data-title="問3（オ）律令・地頭・キリスト教" data-final="3（X：正 Y：誤 Z：正）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（オ）律令・地頭・キリスト教</h2><span class="badge must">歴史・古代〜近世</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>レポート：線ア「律令国家」のしくみが定まると全国を国に分け中央から国司を派遣。線イ「鎌倉時代」に幕府は国ごとに守護を置いた。線ウ「豊臣秀吉が全国を統一した」。<br>カード1 成人男性には、収穫量の約3％にあたる稲を納める税のほか、地方ごとの特産物を納める税、労役の代わりに布を納める税や、兵役も課せられた。<br>カード2 承久の乱の後、幕府は上皇に味方した貴族や西国の武士の土地を取りあげ、東国の御家人をそれらの土地の地頭に任命したが、農民を乱暴に支配する者もいた。<br>カード3 島原と天草では、重い年貢とキリスト教の信者への厳しい弾圧に抵抗して、人びとが一揆をおこした。幕府は大軍を送って一揆をしずめた。<br>X カード1中の「地方ごとの特産物を納める税」は調であり、カード1の内容は線アのもとでの人びとの負担を示している。<br>Y カード2中の「承久の乱」は線イの時代の戦乱で、カード2中の「地頭」には男性だけが任命された。<br>Z カード3中の「キリスト教」は線ウの前に日本に伝わった宗教で、カード3のできごとをきっかけにポルトガル船の来航が禁止された。<br>1．X正Y正Z正 2．X正Y正Z誤 3．X正Y誤Z正 4．X正Y誤Z誤 5．X誤Y正Z正 6．X誤Y正Z誤 7．X誤Y誤Z正 8．X誤Y誤Z誤</p></div></div><div class="plain">カードごとに時代と用語を確かめる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/5 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/5</p><p>X：租・調・庸のうち、地方の特産物を納める税はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="0">租</button><button type="button" class="opt" data-ok="0">庸</button><button type="button" class="opt" data-ok="1">調</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：稲は租、布は庸。</p><div class="expl-step" hidden>特産物は調です。律令国家の負担なのでXは正しい。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/5</p><p>Y：承久の乱は、鎌倉時代のできごとか。</p><div class="opts"><button type="button" class="opt" data-ok="1">鎌倉時代である</button><button type="button" class="opt" data-ok="0">平安時代である</button><button type="button" class="opt" data-ok="0">室町時代である</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：幕府と後鳥羽上皇の戦い。</p><div class="expl-step" hidden>承久の乱は鎌倉時代です。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/5</p><p>地頭に任命されたのは男性だけだったか。</p><div class="opts"><button type="button" class="opt" data-ok="0">男性だけだった</button><button type="button" class="opt" data-ok="1">女性の地頭もいた</button><button type="button" class="opt" data-ok="0">貴族だけだった</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：女性の御家人の例を思い出す。</p><div class="expl-step" hidden>女性が地頭になることもありました。Yは誤りです。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/5</p><p>Z：キリスト教が伝わった1549年は、秀吉の全国統一（1590年）と比べてどうか。</p><div class="opts"><button type="button" class="opt" data-ok="0">統一の後</button><button type="button" class="opt" data-ok="0">統一と同じ年</button><button type="button" class="opt" data-ok="1">統一の前</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：ザビエル来日は戦国時代。</p><div class="expl-step" hidden>キリスト教は統一の前に伝わりました。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/5</p><p>島原・天草一揆の後、来航が禁止されたのはどの国の船か。</p><div class="opts"><button type="button" class="opt" data-ok="0">オランダ船</button><button type="button" class="opt" data-ok="1">ポルトガル船</button><button type="button" class="opt" data-ok="0">イギリス船</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：キリスト教を広めた国。</p><div class="expl-step" hidden>ポルトガル船が禁止されました。Zは正しい。</div></div>
+</div></section>
+<section class="card" id="s8v" hidden data-field="歴史・古代〜近世" data-title="問3（オ）律令・地頭・キリスト教" data-final="1（X：正 Y：正 Z：正）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（オ）律令・地頭・キリスト教・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>X 労役の代わりに布を納める税は庸である。 Y 承久の乱で幕府側が勝ち、朝廷を監視する六波羅探題が置かれた。 Z 島原・天草一揆は江戸時代のできごとである。X〜Zの正誤はどれか。<br>1．X正Y正Z正 2．X正Y誤Z正 3．X誤Y正Z正</p></div></div><div class="plain">用語と時代を確かめる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>布を納める税の名前はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="0">租</button><button type="button" class="opt" data-ok="0">調</button><button type="button" class="opt" data-ok="1">庸</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：特産物は調だった。</p><div class="expl-step" hidden>布は庸で、Xは正しいです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>承久の乱の後に置かれた朝廷監視の役所はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="1">六波羅探題</button><button type="button" class="opt" data-ok="0">国ごとの守護</button><button type="button" class="opt" data-ok="0">国ごとの国司</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：京都に置かれた。</p><div class="expl-step" hidden>六波羅探題で、Yは正しいです。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>島原・天草一揆はどの時代か。</p><div class="opts"><button type="button" class="opt" data-ok="1">江戸時代</button><button type="button" class="opt" data-ok="0">鎌倉時代</button><button type="button" class="opt" data-ok="0">平安時代</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：鎖国が完成する頃。</p><div class="expl-step" hidden>江戸時代でZも正しく、答えは1です。</div></div>
+</div></section>
+<section class="card" id="s9" hidden data-field="歴史・近代" data-title="問4（ア）伊藤博文の年代順" data-final="6（III→II→I）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ア）伊藤博文の年代順</h2><span class="badge must">歴史・近代</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>伊藤博文に関するできごとI〜IIIを年代の古い順に並べよ。<br>I 日本側の全権の一人として、下関条約の調印をおこなった。<br>II 内閣制度が創設されると、初代の内閣総理大臣となった。<br>III 岩倉具視を全権大使とする使節団に同行し、欧米を訪問した。<br>1．I→II→III 2．I→III→II 3．II→I→III 4．II→III→I 5．III→I→II 6．III→II→I</p></div></div><div class="plain">明治のはじめ・中ごろ・日清戦争で並べる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>岩倉使節団が欧米を訪問したのは、明治のどの時期か。</p><div class="opts"><button type="button" class="opt" data-ok="1">明治のはじめ</button><button type="button" class="opt" data-ok="0">日清戦争の直後</button><button type="button" class="opt" data-ok="0">大正時代</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：条約改正の交渉が目的。</p><div class="expl-step" hidden>岩倉使節団は1871年、明治のはじめです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>内閣制度ができ伊藤博文が初代総理大臣になったのはいつ頃か。</p><div class="opts"><button type="button" class="opt" data-ok="0">1871年</button><button type="button" class="opt" data-ok="0">1895年</button><button type="button" class="opt" data-ok="1">1885年</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：大日本帝国憲法の前。</p><div class="expl-step" hidden>1885年で、岩倉使節団の後です。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>下関条約は、どの戦争の講和条約か。</p><div class="opts"><button type="button" class="opt" data-ok="0">日露戦争</button><button type="button" class="opt" data-ok="0">西南戦争</button><button type="button" class="opt" data-ok="1">日清戦争</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1895年の条約。</p><div class="expl-step" hidden>日清戦争の講和で1895年、最も新しい。順はIII→II→Iです。</div></div>
+</div></section>
+<section class="card" id="s9v" hidden data-field="歴史・近代" data-title="問4（ア）伊藤博文の年代順" data-final="2（II→I→III）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ア）伊藤博文の年代順・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>できごとを古い順に並べよ。I 西南戦争がおこった。 II 岩倉使節団が欧米を訪問した。 III 大日本帝国憲法が発布された。<br>1．I→II→III 2．II→I→III 3．III→I→II</p></div></div><div class="plain">明治の年代で並べる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>最も古いのはどれか。</p><div class="opts"><button type="button" class="opt" data-ok="0">西南戦争</button><button type="button" class="opt" data-ok="0">大日本帝国憲法</button><button type="button" class="opt" data-ok="1">岩倉使節団</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1871年のできごと。</p><div class="expl-step" hidden>岩倉使節団が最も古いです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>西南戦争（1877年）と憲法発布（1889年）ではどちらが先か。</p><div class="opts"><button type="button" class="opt" data-ok="1">西南戦争</button><button type="button" class="opt" data-ok="0">憲法発布</button><button type="button" class="opt" data-ok="0">同じ年</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：年を比べる。</p><div class="expl-step" hidden>西南戦争が先で、答えは2です。</div></div>
+</div></section>
+<section class="card" id="s10" hidden data-field="歴史・大正〜昭和" data-title="問4（ウ）加藤高明・軍出身者・日中戦争" data-final="5（あ：加藤高明 い：軍の出身者 う：日中戦争）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ウ）加藤高明・軍出身者・日中戦争</h2><span class="badge must">歴史・大正〜昭和</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>レポート：大正時代の後半に政党を軽視する内閣が成立すると、政党勢力は護憲運動をおこし、憲政会の［あ］を首相とする連立内閣が成立した。以後しばらく政党内閣が続いた。五・一五事件によって政党内閣が倒れると、［い］が首相となることが多くなった。さらに、［う］が始まった3年後には、すべての政党が解散させられ、大政翼賛会に合流した。<br>1．あ桂太郎 い軍の出身者 う日中戦争　2．あ桂太郎 い軍の出身者 う太平洋戦争　3．あ桂太郎 い皇族や華族 う日中戦争　4．あ桂太郎 い皇族や華族 う太平洋戦争　5．あ加藤高明 い軍の出身者 う日中戦争　6．あ加藤高明 い軍の出身者 う太平洋戦争　7．あ加藤高明 い皇族や華族 う日中戦争　8．あ加藤高明 い皇族や華族 う太平洋戦争</p></div></div><div class="plain">空欄ごとに時代の人物・できごとを当てる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>あ：1924年の護憲運動の後、憲政会の党首として首相になったのは誰か。</p><div class="opts"><button type="button" class="opt" data-ok="0">桂太郎</button><button type="button" class="opt" data-ok="0">原敬</button><button type="button" class="opt" data-ok="1">加藤高明</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：護憲三派内閣の首相。</p><div class="expl-step" hidden>加藤高明です。桂太郎はそれより前の首相です。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>い：五・一五事件（1932年）で政党内閣が倒れた後、首相に多くなったのはどんな人か。</p><div class="opts"><button type="button" class="opt" data-ok="0">政党の党首</button><button type="button" class="opt" data-ok="0">皇族や華族</button><button type="button" class="opt" data-ok="1">軍の出身者</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：軍部の力が強くなった。</p><div class="expl-step" hidden>軍の出身者が首相となることが多くなりました。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>う：大政翼賛会ができた1940年の3年前に始まった戦争はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="1">日中戦争</button><button type="button" class="opt" data-ok="0">太平洋戦争</button><button type="button" class="opt" data-ok="0">日露戦争</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1940−3＝1937年。</p><div class="expl-step" hidden>1937年に始まった日中戦争です。</div></div>
+</div></section>
+<section class="card" id="s10v" hidden data-field="歴史・大正〜昭和" data-title="問4（ウ）加藤高明・軍出身者・日中戦争" data-final="1（あ：原敬 い：犬養毅）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ウ）加藤高明・軍出身者・日中戦争・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>空欄に入る組み合わせはどれか。1918年に本格的な政党内閣をつくった首相は［あ］である。1932年の五・一五事件で暗殺された首相は［い］である。<br>1．あ原敬 い犬養毅 2．あ加藤高明 い犬養毅 3．あ原敬 い浜口雄幸</p></div></div><div class="plain">大正・昭和の首相を区別する</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>1918年に本格的な政党内閣をつくったのは誰か。</p><div class="opts"><button type="button" class="opt" data-ok="1">原敬</button><button type="button" class="opt" data-ok="0">桂太郎</button><button type="button" class="opt" data-ok="0">伊藤博文</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：平民宰相と呼ばれた。</p><div class="expl-step" hidden>原敬です。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>五・一五事件で暗殺された首相は誰か。</p><div class="opts"><button type="button" class="opt" data-ok="0">浜口雄幸</button><button type="button" class="opt" data-ok="0">加藤高明</button><button type="button" class="opt" data-ok="1">犬養毅</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：政党内閣の最後の首相。</p><div class="expl-step" hidden>犬養毅で、答えは1です。</div></div>
+</div></section>
+<section class="card" id="s11" hidden data-field="歴史・戦後" data-title="問4（エ）55年体制" data-final="3（X：誤 Y：正）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（エ）55年体制</h2><span class="badge must">歴史・戦後</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>レポート：第二次世界大戦後に初めておこなわれた衆議院議員総選挙では、日本自由党が最も多くの議席を獲得し、吉田茂を首相とする内閣が成立した。1955年には自由民主党（自民党）が結成され、以後、長期にわたって政権を取り続けた。この体制を「55年体制」という。1993年の総選挙の結果、55年体制が終わった。<br>X 「55年体制」が続いていた時期の与党は日本自由党で、単独で政権を握っていた。<br>Y 1993年の衆議院議員総選挙の結果、細川護煕を首相とする連立内閣が成立した。<br>1．X正Y正 2．X正Y誤 3．X誤Y正 4．X誤Y誤</p></div></div><div class="plain">与党の名前が変わったことに注意する</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>X：1955年に結成され、以後政権を取り続けた政党はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="0">日本自由党</button><button type="button" class="opt" data-ok="1">自由民主党</button><button type="button" class="opt" data-ok="0">日本社会党</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：レポートの1955年の文。</p><div class="expl-step" hidden>自由民主党（自民党）です。日本自由党は戦後すぐの政党です。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>55年体制の与党は日本自由党だったというXはどうか。</p><div class="opts"><button type="button" class="opt" data-ok="1">誤りである</button><button type="button" class="opt" data-ok="0">正しい</button><button type="button" class="opt" data-ok="0">どちらともいえない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：名前を取り違えている。</p><div class="expl-step" hidden>与党は自民党なのでXは誤りです。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>Y：1993年に55年体制が終わった後、首相になったのは誰か。</p><div class="opts"><button type="button" class="opt" data-ok="0">吉田茂</button><button type="button" class="opt" data-ok="1">細川護煕</button><button type="button" class="opt" data-ok="0">鳩山由紀夫</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：非自民の連立内閣。</p><div class="expl-step" hidden>細川護煕首相の連立内閣が成立しました。Yは正しい。</div></div>
+</div></section>
+<section class="card" id="s11v" hidden data-field="歴史・戦後" data-title="問4（エ）55年体制" data-final="1（X：正 Y：正）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（エ）55年体制・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>X 55年体制の時期、野党第一党として自民党と対立したのは日本社会党である。 Y 2009年の総選挙で民主党が勝利し、鳩山由紀夫を首相とする内閣が成立した。X・Yの正誤はどれか。<br>1．X正Y正 2．X正Y誤 3．X誤Y正</p></div></div><div class="plain">戦後の政党を確かめる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>55年体制で自民党と対立した野党第一党はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="1">日本社会党</button><button type="button" class="opt" data-ok="0">日本自由党</button><button type="button" class="opt" data-ok="0">公明党</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：保革対立と呼ばれた。</p><div class="expl-step" hidden>日本社会党で、Xは正しいです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>2009年に政権交代を果たした政党と首相はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="0">自民党・細川護煕</button><button type="button" class="opt" data-ok="1">民主党・鳩山由紀夫</button><button type="button" class="opt" data-ok="0">社会党・吉田茂</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：2009年のできごと。</p><div class="expl-step" hidden>民主党・鳩山由紀夫で、Yも正しく答えは1です。</div></div>
+</div></section>
+<section class="card" id="s12" hidden data-field="歴史・世界" data-title="問4（オ）世界の政党の調査" data-final="4（中華人民共和国の成立の影響を調査する）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（オ）世界の政党の調査</h2><span class="badge must">歴史・世界</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>「近代以降の世界における、政党に関わるできごとにはどのようなものがあるのだろうか」という疑問について調査する。内容として最も適するものを選べ。<br>1．第一次世界大戦後にフランスでファシスト党が独裁体制を確立したことに着目して、首相となったムッソリーニが進めた政策について調査する。<br>2．第一次世界大戦後に中国で孫文が結成した国民党に着目して、孫文の死後に国民党を率いた毛沢東がおこなったことについて調査する。<br>3．ソ連が共産党の一党独裁体制であったことに着目して、書記長のスターリンが世界恐慌への対策として強行したブロック経済について調査する。<br>4．第二次世界大戦後に中国で共産党が中華人民共和国を建国したことに着目して、中華人民共和国の成立が東アジアの情勢に与えた影響について調査する。</p></div></div><div class="plain">国・人物・政策の取り違えを1つずつ潰す</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>1：ムッソリーニとファシスト党は、どの国のできごとか。</p><div class="opts"><button type="button" class="opt" data-ok="1">イタリア</button><button type="button" class="opt" data-ok="0">フランス</button><button type="button" class="opt" data-ok="0">ドイツ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：ローマ進軍で政権を取った。</p><div class="expl-step" hidden>イタリアのできごとなので1は誤りです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>2：孫文の死後に国民党を率いたのは誰か。</p><div class="opts"><button type="button" class="opt" data-ok="0">毛沢東</button><button type="button" class="opt" data-ok="1">蔣介石</button><button type="button" class="opt" data-ok="0">周恩来</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：毛沢東は共産党の指導者。</p><div class="expl-step" hidden>国民党を率いたのは蔣介石です。2は誤りです。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>3：ブロック経済を進めたのは、ソ連のスターリンか。</p><div class="opts"><button type="button" class="opt" data-ok="0">ソ連のスターリンが進めた</button><button type="button" class="opt" data-ok="0">日本とドイツだけが進めた</button><button type="button" class="opt" data-ok="1">イギリスやフランスなどが進めた</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：植民地と結びついた経済圏。</p><div class="expl-step" hidden>ブロック経済はイギリス・フランスなど。スターリンは五か年計画です。3は誤りです。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>4：1949年に中華人民共和国を建国した政党はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="0">国民党</button><button type="button" class="opt" data-ok="1">共産党</button><button type="button" class="opt" data-ok="0">ファシスト党</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：毛沢東が指導した政党。</p><div class="expl-step" hidden>共産党が建国しました。4が正しい内容です。</div></div>
+</div></section>
+<section class="card" id="s12v" hidden data-field="歴史・世界" data-title="問4（オ）世界の政党の調査" data-final="1"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（オ）世界の政党の調査・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>調査内容として正しいものを選べ。<br>1．ドイツでヒトラーが率いたナチ党が独裁体制を確立したことについて調査する。 2．イタリアでムッソリーニが率いた共産党が独裁体制を確立したことについて調査する。 3．ソ連でレーニンが率いたファシスト党が独裁体制を確立したことについて調査する。</p></div></div><div class="plain">国と政党の組み合わせを見る</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>ヒトラーが率いた政党はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="1">ナチ党</button><button type="button" class="opt" data-ok="0">共産党</button><button type="button" class="opt" data-ok="0">国民党</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：ドイツの政党。</p><div class="expl-step" hidden>ナチ党です。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>ムッソリーニの政党はファシスト党、レーニンの政党は共産党。このことから正しい文はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="1">1</button><button type="button" class="opt" data-ok="0">2</button><button type="button" class="opt" data-ok="0">3</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：取り違えを潰す。</p><div class="expl-step" hidden>正しいのは1です。</div></div>
+</div></section>
+<section class="card" id="s13" hidden data-field="公民・社会保障" data-title="問5（ア）社会保障給付費の表" data-final="3（aとd）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（ア）社会保障給付費の表</h2><span class="badge must">公民・社会保障</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>表 日本の社会保障給付費（金額の単位：十億円）<table border='1'><tr><th>年度</th><th>1990</th><th>2000</th><th>2010</th><th>2020</th></tr><tr><td>医療</td><td>18,625</td><td>26,606</td><td>33,645</td><td>42,719</td></tr><tr><td>年金</td><td>23,777</td><td>40,537</td><td>52,229</td><td>55,634</td></tr><tr><td>福祉その他</td><td>5,021</td><td>11,265</td><td>19,492</td><td>33,862</td></tr><tr><td>社会保障給付費計</td><td>47,424</td><td>78,408</td><td>105,366</td><td>132,215</td></tr><tr><td>GDP</td><td>447,370</td><td>482,617</td><td>510,720</td><td>529,621</td></tr></table>a 医療、年金、福祉その他のうち、1990年度から2020年度にかけての給付費の増加率が最も大きいのは福祉その他である。<br>b 社会保障給付費の合計は、2010年度から2020年度にかけての増加額が、1990→2000年度及び2000→2010年度の増加額よりも多い。<br>c 表中のすべての年度で、年金は社会保障給付費計の5割以上を占めている。<br>d 表中の年度において、GDPに占める社会保障給付費の割合は上昇し続けている。<br>1．aとb 2．aとc 3．aとd 4．bとc 5．bとd 6．cとd</p></div></div><div class="plain">増加率・増加額・割合を混同しない</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>a：福祉その他5,021→33,862は約何倍か。医療・年金は約2.3倍である。</p><div class="opts"><button type="button" class="opt" data-ok="0">約2.0倍</button><button type="button" class="opt" data-ok="0">約4.0倍</button><button type="button" class="opt" data-ok="1">約6.7倍</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：33,862÷5,021を概算する。</p><div class="expl-step" hidden>約6.7倍で最も大きい。aは正しい。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>b：合計の増加額は1990→2000年が30,984、2000→2010年が26,958、2010→2020年が26,849。最も多いのはどれか。</p><div class="opts"><button type="button" class="opt" data-ok="0">2010→2020年</button><button type="button" class="opt" data-ok="1">1990→2000年</button><button type="button" class="opt" data-ok="0">2000→2010年</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：3つの増加額を比べる。</p><div class="expl-step" hidden>最も多いのは1990→2000年。bは誤りです。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>c：2020年の年金55,634は、合計132,215の半分66,107と比べてどうか。</p><div class="opts"><button type="button" class="opt" data-ok="0">半分より多い</button><button type="button" class="opt" data-ok="0">ちょうど半分</button><button type="button" class="opt" data-ok="1">半分より少ない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：半分と比べるだけでよい。</p><div class="expl-step" hidden>半分より少ないので、すべての年度で5割以上とはいえません。cは誤りです。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>d：給付費÷GDPは1990年約10.6％、2000年約16.2％、2010年約20.6％、2020年約25.0％。どう変化しているか。</p><div class="opts"><button type="button" class="opt" data-ok="0">下がり続けている</button><button type="button" class="opt" data-ok="1">上がり続けている</button><button type="button" class="opt" data-ok="0">変わっていない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：割合の並びを見る。</p><div class="expl-step" hidden>上昇し続けています。dは正しい。</div></div>
+</div></section>
+<section class="card" id="s13v" hidden data-field="公民・社会保障" data-title="問5（ア）社会保障給付費の表" data-final="2（aとc）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（ア）社会保障給付費の表・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>表：2000年 医療100・年金150・福祉50・合計300・GDP3,000、2020年 医療200・年金300・福祉200・合計700・GDP3,500（単位は同じ）。正しい文の組み合わせはどれか。<br>a 増加率が最も大きいのは福祉である。 b 2020年の年金は合計の5割以上である。 c GDPに占める合計の割合は上がった。<br>1．aとb 2．aとc 3．bとc</p></div></div><div class="plain">倍率と割合を分ける</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>福祉50→200は何倍か。医療・年金は2倍である。</p><div class="opts"><button type="button" class="opt" data-ok="0">2倍</button><button type="button" class="opt" data-ok="0">3倍</button><button type="button" class="opt" data-ok="1">4倍</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：200÷50。</p><div class="expl-step" hidden>4倍で最も大きく、aは正しいです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>2020年の年金300は合計700の半分350と比べてどうか。</p><div class="opts"><button type="button" class="opt" data-ok="0">半分より多い</button><button type="button" class="opt" data-ok="1">半分より少ない</button><button type="button" class="opt" data-ok="0">ちょうど半分</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：半分と比べる。</p><div class="expl-step" hidden>半分より少なく、bは誤りです。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>合計÷GDPは2000年10％、2020年20％。どう変化したか。</p><div class="opts"><button type="button" class="opt" data-ok="1">上がった</button><button type="button" class="opt" data-ok="0">下がった</button><button type="button" class="opt" data-ok="0">同じ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：700÷3,500＝20％。</p><div class="expl-step" hidden>上がったのでcは正しく、答えは2です。</div></div>
+</div></section>
+<section class="card" id="s14" hidden data-field="公民・社会保障" data-title="問5（イ）社会保障制度" data-final="2（窓口では医療費の一部を支払う）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（イ）社会保障制度</h2><span class="badge must">公民・社会保障</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>日本の社会保障制度について述べた文として最も適するものを選べ。<br>1．介護保険制度への加入は任意であり、義務づけられていない。<br>2．国の医療保険に加入していれば、原則として病院にかかったときに窓口で支払うのは、実際にかかった医療費の一部で済む。<br>3．公害対策や感染症の予防などをおこなうことは、社会保障制度の柱の一つである公的扶助の取り組みにあたる。<br>4．社会保障制度の財源は税金のみであるため、景気が悪化すると不足する傾向にある。</p></div></div><div class="plain">4つの柱と財源を思い出す</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>1：介護保険は、40歳以上の人が加入を義務づけられているか。</p><div class="opts"><button type="button" class="opt" data-ok="0">任意加入である</button><button type="button" class="opt" data-ok="1">義務づけられている</button><button type="button" class="opt" data-ok="0">加入できない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：社会保険の一つ。</p><div class="expl-step" hidden>介護保険は義務加入です。1は誤りです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>2：医療保険に入っていると、窓口で払う医療費はどうなるか。</p><div class="opts"><button type="button" class="opt" data-ok="0">全額を払う</button><button type="button" class="opt" data-ok="0">まったく払わない</button><button type="button" class="opt" data-ok="1">一部だけ払う</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：残りは保険から支払われる。</p><div class="expl-step" hidden>一部負担で済みます。2は正しい。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>3：公害対策や感染症予防は、社会保障のどの柱か。</p><div class="opts"><button type="button" class="opt" data-ok="0">公的扶助</button><button type="button" class="opt" data-ok="0">社会福祉</button><button type="button" class="opt" data-ok="1">公衆衛生</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：公的扶助は生活保護など。</p><div class="expl-step" hidden>公衆衛生にあたります。3は誤りです。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>4：社会保障の財源は税金だけか。</p><div class="opts"><button type="button" class="opt" data-ok="0">税金だけである</button><button type="button" class="opt" data-ok="0">保険料だけである</button><button type="button" class="opt" data-ok="1">保険料と税金などである</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：年金や医療の保険料を思い出す。</p><div class="expl-step" hidden>保険料も財源です。4は誤りです。</div></div>
+</div></section>
+<section class="card" id="s14v" hidden data-field="公民・社会保障" data-title="問5（イ）社会保障制度" data-final="1（生活保護は公的扶助）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（イ）社会保障制度・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>社会保障について正しい文を選べ。<br>1．生活保護は公的扶助にあたる。 2．年金保険への加入は任意である。 3．公衆衛生は生活に困った人へお金を給付する制度である。</p></div></div><div class="plain">柱の名前と中身を合わせる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>生活に困った人を助ける生活保護は、どの柱か。</p><div class="opts"><button type="button" class="opt" data-ok="0">公衆衛生</button><button type="button" class="opt" data-ok="1">公的扶助</button><button type="button" class="opt" data-ok="0">社会保険</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：最低限の生活を保障する。</p><div class="expl-step" hidden>公的扶助で、1は正しいです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>国民年金への加入は義務か、任意か。</p><div class="opts"><button type="button" class="opt" data-ok="1">義務である</button><button type="button" class="opt" data-ok="0">任意である</button><button type="button" class="opt" data-ok="0">加入できない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：20歳から加入する。</p><div class="expl-step" hidden>義務加入なので2は誤り、答えは1です。</div></div>
+</div></section>
+<section class="card" id="s15" hidden data-field="公民・行政" data-title="問5（オ）厚生労働省" data-final="4（う：厚生労働省 え：内閣総理大臣）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（オ）厚生労働省</h2><span class="badge must">公民・行政</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>社会保障制度は［う］が管轄しており、その長である大臣は［え］によって任命される。<br>1．う：総務省 え：天皇　2．う：総務省 え：内閣総理大臣　3．う：厚生労働省 え：天皇　4．う：厚生労働省 え：内閣総理大臣</p></div></div><div class="plain">担当の省と、大臣を任命する人を分ける</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>う：年金・医療・労働などを担当する省はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="0">総務省</button><button type="button" class="opt" data-ok="1">厚生労働省</button><button type="button" class="opt" data-ok="0">経済産業省</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：名前の中に「厚生」と「労働」。</p><div class="expl-step" hidden>厚生労働省が社会保障を管轄しています。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>え：各大臣を任命するのは誰か。</p><div class="opts"><button type="button" class="opt" data-ok="0">天皇陛下</button><button type="button" class="opt" data-ok="0">日本の国会</button><button type="button" class="opt" data-ok="1">内閣総理大臣</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：内閣をつくる人。</p><div class="expl-step" hidden>大臣は内閣総理大臣が任命します。天皇は認証をおこないます。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>天皇が大臣の任命についておこなうのは何か。</p><div class="opts"><button type="button" class="opt" data-ok="0">任命そのもの</button><button type="button" class="opt" data-ok="1">認証</button><button type="button" class="opt" data-ok="0">罷免</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：任命と認証を分ける。</p><div class="expl-step" hidden>天皇は認証をおこないます。任命するのは内閣総理大臣です。</div></div>
+</div></section>
+<section class="card" id="s15v" hidden data-field="公民・行政" data-title="問5（オ）厚生労働省" data-final="1（う：文部科学省 え：内閣総理大臣）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（オ）厚生労働省・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>教育を管轄する［う］の長である大臣は、［え］によって任命される。<br>1．う：文部科学省 え：内閣総理大臣 2．う：文部科学省 え：天皇 3．う：総務省 え：内閣総理大臣</p></div></div><div class="plain">担当の省と任命する人を分ける</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>教育を担当する省はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="0">総務省</button><button type="button" class="opt" data-ok="0">厚生労働省</button><button type="button" class="opt" data-ok="1">文部科学省</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：学校教育の担当。</p><div class="expl-step" hidden>文部科学省です。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>大臣を任命するのは誰か。</p><div class="opts"><button type="button" class="opt" data-ok="0">天皇陛下</button><button type="button" class="opt" data-ok="1">内閣総理大臣</button><button type="button" class="opt" data-ok="0">最高裁判所</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：内閣をつくる人。</p><div class="expl-step" hidden>内閣総理大臣で、答えは1です。</div></div>
+</div></section>
+<section class="card" id="s16" hidden data-field="公民・裁判" data-title="問6（イ）刑事裁判" data-final="3（X：正 Y：誤 Z：正）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（イ）刑事裁判</h2><span class="badge must">公民・裁判</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>刑事裁判で、間違った判決を防ぐための取り決めについて述べた文X〜Zの正誤を選べ。<br>X 被告人は第一審の判決に不服があれば上級の裁判所に控訴し、さらに不服があれば上告できる。<br>Y 一部の裁判員の判断が判決に大きな影響を与えることがあるため、殺人などの重大事件は裁判員裁判の対象から除かれている。<br>Z 被告人は判決が確定するまでは無罪とみなされ、公平な裁判を受ける権利が保障されている。<br>1．X正Y正Z正 2．X正Y正Z誤 3．X正Y誤Z正 4．X正Y誤Z誤 5．X誤Y正Z正 6．X誤Y正Z誤 7．X誤Y誤Z正 8．X誤Y誤Z誤</p></div></div><div class="plain">三審制・裁判員・推定無罪を1つずつ見る</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>X：第一審に不服なとき、上級の裁判所へ訴えることを何というか。</p><div class="opts"><button type="button" class="opt" data-ok="1">控訴</button><button type="button" class="opt" data-ok="0">上告</button><button type="button" class="opt" data-ok="0">起訴</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：さらに上へ行くのが上告。</p><div class="expl-step" hidden>控訴し、さらに上告できます。Xは正しい。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>Y：裁判員裁判の対象になるのは、どんな事件か。</p><div class="opts"><button type="button" class="opt" data-ok="0">軽い事件だけ</button><button type="button" class="opt" data-ok="1">殺人などの重大事件</button><button type="button" class="opt" data-ok="0">民事事件</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：国民が参加する裁判。</p><div class="expl-step" hidden>重大事件が対象です。除かれているというYは誤りです。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>Z：判決が確定するまで、被告人はどうみなされるか。</p><div class="opts"><button type="button" class="opt" data-ok="0">有罪とみなされる</button><button type="button" class="opt" data-ok="0">どちらでもない</button><button type="button" class="opt" data-ok="1">無罪とみなされる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：推定無罪の原則。</p><div class="expl-step" hidden>無罪とみなされます。Zは正しい。</div></div>
+</div></section>
+<section class="card" id="s16v" hidden data-field="公民・裁判" data-title="問6（イ）刑事裁判" data-final="2（X：正 Y：誤 Z：正）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（イ）刑事裁判・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>X 民事裁判でも、判決に不服があれば控訴・上告できる。 Y 裁判員裁判は民事裁判でおこなわれる。 Z 被告人の権利を守るため、弁護人をつけることができる。X〜Zの正誤はどれか。<br>1．X正Y正Z正 2．X正Y誤Z正 3．X誤Y誤Z正</p></div></div><div class="plain">裁判の種類を区別する</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>民事裁判でも三審制はあるか。</p><div class="opts"><button type="button" class="opt" data-ok="1">ある</button><button type="button" class="opt" data-ok="0">ない</button><button type="button" class="opt" data-ok="0">刑事だけにある</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：上級の裁判所へ訴えられる。</p><div class="expl-step" hidden>民事でも控訴・上告でき、Xは正しいです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>裁判員裁判がおこなわれるのは、刑事と民事のどちらか。</p><div class="opts"><button type="button" class="opt" data-ok="1">刑事裁判</button><button type="button" class="opt" data-ok="0">民事裁判</button><button type="button" class="opt" data-ok="0">どちらも</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：重大な犯罪の裁判。</p><div class="expl-step" hidden>刑事裁判なのでYは誤りです。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>被告人は弁護人をつけることができるか。</p><div class="opts"><button type="button" class="opt" data-ok="0">できない</button><button type="button" class="opt" data-ok="0">検察官だけがつく</button><button type="button" class="opt" data-ok="1">できる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：権利が保障されている。</p><div class="expl-step" hidden>できるのでZは正しく、答えは2です。</div></div>
+</div></section>
+<section class="card" id="s17" hidden data-field="公民・国会" data-title="問6（ウ）国会の法律案" data-final="3（bとc）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（ウ）国会の法律案</h2><span class="badge must">公民・国会</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>国会の法律案の議決について述べた文a〜dのうち正しいものの組み合わせを選べ。<br>a 国会に提出された法律案は、必ず衆議院が先に審議をおこなう。<br>b 法律案は本会議で議決される前に、国会議員で構成される委員会で審査される。<br>c 法律案は、衆議院、参議院ともに、出席議員の過半数の賛成によって可決される。<br>d 法律案について、衆議院が参議院と異なった議決をし、両院協議会を開いても一致しないときは、衆議院の議決が国会の議決となる。<br>1．aとc 2．aとd 3．bとc 4．bとd</p></div></div><div class="plain">衆議院の優越がどこまであるかを見る</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>a：衆議院が必ず先に審議するのは、予算案や条約など。法律案はどうか。</p><div class="opts"><button type="button" class="opt" data-ok="0">必ず衆議院が先</button><button type="button" class="opt" data-ok="0">必ず参議院が先</button><button type="button" class="opt" data-ok="1">どちらが先でもよい</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：法律案には先議の決まりがない。</p><div class="expl-step" hidden>法律案はどちらが先でもよい。aは誤りです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>b：法律案は本会議の前に、どこで審査されるか。</p><div class="opts"><button type="button" class="opt" data-ok="1">委員会</button><button type="button" class="opt" data-ok="0">内閣</button><button type="button" class="opt" data-ok="0">最高裁判所</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：専門ごとに分かれた会議。</p><div class="expl-step" hidden>委員会で審査されます。bは正しい。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>c：法律案の可決に必要な賛成は、両院とも何か。</p><div class="opts"><button type="button" class="opt" data-ok="1">出席議員の過半数</button><button type="button" class="opt" data-ok="0">出席議員の3分の2</button><button type="button" class="opt" data-ok="0">全議員の過半数</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：通常の議決の決まり。</p><div class="expl-step" hidden>出席議員の過半数です。cは正しい。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>d：両院で議決が異なり一致しないとき、衆議院の議決がそのまま国会の議決になるか。</p><div class="opts"><button type="button" class="opt" data-ok="0">自動的に国会の議決になる</button><button type="button" class="opt" data-ok="1">出席議員の3分の2以上の再可決が必要</button><button type="button" class="opt" data-ok="0">参議院の議決が国会の議決になる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：衆議院の優越の条件。</p><div class="expl-step" hidden>3分の2以上の再可決が必要です。dは誤りです。</div></div>
+</div></section>
+<section class="card" id="s17v" hidden data-field="公民・国会" data-title="問6（ウ）国会の法律案" data-final="2（aとc）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（ウ）国会の法律案・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>正しい文の組み合わせを選べ。<br>a 予算案は衆議院が先に審議する。 b 法律案は参議院だけで可決できる。 c 内閣総理大臣の指名で両院が一致しないときは衆議院の議決が優先する。<br>1．aとb 2．aとc 3．bとc</p></div></div><div class="plain">衆議院の優越を確かめる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>予算案の先議は、どちらの議院か。</p><div class="opts"><button type="button" class="opt" data-ok="0">参議院</button><button type="button" class="opt" data-ok="0">どちらでもよい</button><button type="button" class="opt" data-ok="1">衆議院</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：衆議院の優越の一つ。</p><div class="expl-step" hidden>衆議院が先で、aは正しいです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>法律の成立には、原則として何が必要か。</p><div class="opts"><button type="button" class="opt" data-ok="0">衆議院の可決だけ</button><button type="button" class="opt" data-ok="0">参議院の可決だけ</button><button type="button" class="opt" data-ok="1">両議院の可決</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：二院制の決まり。</p><div class="expl-step" hidden>両議院の可決が必要で、bは誤りです。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>首相指名で両院が一致しないとき、優先するのはどちらか。</p><div class="opts"><button type="button" class="opt" data-ok="1">衆議院</button><button type="button" class="opt" data-ok="0">参議院</button><button type="button" class="opt" data-ok="0">内閣</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：衆議院の優越。</p><div class="expl-step" hidden>衆議院が優先し、cは正しく答えは2です。</div></div>
+</div></section>
+<section class="card" id="s18" hidden data-field="公民・政治" data-title="問6（エ）不信任決議" data-final="4（X：誤 Y：誤）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（エ）不信任決議</h2><span class="badge must">公民・政治</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>国会や地方議会が、内閣や首長に対してできる決議について述べた文X、Yの正誤を選べ。<br>X 日本では議院内閣制が採用されており、内閣は国会の信任のもとで成立しているので、衆議院または参議院は内閣の不信任決議をすることができる。<br>Y 県知事は県民による直接選挙で選出されているため、県議会が県知事に対して不信任を決議することはできない。<br>1．X正Y正 2．X正Y誤 3．X誤Y正 4．X誤Y誤</p></div></div><div class="plain">不信任できる議会はどこかを見る</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>X：内閣不信任決議ができるのは、衆議院と参議院のどちらか。</p><div class="opts"><button type="button" class="opt" data-ok="0">両方ともできる</button><button type="button" class="opt" data-ok="1">衆議院だけできる</button><button type="button" class="opt" data-ok="0">参議院だけできる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：解散と結びついた決議。</p><div class="expl-step" hidden>不信任決議は衆議院だけです。Xは誤りです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>参議院が内閣に対してできる、似た決議は何か。</p><div class="opts"><button type="button" class="opt" data-ok="0">不信任決議</button><button type="button" class="opt" data-ok="0">弾劾決議</button><button type="button" class="opt" data-ok="1">問責決議</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：法的な効果は不信任と違う。</p><div class="expl-step" hidden>参議院は問責決議をします。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>Y：県議会は県知事に対して不信任を決議できるか。</p><div class="opts"><button type="button" class="opt" data-ok="1">できる</button><button type="button" class="opt" data-ok="0">できない</button><button type="button" class="opt" data-ok="0">国会だけできる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：地方でも議会が首長をチェックする。</p><div class="expl-step" hidden>県議会も不信任決議ができます。Yは誤りです。</div></div>
+</div></section>
+<section class="card" id="s18v" hidden data-field="公民・政治" data-title="問6（エ）不信任決議" data-final="2（X：正 Y：誤）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（エ）不信任決議・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>X 衆議院で内閣不信任決議が可決されると、内閣は総辞職するか衆議院を解散しなければならない。 Y 市議会は市長に対して不信任を決議できない。X・Yの正誤はどれか。<br>1．X正Y正 2．X正Y誤 3．X誤Y誤</p></div></div><div class="plain">不信任の効果を確かめる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>不信任決議が可決された内閣は、どうしなければならないか。</p><div class="opts"><button type="button" class="opt" data-ok="1">総辞職か解散をする</button><button type="button" class="opt" data-ok="0">何もしなくてよい</button><button type="button" class="opt" data-ok="0">参議院を解散する</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：憲法の決まり。</p><div class="expl-step" hidden>総辞職か衆議院解散で、Xは正しいです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>市議会は市長に不信任を決議できるか。</p><div class="opts"><button type="button" class="opt" data-ok="1">できる</button><button type="button" class="opt" data-ok="0">できない</button><button type="button" class="opt" data-ok="0">知事だけできる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：地方議会のチェック。</p><div class="expl-step" hidden>できるのでYは誤り、答えは2です。</div></div>
+</div></section>
+<section class="card" id="s19" hidden data-field="公民・選挙" data-title="問6（オ）年代別投票率" data-final="4（う：40 え：公正な世論が形成されにくくなる）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（オ）年代別投票率</h2><span class="badge must">公民・選挙</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>表2 最近3回の衆議院議員総選挙における年代別投票率（単位：％）<table border='1'><tr><th>年</th><th>10歳代</th><th>20歳代</th><th>30歳代</th><th>40歳代</th><th>50歳代</th><th>60歳代</th><th>70歳代以上</th><th>全体</th></tr><tr><td>2021年</td><td>43.23</td><td>36.50</td><td>47.13</td><td>55.56</td><td>62.96</td><td>71.38</td><td>61.90</td><td>55.93</td></tr><tr><td>2024年</td><td>39.43</td><td>34.62</td><td>45.66</td><td>52.66</td><td>59.16</td><td>68.02</td><td>60.42</td><td>53.85</td></tr><tr><td>2026年</td><td>43.45</td><td>39.01</td><td>50.89</td><td>56.16</td><td>61.90</td><td>70.24</td><td>59.33</td><td>56.26</td></tr></table>最近3回の選挙では、全体の投票率はいずれも50％台で、3回とも10歳代から［う］歳代までの投票率が、全体の投票率より低くなっています。投票率の低さから考えられる政治に対する無関心は、［え］という点で、民主政治にとって大きな問題になります。<br>1．う30 え死票が多くなる　2．う30 え公正な世論が形成されにくくなる　3．う40 え死票が多くなる　4．う40 え公正な世論が形成されにくくなる　5．う50 え死票が多くなる　6．う50 え公正な世論が形成されにくくなる</p></div></div><div class="plain">全体と各年代を、3回とも比べる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>う：40歳代は2021年55.56（全体55.93）、2024年52.66（全体53.85）、2026年56.16（全体56.26）。全体と比べてどうか。</p><div class="opts"><button type="button" class="opt" data-ok="0">3回とも全体より高い</button><button type="button" class="opt" data-ok="0">年によって違う</button><button type="button" class="opt" data-ok="1">3回とも全体より低い</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：わずかな差も見逃さない。</p><div class="expl-step" hidden>40歳代は3回とも全体よりわずかに低いです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>50歳代は3回とも全体より高いか、低いか。</p><div class="opts"><button type="button" class="opt" data-ok="1">全体より高い</button><button type="button" class="opt" data-ok="0">全体より低い</button><button type="button" class="opt" data-ok="0">全体と同じ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：62.96、59.16、61.90を見る。</p><div class="expl-step" hidden>50歳代は全体より高いので、うは40です。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>え：政治への無関心が民主政治で問題になるのは、なぜか。</p><div class="opts"><button type="button" class="opt" data-ok="1">公正な世論が形成されにくくなるから</button><button type="button" class="opt" data-ok="0">選挙で死票が多くなるから</button><button type="button" class="opt" data-ok="0">国会議員の数が減ってしまうから</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：死票は選挙制度の問題。</p><div class="expl-step" hidden>無関心だと公正な世論が形成されにくくなります。</div></div>
+</div></section>
+<section class="card" id="s19v" hidden data-field="公民・選挙" data-title="問6（オ）年代別投票率" data-final="2（20歳代まで）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（オ）年代別投票率・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>表：全体60％、10歳代40％、20歳代45％、30歳代65％、40歳代70％。全体より投票率が低いのは10歳代から［う］歳代までである。うに入る数はどれか。<br>1．10 2．20 3．30</p></div></div><div class="plain">全体と各年代を比べる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>30歳代65％は全体60％と比べてどうか。</p><div class="opts"><button type="button" class="opt" data-ok="1">全体より高い</button><button type="button" class="opt" data-ok="0">全体より低い</button><button type="button" class="opt" data-ok="0">同じ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：数を比べる。</p><div class="expl-step" hidden>30歳代は全体より高いです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>全体より低い年代はどこまでか。</p><div class="opts"><button type="button" class="opt" data-ok="0">10歳代まで</button><button type="button" class="opt" data-ok="0">30歳代まで</button><button type="button" class="opt" data-ok="1">20歳代まで</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：40％と45％が60％未満。</p><div class="expl-step" hidden>20歳代までで、答えは2です。</div></div>
+</div></section>
+<section class="card" id="s20" hidden data-field="公民・経済" data-title="問7（ア）為替相場" data-final="2（X：正 Y：誤）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（ア）為替相場</h2><span class="badge must">公民・経済</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>アメリカのドルと日本円の為替相場について述べた文X、Yの正誤を選べ。<br>X 「1ドル＝100円」から「1ドル＝90円」になった場合、日本からアメリカに輸出した品物の価格が上がることになる。<br>Y 日本の企業がアメリカから商品を輸入する場合、円高ドル安のときより円安ドル高のときのほうが一般に有利である。<br>1．X正Y正 2．X正Y誤 3．X誤Y正 4．X誤Y誤</p></div></div><div class="plain">円高・円安で、輸出と輸入のどちらが得か</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>X：1ドル＝100円から90円になるのは、円高か円安か。</p><div class="opts"><button type="button" class="opt" data-ok="0">円安ドル高</button><button type="button" class="opt" data-ok="1">円高ドル安</button><button type="button" class="opt" data-ok="0">変わらない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1ドルを買うのに必要な円が減った。</p><div class="expl-step" hidden>円の価値が上がった円高です。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>円高になると、日本の輸出品のアメリカでの価格はどうなるか。</p><div class="opts"><button type="button" class="opt" data-ok="1">上がる</button><button type="button" class="opt" data-ok="0">下がる</button><button type="button" class="opt" data-ok="0">変わらない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：同じ円の値段でもドルでは高くなる。</p><div class="expl-step" hidden>輸出品の価格は上がります。Xは正しい。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>Y：輸入する企業にとって有利なのは、円高と円安のどちらか。</p><div class="opts"><button type="button" class="opt" data-ok="0">円安ドル高</button><button type="button" class="opt" data-ok="1">円高ドル安</button><button type="button" class="opt" data-ok="0">どちらも同じ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：少ない円でドルが買える方。</p><div class="expl-step" hidden>円高の方が輸入に有利です。Yは誤りです。</div></div>
+</div></section>
+<section class="card" id="s20v" hidden data-field="公民・経済" data-title="問7（ア）為替相場" data-final="2（X：正 Y：誤）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（ア）為替相場・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>「1ドル＝150円」から「1ドル＝160円」になった。X 日本の輸出品はアメリカで安くなり、売れやすくなる。 Y 日本の輸入品は安くなる。X・Yの正誤はどれか。<br>1．X正Y正 2．X正Y誤 3．X誤Y正</p></div></div><div class="plain">円安のときを考える</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>1ドル＝150円から160円になるのは円高か円安か。</p><div class="opts"><button type="button" class="opt" data-ok="0">円高</button><button type="button" class="opt" data-ok="0">変わらない</button><button type="button" class="opt" data-ok="1">円安</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1ドルに必要な円が増えた。</p><div class="expl-step" hidden>円安です。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>円安で輸出品と輸入品はどうなるか。</p><div class="opts"><button type="button" class="opt" data-ok="0">輸出は不利・輸入は有利</button><button type="button" class="opt" data-ok="1">輸出は有利・輸入は不利</button><button type="button" class="opt" data-ok="0">どちらも有利</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：ドルでの価格を考える。</p><div class="expl-step" hidden>輸出は有利、輸入は不利。X正Y誤で答えは2です。</div></div>
+</div></section>
+<section class="card" id="s21" hidden data-field="歴史・世界" data-title="問7（イ）世界恐慌" data-final="7（あ：貸して い：ローズベルト う：ダム建設などの公共事業をおこす）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（イ）世界恐慌</h2><span class="badge must">歴史・世界</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>ニューヨーク株式市場での株価暴落によって、アメリカは深刻な不景気となった。また、アメリカは多くの国に資金を［あ］いたため、不景気の影響が世界中に広まった。1933年にアメリカ大統領となった［い］は、ニューディール政策を進め、失業者を助けるために［う］などした。<br>1．あ借りて いウィルソン うダム建設などの公共事業をおこす　2．あ借りて いウィルソン う計画経済をとり入れ、農業の集団化を強行する　3．あ借りて いローズベルト うダム建設などの公共事業をおこす　4．あ借りて いローズベルト う計画経済をとり入れ、農業の集団化を強行する　5．あ貸して いウィルソン うダム建設などの公共事業をおこす　6．あ貸して いウィルソン う計画経済をとり入れ、農業の集団化を強行する　7．あ貸して いローズベルト うダム建設などの公共事業をおこす　8．あ貸して いローズベルト う計画経済をとり入れ、農業の集団化を強行する</p></div></div><div class="plain">空欄ごとに国と人物を当てる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>あ：世界恐慌の前、アメリカは多くの国に資金を貸していたか、借りていたか。</p><div class="opts"><button type="button" class="opt" data-ok="1">貸していた</button><button type="button" class="opt" data-ok="0">借りていた</button><button type="button" class="opt" data-ok="0">関わっていなかった</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：お金を引きあげたことで広がった。</p><div class="expl-step" hidden>貸していた資金を引きあげ、不景気が広がりました。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>い：1933年に大統領となりニューディール政策を進めたのは誰か。</p><div class="opts"><button type="button" class="opt" data-ok="0">ウィルソン</button><button type="button" class="opt" data-ok="1">ローズベルト</button><button type="button" class="opt" data-ok="0">リンカン</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：世界恐慌への対策。</p><div class="expl-step" hidden>ローズベルト大統領です。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>う：ニューディール政策で失業者を助けるためにおこなったことはどれか。</p><div class="opts"><button type="button" class="opt" data-ok="1">ダム建設などの公共事業</button><button type="button" class="opt" data-ok="0">農業の集団化の強行</button><button type="button" class="opt" data-ok="0">計画経済の導入</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：仕事をつくる政策。</p><div class="expl-step" hidden>公共事業をおこしました。集団化はソ連の政策です。</div></div>
+</div></section>
+<section class="card" id="s21v" hidden data-field="歴史・世界" data-title="問7（イ）世界恐慌" data-final="1（あ：スターリン い：ヒトラー）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（イ）世界恐慌・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>空欄に入る組み合わせはどれか。世界恐慌の後、ソ連では［あ］が五か年計画を進め、ドイツでは［い］が率いるナチ党が政権を取った。<br>1．あスターリン いヒトラー 2．あローズベルト いヒトラー 3．あスターリン いムッソリーニ</p></div></div><div class="plain">国の指導者を区別する</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>ソ連で五か年計画を進めた指導者は誰か。</p><div class="opts"><button type="button" class="opt" data-ok="0">ローズベルト</button><button type="button" class="opt" data-ok="1">スターリン</button><button type="button" class="opt" data-ok="0">ウィルソン</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：計画経済の国。</p><div class="expl-step" hidden>スターリンです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>ドイツでナチ党を率いたのは誰か。</p><div class="opts"><button type="button" class="opt" data-ok="1">ヒトラー</button><button type="button" class="opt" data-ok="0">ムッソリーニ</button><button type="button" class="opt" data-ok="0">蔣介石</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：ドイツの独裁者。</p><div class="expl-step" hidden>ヒトラーで、答えは1です。</div></div>
+</div></section>
+<section class="card" id="s22" hidden data-field="地理・農業" data-title="問7（ウ）農業の表（米・中・印）" data-final="5（アメリカ合衆国：C 中国：A）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（ウ）農業の表（米・中・印）</h2><span class="badge must">地理・農業</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>表は2023年の農業従事者数と農業従事者一人あたりの農地面積、GDPに対する農業生産の割合を示しており、A〜Cはアメリカ合衆国、インド、中国のいずれかである。アメリカ合衆国と中国を示しているものの組み合わせを選べ。<table border='1'><tr><th>国</th><th>農業従事者数（万人）</th><th>一人あたり農地面積（ha）</th><th>GDPに対する農業生産の割合（％）</th></tr><tr><td>A</td><td>16,631</td><td>3.1</td><td>6.9</td></tr><tr><td>B</td><td>24,559</td><td>0.7</td><td>16.2</td></tr><tr><td>C</td><td>266</td><td>158.6</td><td>1.0</td></tr></table>1．アメリカA 中国B　2．アメリカA 中国C　3．アメリカB 中国A　4．アメリカB 中国C　5．アメリカC 中国A　6．アメリカC 中国B</p></div></div><div class="plain">一人あたりの農地の広さが決め手</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>一人あたり農地面積158.6haと圧倒的に広く、従事者が少ないCはどの国か。</p><div class="opts"><button type="button" class="opt" data-ok="0">インド共和国</button><button type="button" class="opt" data-ok="0">中華人民共和国</button><button type="button" class="opt" data-ok="1">アメリカ合衆国</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：大規模な機械化農業。</p><div class="expl-step" hidden>Cはアメリカ合衆国です。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>従事者が最も多く24,559万人、一人あたり0.7haと最も狭いBはどの国か。</p><div class="opts"><button type="button" class="opt" data-ok="1">インド共和国</button><button type="button" class="opt" data-ok="0">アメリカ合衆国</button><button type="button" class="opt" data-ok="0">中華人民共和国</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：人口が多く農業の割合も高い。</p><div class="expl-step" hidden>Bはインドです。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>残ったAはどの国か。</p><div class="opts"><button type="button" class="opt" data-ok="0">アメリカ合衆国</button><button type="button" class="opt" data-ok="0">インド共和国</button><button type="button" class="opt" data-ok="1">中華人民共和国</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：消去法で決める。</p><div class="expl-step" hidden>Aは中国です。組み合わせはアメリカC・中国Aです。</div></div>
+</div></section>
+<section class="card" id="s22v" hidden data-field="地理・農業" data-title="問7（ウ）農業の表（米・中・印）" data-final="1（アメリカ：X 中国：Y）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（ウ）農業の表（米・中・印）・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>表：X 従事者300万人・一人あたり120ha・農業割合1％、Y 従事者15,000万人・一人あたり2ha・農業割合8％、Z 従事者25,000万人・一人あたり0.5ha・農業割合15％。X〜Zはアメリカ・中国・インドのいずれかである。アメリカと中国の組み合わせはどれか。<br>1．アメリカX 中国Y 2．アメリカY 中国X 3．アメリカX 中国Z</p></div></div><div class="plain">一人あたりの農地で見分ける</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>一人あたり農地が最も広いXはどの国か。</p><div class="opts"><button type="button" class="opt" data-ok="0">中華人民共和国</button><button type="button" class="opt" data-ok="0">インド共和国</button><button type="button" class="opt" data-ok="1">アメリカ合衆国</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：大規模農業の国。</p><div class="expl-step" hidden>Xはアメリカです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>従事者が最も多く一人あたりが最も狭いZはインド。残ったYはどの国か。</p><div class="opts"><button type="button" class="opt" data-ok="1">中華人民共和国</button><button type="button" class="opt" data-ok="0">アメリカ合衆国</button><button type="button" class="opt" data-ok="0">インド共和国</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：消去法。</p><div class="expl-step" hidden>Yは中国で、答えは1です。</div></div>
+</div></section>
+<section class="card" id="s23" hidden data-field="地理・エネルギー" data-title="問7（エ）天然ガスの資料" data-final="3（aとd）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（エ）天然ガスの資料</h2><span class="badge must">地理・エネルギー</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>資料1 天然ガスはパイプラインでの輸送と、液体（液化天然ガス）にして運ぶ方法がある。アメリカは陸続きのカナダなどへパイプラインで輸出している。日本は自給率が非常に低くほぼすべてを輸入しているが、島国であるため液化天然ガスを輸入している。<br>資料2 天然ガスの産出量上位4か国（2024年、億m³）：アメリカ10,330、ロシア6,299、イラン2,629、中国2,484<br>資料3 天然ガスの消費量上位4か国（2024年、億m³）：アメリカ9,022、ロシア4,770、中国4,344、イラン2,454<br>資料4 液化天然ガスの輸入量上位4か国（2024年、億m³）<table border='1'><tr><th>国</th><th>輸入量</th><th>アメリカから</th><th>カタールから</th><th>オーストラリアから</th><th>ロシアから</th></tr><tr><td>中国</td><td>1,052</td><td>58</td><td>252</td><td>358</td><td>114</td></tr><tr><td>日本</td><td>890</td><td>86</td><td>39</td><td>342</td><td>77</td></tr><tr><td>韓国</td><td>636</td><td>78</td><td>122</td><td>156</td><td>29</td></tr><tr><td>インド</td><td>379</td><td>73</td><td>153</td><td>2</td><td>0</td></tr></table>資料5 液化天然ガスの輸出量上位4か国（2024年、億m³）：アメリカ1,152、カタール1,069、オーストラリア1,068、ロシア443<br>a 天然ガスの産出量上位4か国のうち、産出量に対する消費量の割合が最も低いのはロシアである。<br>b 中国の天然ガスの消費量は産出量を上回っていて、不足する量のほぼすべてを、輸入した液化天然ガスによってまかなっている。<br>c 液化天然ガスの輸入量上位4か国はすべて、液化天然ガスの輸出量上位4か国のうちロシアからの輸入量が最も少ない。<br>d 液化天然ガスの輸入量上位4か国がオーストラリアから輸入した量の合計は、オーストラリアの輸出量の約8割にあたる。<br>1．aとb 2．aとc 3．aとd 4．bとc 5．bとd 6．cとd</p></div></div><div class="plain">割合・不足量・合計を1文ずつ計算する</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/5 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/5</p><p>a：消費量÷産出量はアメリカ約87％、ロシア約76％、イラン約93％、中国は100％超。最も低いのはどこか。</p><div class="opts"><button type="button" class="opt" data-ok="0">アメリカ</button><button type="button" class="opt" data-ok="0">イラン</button><button type="button" class="opt" data-ok="1">ロシア</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：4,770÷6,299を概算する。</p><div class="expl-step" hidden>ロシアが最も低く、aは正しい。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/5</p><p>b：中国の不足量は消費4,344−産出2,484＝1,860億m³。液化天然ガスの輸入1,052は不足量のほぼすべてか。</p><div class="opts"><button type="button" class="opt" data-ok="0">ほぼすべてである</button><button type="button" class="opt" data-ok="0">不足量をこえている</button><button type="button" class="opt" data-ok="1">約半分ほどである</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1,052と1,860を比べる。</p><div class="expl-step" hidden>約半分ほどで、残りはパイプラインなど。bは誤りです。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/5</p><p>c：中国はアメリカから58、ロシアから114を輸入している。ロシアからが最も少ないか。</p><div class="opts"><button type="button" class="opt" data-ok="1">アメリカからの方が少ない</button><button type="button" class="opt" data-ok="0">ロシアからが最も少ない</button><button type="button" class="opt" data-ok="0">どちらも同じ量である</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：中国の行を見る。</p><div class="expl-step" hidden>アメリカからの方が少ないので、すべてとはいえません。cは誤りです。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/5</p><p>d：オーストラリアからの輸入合計358+342+156+2はいくつか。</p><div class="opts"><button type="button" class="opt" data-ok="0">758億m³</button><button type="button" class="opt" data-ok="1">858億m³</button><button type="button" class="opt" data-ok="0">958億m³</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：4か国分を足す。</p><div class="expl-step" hidden>合計858億m³です。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/5</p><p>858はオーストラリアの輸出量1,068のおよそ何割か。</p><div class="opts"><button type="button" class="opt" data-ok="0">約5割</button><button type="button" class="opt" data-ok="0">約10割</button><button type="button" class="opt" data-ok="1">約8割</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：858÷1,068を概算する。</p><div class="expl-step" hidden>約8割です。dは正しい。</div></div>
+</div></section>
+<section class="card" id="s23v" hidden data-field="地理・エネルギー" data-title="問7（エ）天然ガスの資料" data-final="1（aとb）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問7（エ）天然ガスの資料・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>資料：P国 産出1,000・消費600、Q国 産出500・消費450（億m³）。R国は液化天然ガスを合計200輸入し、うちS国から160輸入した。S国の輸出量は200である。正しい文の組み合わせはどれか。<br>a 産出量に対する消費量の割合はP国がQ国より低い。 b R国がS国から輸入した量は、S国の輸出量の約8割である。 c Q国の消費量は産出量を上回っている。<br>1．aとb 2．aとc 3．bとc</p></div></div><div class="plain">割合を計算して比べる</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>P国の割合600÷1,000とQ国の450÷500は、それぞれ何％か。</p><div class="opts"><button type="button" class="opt" data-ok="1">P60％・Q90％</button><button type="button" class="opt" data-ok="0">P90％・Q60％</button><button type="button" class="opt" data-ok="0">どちらも60％</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：割り算をする。</p><div class="expl-step" hidden>Pの方が低く、aは正しいです。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>160は200の何割か。</p><div class="opts"><button type="button" class="opt" data-ok="1">約8割</button><button type="button" class="opt" data-ok="0">約5割</button><button type="button" class="opt" data-ok="0">約10割</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：160÷200＝0.8。</p><div class="expl-step" hidden>約8割でbも正しく、答えは1です。</div></div>
+</div></section>
+<section class="card" id="final-note"><h2>最後に</h2><p>全部終わったら、条件変えも全部✓にしよう。</p><p><a href="index.html">ホームに戻る</a></p></section>
+</div>
+<script>
+(function(){
+var order=["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23"];
+var doneState={}; var resets={};
+
+var REC_KEY="kurumi-shakai-moshi-v1";
+function loadRec(){try{var d=JSON.parse(localStorage.getItem(REC_KEY)||'null');if(d&&typeof d==='object')return d;}catch(e){}return{cleared:{},variantCleared:{},paid:{},mistakes:{},totalAttempts:0,totalCorrect:0};}
+function saveRec(r){try{localStorage.setItem(REC_KEY,JSON.stringify(r));}catch(e){}}
+var rec=loadRec(); rec.cleared=rec.cleared||{};rec.variantCleared=rec.variantCleared||{};rec.paid=rec.paid||{};rec.mistakes=rec.mistakes||{};
+Object.keys(rec.cleared).forEach(function(id){if(!doneState[id])doneState[id]={};doneState[id].orig=true;});
+Object.keys(rec.variantCleared).forEach(function(id){if(!doneState[id])doneState[id]={};doneState[id].variant=true;});
+order.forEach(updatePick);
+function recordMistake(sec,stepIdx,stepEl){
+  var id=sec.id; var m=rec.mistakes[id]||{field:sec.dataset.field||'',group:sec.dataset.field||'',question:sec.dataset.title||id,answer:sec.dataset.final||'',count:0,cleared:false,at:null};
+  m.count=(m.count||0)+1; m.cleared=false; m.at=new Date().toISOString(); rec.mistakes[id]=m; saveRec(rec);
+}
+function recordClear(sec,isVariant){
+  var base=baseOf(sec.id);
+  if(isVariant){rec.variantCleared[base]=true;}
+  else{rec.cleared[base]=true; if(!rec.paid[base])rec.paid[base]=true;
+    if(rec.mistakes[sec.id])rec.mistakes[sec.id].cleared=true;}
+  rec.earnedYen=Object.keys(rec.paid).length; saveRec(rec);
+}
+
+function baseOf(id){return id.slice(-1)==='v'?id.slice(0,-1):id;}
+function updatePick(base){
+  var pick=document.querySelector('[data-open="'+base+'"]'); if(!pick)return;
+  var st=pick.querySelector('.status');
+  if(!st){st=document.createElement('span');st.className='status';pick.appendChild(st);}
+  var d=doneState[base]||{};
+  st.textContent=(d.orig?'✓ 元 ':'')+(d.variant?'✓ 条件変え':'');
+  if(d.orig)pick.classList.add('done');
+}
+var listView=document.getElementById('list-view');
+var finalNote=document.getElementById('final-note');
+var header=document.querySelector('header');
+var sections={};
+document.querySelectorAll('section.card[id^="s"]').forEach(function(sec){sections[sec.id]=sec;});
+
+function showList(){
+  Object.keys(sections).forEach(function(id){sections[id].hidden=true;});
+  listView.hidden=false; if(finalNote)finalNote.hidden=false; header.hidden=false;
+  window.scrollTo(0,0);
+}
+function openSection(id){
+  Object.keys(sections).forEach(function(k){sections[k].hidden=(k!==id);});
+  listView.hidden=true; if(finalNote)finalNote.hidden=true; header.hidden=true;
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-open]').forEach(function(btn){
+  btn.addEventListener('click',function(){openSection(btn.dataset.open);});
+});
+document.querySelectorAll('[data-back]').forEach(function(btn){
+  btn.addEventListener('click',showList);
+});
+document.querySelectorAll('[data-prob-toggle]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var body=btn.nextElementSibling;
+    body.hidden=!body.hidden;
+    btn.textContent=body.hidden?'問題文を見る':'問題文を閉じる';
+  });
+});
+
+Object.keys(sections).forEach(function(id){
+  var sec=sections[id];
+  var steps=[].slice.call(sec.querySelectorAll('.stepq'));
+  var prog=sec.querySelector('[data-progress]');
+  var bar=sec.querySelector('[data-bar]');
+  var summary=sec.querySelector('[data-summary]');
+  var current=0, doneCount=0;
+
+  function updateProgress(){
+    var shown=Math.min(current+1,steps.length);
+    prog.textContent='ステップ '+shown+'/'+steps.length;
+    bar.style.width=(doneCount/steps.length*100)+'%';
+  }
+  function showStep(idx){
+    steps.forEach(function(st,i){st.hidden=(i!==idx);});
+    current=idx; updateProgress();
+    window.scrollTo(0,0);
+  }
+  function addSummary(idx,answerText,explHTML){
+    var chip=document.createElement('button');
+    chip.type='button'; chip.className='sum-chip';
+    chip.textContent='✓ '+(idx+1)+'：'+answerText;
+    chip.addEventListener('click',function(){
+      var open=summary.querySelector('.sum-expl');
+      if(open){var was=open.dataset.for===String(idx); open.remove(); if(was)return;}
+      var d=document.createElement('div');
+      d.className='sum-expl'; d.dataset.for=String(idx); d.innerHTML=explHTML;
+      summary.appendChild(d);
+    });
+    summary.appendChild(chip);
+  }
+  function completeSection(lastAnswer){
+    steps.forEach(function(st){st.hidden=true;});
+    prog.textContent='ステップ '+steps.length+'/'+steps.length+' 完了';
+    bar.style.width='100%';
+    sec.classList.add('completed');
+    var base=baseOf(id), isVariant=(id!==base);
+    if(!doneState[base])doneState[base]={};
+    if(isVariant)doneState[base].variant=true; else doneState[base].orig=true;
+    updatePick(base); recordClear(sec,isVariant);
+    var card=document.createElement('div');
+    card.className='complete';
+    var nextId=order[order.indexOf(base)+1];
+    if(isVariant){
+      card.innerHTML='<div>条件を変えた問題も終わり</div><div class="final">答え：'+sec.dataset.final+'</div>'+
+        '<div class="row3">'+(nextId?'<button type="button" data-next-sec>次の問題へ</button>':'')+
+        '<button type="button" class="alt" data-retry>もう1回</button>'+
+        '<button type="button" class="alt" data-to-list>一覧に戻る</button></div>';
+    }else{
+      card.innerHTML='<div>この問題は終わり</div><div class="final">答え：'+sec.dataset.final+'</div>'+
+        '<button type="button" class="variant-btn" data-variant>条件を変えた問題に挑戦</button>'+
+        '<div class="row">'+(nextId?'<button type="button" data-next-sec>次の問題へ</button>':'')+
+        '<button type="button" class="alt" data-to-list>一覧に戻る</button></div>';
+    }
+    (sec.querySelector('.side')||sec).appendChild(card);
+    var nb=card.querySelector('[data-next-sec]');
+    if(nb)nb.addEventListener('click',function(){openSection(nextId);});
+    var vb=card.querySelector('[data-variant]');
+    if(vb)vb.addEventListener('click',function(){openSection(base+'v');});
+    var rb=card.querySelector('[data-retry]');
+    if(rb)rb.addEventListener('click',function(){card.remove(); resets[id]();});
+    card.querySelector('[data-to-list]').addEventListener('click',showList);
+    window.scrollTo(0,0);
+  }
+  resets[id]=function(){
+    summary.innerHTML=''; doneCount=0;
+    sec.classList.remove('answered'); sec.classList.remove('has-summary'); sec.classList.remove('completed');
+    steps.forEach(function(st){
+      st._state.wrong=0; st._state.finished=false; st.classList.remove('done');
+      st.querySelector('.feedback').textContent='';
+      st.querySelector('.hint').hidden=true;
+      st.querySelector('.expl-step').hidden=true;
+      var nb=st.querySelector('.next-btn'); if(nb)nb.remove();
+      st.querySelectorAll('.opt').forEach(function(b){b.disabled=false;b.classList.remove('correct');b.classList.remove('wrong');});
+    });
+    showStep(0);
+  };
+
+  steps.forEach(function(st,idx){
+    var state={wrong:0,finished:false}; st._state=state;
+    var fb=st.querySelector('.feedback'), hint=st.querySelector('.hint'), expl=st.querySelector('.expl-step');
+    var correctBtn=st.querySelector('.opt[data-ok="1"]');
+    st.querySelectorAll('.opt').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(state.finished)return;
+        if(btn.dataset.ok==='1'){
+          btn.classList.add('correct'); fb.textContent='正解。その調子。'; rec.totalAttempts=(rec.totalAttempts||0)+1; rec.totalCorrect=(rec.totalCorrect||0)+1; saveRec(rec); finish();
+        }else{
+          btn.classList.add('wrong'); btn.disabled=true; state.wrong++; recordMistake(sec,idx,st); rec.totalAttempts=(rec.totalAttempts||0)+1; saveRec(rec);
+          if(state.wrong>=2){
+            st.querySelectorAll('.opt').forEach(function(b){if(b.dataset.ok==='1')b.classList.add('correct'); b.disabled=true;});
+            fb.textContent='答えはこれ。解説を読んで次へ進もう。'; finish();
+          }else{
+            fb.textContent='ちがう。もう1回考えてみよう。'; hint.hidden=false;
+          }
+        }
+      });
+    });
+    function finish(){
+      if(state.finished)return; state.finished=true;
+      st.classList.add('done'); expl.hidden=false; hint.hidden=true;
+      st.querySelectorAll('.opt').forEach(function(b){b.disabled=true;});
+      doneCount++; updateProgress(); sec.classList.add('answered');
+      var nb=document.createElement('button');
+      nb.type='button'; nb.className='next-btn';
+      nb.textContent=(idx+1<steps.length)?'次へ':'答えを見る';
+      nb.addEventListener('click',function(){
+        addSummary(idx,correctBtn.textContent.trim(),expl.innerHTML); sec.classList.remove('answered'); sec.classList.add('has-summary');
+        if(idx+1<steps.length){showStep(idx+1);}
+        else{completeSection(correctBtn.textContent.trim());}
+      });
+      st.appendChild(nb);
+    }
+  });
+  showStep(0);
+});
+showList();
+})();
+</script>
+</body></html>
