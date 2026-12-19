@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数学 12月模試の間違いステップ式｜12月模試</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-size:15px;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#fff7ed;color:#1f2937;line-height:1.55;font-size:17px}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 48px}
+header{background:linear-gradient(135deg,#f97316,#dc2626);color:#fff;border-radius:20px;padding:22px 18px;margin-bottom:16px}
+header h1{font-size:26px;line-height:1.35;margin:0 0 8px}header p{margin:4px 0}
+.card{background:#fff;border-radius:18px;padding:18px 16px;margin:16px 0;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}h2{font-size:21px;line-height:1.4;margin:0}h3{font-size:18px;margin:14px 0 6px}
+.badge{flex:none;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;color:#fff}.badge.must{background:#dc2626}.badge.ok{background:#16a34a}.badge.hard{background:#6b7280}
+.points{color:#b45309;font-weight:700;margin:6px 0}
+svg{width:100%;height:auto;display:block;margin:10px 0}
+.step{background:#fffbeb;border-left:5px solid #f59e0b;border-radius:10px;padding:12px 14px;margin:12px 0}.step b{display:block;margin-bottom:4px}
+.answer{background:#dcfce7;border-radius:10px;padding:10px 12px;font-weight:700;font-size:18px}
+.formula{background:#eef2ff;border-radius:10px;padding:10px 12px;font-weight:700;text-align:center;font-size:18px;overflow-wrap:anywhere}
+.remember{background:#fdf2f8;border-radius:10px;padding:12px 14px;font-weight:700}
+.quiz{background:#eff6ff;border:2px dashed #2563eb;border-radius:14px;padding:14px;margin:12px 0}.quiz-title{font-weight:800;color:#1d4ed8;margin:0 0 6px}
+.opts{display:grid;gap:8px}.opt{font-size:15px;padding:8px 11px;border-radius:12px;border:2px solid #93c5fd;background:#fff;text-align:left;min-height:40px}
+.opt.correct{background:#dcfce7;border-color:#16a34a;font-weight:700}.opt.wrong{background:#fee2e2;border-color:#dc2626}
+.unlock{width:100%;font-size:18px;font-weight:800;padding:14px;border:0;border-radius:12px;background:#f97316;color:#fff;margin-top:10px;min-height:52px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{border:1px solid #e5e7eb;padding:7px;text-align:left;vertical-align:top}th{background:#fff7ed}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav a{background:#fff;border-radius:12px;padding:12px;text-decoration:none;color:#1f2937;font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,.08);font-size:15px}
+.order li{margin:6px 0}.small{font-size:14px;color:#6b7280}
+.sticky-fig{position:sticky;top:6px;z-index:20;background:#fff;border:1px solid #fed7aa;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.16);padding:6px 8px;margin:10px 0}
+.sticky-fig svg{margin:0;max-height:42vh}
+@media (max-height:700px){.sticky-fig svg{max-height:38vh}}
+.problem{background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px;line-height:1.5}.problem b{color:#b45309}
+.plain{background:#fdf2f8;border-radius:10px;padding:10px 12px;margin:10px 0}
+.progress{font-weight:800;color:#1d4ed8;margin:10px 0 4px}
+.stepq{background:#eff6ff;border:2px dashed #2563eb;border-radius:14px;padding:14px;margin:12px 0}
+.stepq.done{border-style:solid;border-color:#16a34a;background:#f0fdf4}
+.step-no{font-weight:800;color:#1d4ed8;margin:0 0 6px}
+.expl-step{margin-top:7px;font-size:14px;line-height:1.5;padding:8px 10px;background:#fff;border-radius:10px;padding:10px 12px}
+.feedback{font-weight:700;min-height:1.2em;margin:4px 0;font-size:14px}
+.opt:disabled{color:#374151;opacity:1;-webkit-text-fill-color:#374151}
+
+/* compact one-section / one-step UI */
+.wrap{padding:10px 12px 24px}
+header{padding:14px 16px;margin-bottom:10px;border-radius:16px}
+header h1{font-size:22px;margin:0 0 4px}header p{margin:2px 0;font-size:15px}
+.card{margin:10px 0;padding:14px 14px}
+.order{margin:6px 0;padding-left:22px}.order li{margin:2px 0;font-size:15px}
+.picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pick{font-size:16px;font-weight:700;padding:12px 10px;border-radius:12px;border:2px solid #fed7aa;background:#fff7ed;text-align:left;min-height:58px;color:#1f2937}
+.pick small{display:block;font-size:13px;color:#b45309;font-weight:700}
+.pick.done{border-color:#16a34a;background:#f0fdf4}
+.topbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.back{flex:none;font-size:15px;font-weight:800;padding:9px 12px;border-radius:10px;border:2px solid #fed7aa;background:#fff7ed;color:#1f2937}
+.topbar h2{font-size:19px;flex:1}
+.topbar .points{margin:0;flex:none}
+.sticky-fig{top:4px;margin:6px 0;padding:4px 6px}
+.sticky-fig svg{max-height:300px}
+@media (max-height:700px){.sticky-fig svg{max-height:240px}}
+.prob-toggle{width:100%;font-size:14px;padding:8px;font-weight:800;padding:10px;border-radius:10px;border:2px dashed #f59e0b;background:#fffbeb;color:#92400e;margin:6px 0}
+.problem{margin:6px 0}.plain{margin:5px 0;padding:7px 10px;font-size:14px;line-height:1.45}
+.progress-wrap{display:flex;align-items:center;gap:10px;margin:8px 0}
+.progress{margin:0;flex:none;font-size:15px}
+.bar{flex:1;height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#f97316;border-radius:999px;transition:width .3s}
+.summary{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.sum-chip{font-size:13px;font-weight:700;padding:6px 9px;border-radius:999px;border:1.5px solid #16a34a;background:#f0fdf4;color:#14532d}
+.sum-expl{width:100%;background:#f0fdf4;border-radius:10px;padding:10px 12px;font-size:15px}
+.stepq{margin:6px 0;padding:9px 11px;font-size:15px;line-height:1.5}.stepq p{margin:4px 0}
+.next-btn{width:100%;font-size:17px;font-weight:800;padding:11px;border:0;border-radius:12px;background:#f97316;color:#fff;margin-top:10px;min-height:46px}
+.complete{background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:16px;margin:10px 0;text-align:center}
+.complete .final{font-size:20px;font-weight:800;margin:6px 0}
+.complete .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.complete button{font-size:16px;font-weight:800;padding:13px;border-radius:12px;border:0;background:#16a34a;color:#fff}
+.complete button.alt{background:#fff;color:#14532d;border:2px solid #16a34a}
+[hidden]{display:none!important}
+
+.land-note{font-size:14px;font-weight:700}
+@media (orientation:landscape) and (max-height:520px){
+ .wrap{max-width:none;padding:8px 12px}
+ header{padding:10px 14px}header h1{font-size:19px}
+ .picker{grid-template-columns:repeat(4,1fr)}
+ .order{display:flex;flex-wrap:wrap;gap:2px 18px}
+ section.card[id^="s"]{display:grid;grid-template-columns:44% 56%;column-gap:14px;align-items:start;margin:0;padding:10px 12px}
+ section.card[id^="s"][hidden]{display:none!important}
+ .topbar{grid-column:1/-1;margin-bottom:4px}
+ .sticky-fig{position:sticky;top:4px;margin:0}
+ .sticky-fig svg{max-height:calc(100vh - 92px)}
+ .side{min-width:0;max-height:calc(100vh - 78px);overflow-y:auto;padding-right:2px}
+ .stepq{font-size:14px}.opt{font-size:14px;padding:7px 10px;min-height:38px}
+ .plain,.problem,.expl-step{font-size:13.5px}
+ .next-btn{padding:9px;min-height:42px}
+}
+
+.topbar .sec-head{flex:1;min-width:0}
+.topbar h2{white-space:nowrap;font-size:18px}
+@media (max-width:520px){.topbar .badge{display:none}.topbar h2{font-size:17px}.topbar .points{font-size:14px}.back{padding:8px 9px;font-size:14px}}
+#final-note{font-size:14px}
+@media (orientation:landscape) and (max-height:520px){
+ .prob-toggle{padding:5px;font-size:13px;margin:2px 0}
+ .plain{padding:5px 8px;font-size:12.5px;line-height:1.4;margin:3px 0}
+ .progress-wrap{margin:4px 0}.progress{font-size:13px}
+ .summary{margin:2px 0}.sum-chip{font-size:12px;padding:4px 7px}
+ .stepq{padding:8px 10px}
+ .step-no{display:none}
+ .opts{grid-template-columns:repeat(3,1fr);gap:6px}
+ .opt{text-align:center;padding:7px 6px}
+ .feedback{min-height:0}
+ .expl-step{padding:6px 9px}
+ .next-btn{margin-top:7px;padding:8px;min-height:40px;font-size:15px}
+ .complete{padding:10px}.complete .final{font-size:17px}
+ header p{font-size:13px}
+ .pick{min-height:50px;padding:9px;font-size:14px}
+}
+@media (orientation:portrait){
+ .sticky-fig svg{max-height:272px}
+ .card{padding:12px}
+ .prob-toggle{padding:7px}
+ .opts{gap:6px}
+}
+
+.sticky-fig svg{transition:max-height .25s}
+#final-note{padding:10px 14px}#final-note h2{font-size:16px;display:inline;margin-right:8px}#final-note p{display:inline;margin:0 6px 0 0;font-size:13.5px}
+@media (orientation:portrait){
+ section.answered .sticky-fig svg{max-height:178px}
+ section.has-summary .sticky-fig svg{max-height:228px}
+ section.has-summary.answered .sticky-fig svg{max-height:165px}
+ .sum-chip{font-size:12px;padding:4px 7px}
+ .summary{margin:3px 0;gap:4px}
+ header{padding:11px 14px}header h1{font-size:20px}header p{font-size:13.5px}
+ .pick{min-height:52px;padding:9px 10px;font-size:15px}
+}
+
+@media (orientation:portrait){
+ .wrap{padding:8px 10px 10px}
+ section.card[id^="s"]{margin:0;padding:10px 12px}
+ .plain{font-size:13px;padding:6px 9px}
+ .prob-toggle{padding:6px;font-size:13px}
+ .progress-wrap{margin:5px 0}
+ .stepq{padding:8px 10px}
+ .opt{padding:7px 10px;min-height:38px}
+ section.answered .sticky-fig svg{max-height:160px}
+ section.has-summary.answered .sticky-fig svg{max-height:148px}
+}
+
+.topbar .points{white-space:nowrap}
+@media (orientation:landscape) and (max-height:520px){
+ .topbar .sec-head{flex:none}.topbar .badge{font-size:12px;padding:2px 8px}
+ #final-note{display:none}
+ header{padding:8px 14px;margin-bottom:8px}header h1{display:inline;font-size:18px;margin-right:10px}header p{display:inline;font-size:12.5px}
+ #list-view{padding:10px 14px}#list-view h2{font-size:17px}
+}
+@media (orientation:portrait){
+ section.answered .plain{display:none}
+ section.answered .sticky-fig svg{max-height:208px}
+ section.has-summary.answered .sticky-fig svg{max-height:192px}
+}
+
+/* problem statement open by default, one-screen fit */
+.problem{font-size:13px;line-height:1.4;padding:7px 9px}
+.problem p{margin:3px 0}
+.prob-toggle{padding:4px;font-size:12.5px;margin:3px 0}
+.prob-body{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:52px}
+.plain{font-size:12.5px;line-height:1.4;padding:5px 8px;margin:4px 0}
+.expl-step svg{max-height:118px;width:auto;max-width:100%;margin:4px auto}
+.summary{max-height:62px;overflow-y:auto;flex:none}
+section.answered .plain{display:none}
+@media (orientation:landscape) and (max-height:520px){
+ .side{display:flex;flex-direction:column;height:calc(100vh - 76px);overflow:hidden}
+ .prob-toggle,.plain,.progress-wrap{flex:none}
+ .prob-body{flex:1 1 auto}
+ section.answered .prob-body{flex:0 1 58px}
+ .stepq{flex:none;max-height:66%;overflow-y:auto}
+ .complete{flex:none;overflow-y:auto}
+}
+@media (orientation:portrait){
+ section.card[id^="s"]{display:flex;flex-direction:column;height:calc(100dvh - 16px)}
+ section.card[id^="s"][hidden]{display:none!important}
+ .topbar,.sticky-fig{flex:none}
+ .sticky-fig svg{max-height:232px}
+ section.has-summary .sticky-fig svg{max-height:198px}
+ section.answered .sticky-fig svg{max-height:178px}
+ section.has-summary.answered .sticky-fig svg{max-height:162px}
+ .side{display:flex;flex-direction:column;flex:1;min-height:0}
+ .prob-toggle,.plain,.progress-wrap{flex:none}
+ .prob-body{flex:1 1 auto}
+ section.answered .prob-body{flex:0 1 74px}
+ .stepq{flex:none;max-height:58%;overflow-y:auto}
+ .complete{flex:none;overflow-y:auto}
+}
+
+/* tighten so problem+step and explanation+next fit */
+.problem{font-size:12.5px;line-height:1.38}
+.plain{font-size:12px;padding:4px 8px}
+.prob-toggle{padding:2px;font-size:12px}
+.expl-step{font-size:13px;line-height:1.4;padding:6px 9px}
+.expl-step svg{max-height:66px}
+.feedback{margin:2px 0;font-size:13px}
+@media (orientation:landscape) and (max-height:520px){
+ section.answered .prob-body{flex:0 1 42px}
+ .stepq{max-height:72%}
+ .opt{min-height:34px;padding:5px 6px}
+}
+@media (orientation:portrait){
+ .sticky-fig svg{max-height:206px}
+ section.has-summary .sticky-fig svg{max-height:182px}
+ section.answered .sticky-fig svg{max-height:152px}
+ section.has-summary.answered .sticky-fig svg{max-height:140px}
+ section.answered .prob-body{flex:0 1 56px}
+ .opts{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+ .opt{min-height:36px;padding:6px 8px;text-align:center}
+ .stepq{max-height:64%}
+}
+
+.next-btn{position:sticky;bottom:0;z-index:3;box-shadow:0 -4px 12px rgba(0,0,0,.18)}
+.expl-step svg{max-height:52px}
+@media (orientation:landscape) and (max-height:520px){.stepq{max-height:76%}}
+@media (orientation:portrait){.stepq{max-height:80%}}
+
+@media (orientation:landscape) and (max-height:520px){
+ .expl-step svg{display:none}
+ section.answered .prob-body{flex:0 1 38px}
+}
+
+.stepq{flex:0 1 auto;min-height:0;max-height:100%}
+section.answered .prob-body{min-height:0}
+.prob-body{flex:1 10 auto}
+
+/* variant (number-changed) */
+.pick .status{display:block;font-size:12px;font-weight:800;color:#16a34a;min-height:15px}
+.complete .variant-btn{width:100%;font-size:17px;font-weight:800;padding:13px;border-radius:12px;border:0;background:#f97316;color:#fff;margin-top:10px}
+.complete .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.complete .row3 button{font-size:14px;padding:11px 4px}
+
+section.completed .prob-body{flex:0 1 34px;min-height:0}
+section.completed .plain{display:none}
+section.completed .summary{max-height:36px}
+.complete .variant-btn{padding:10px;margin-top:8px}
+@media (orientation:landscape) and (max-height:520px){
+ section.completed .prob-body{flex:0 1 26px}
+ .complete{padding:8px}.complete .final{font-size:16px;margin:3px 0}
+ .complete .variant-btn{padding:8px;font-size:15px}
+ .complete .row,.complete .row3{margin-top:7px}
+ .complete button{padding:9px}
+}
+
+.problem table{font-size:10.5px;letter-spacing:-0.02em} .problem td,.problem th{padding:3px 2px;overflow-wrap:anywhere}
+.hint{font-size:13px;color:#92400e;background:#fffbeb;border-radius:8px;padding:6px 9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.row3 button{font-size:15px;font-weight:800;padding:12px;border-radius:12px;border:0;background:#16a34a;color:#fff}
+.row3 button.alt{background:#fff;color:#14532d;border:2px solid #16a34a}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 .1em}.frac>span{display:block;padding:0 .22em;line-height:1.2}.frac>span:first-child{border-bottom:1.5px solid currentColor}.problem svg{max-width:100%;max-height:175px;width:auto;height:auto;display:block;margin:6px auto}.masu{display:inline-block;border:1.5px solid #334155;padding:2px 7px;margin:1px;border-radius:4px;background:#f8fafc}
+.variant-btn{width:100%;font-size:17px;font-weight:800;padding:13px;border:0;border-radius:12px;background:#f97316;color:#fff;margin-top:10px}
+</style></head><body><div class="wrap">
+<header><h1>数学 12月模試の間違いステップ式</h1><p>12月模試で間違えた14問。まず問題文のどこを読むかから始める。</p><p>1問終わるごとに1円（同じ問題は1回だけ）。終わったら条件を変えた問題にも挑戦。</p></header>
+<section class="card" id="list-view"><h2>間違えた問題 一覧</h2><p class="small">上から順にやるのがおすすめ。答えると解説が出て次へ進む。</p><div class="picker">
+<button type="button" class="pick" data-open="m1">1. 問1（オ）展開の符号<small>3点・計算・展開</small></button>
+<button type="button" class="pick" data-open="m2">2. 問2（ウ）1次関数の変域<small>4点・1次関数・変域</small></button>
+<button type="button" class="pick" data-open="m3">3. 問2（エ）赤玉・白玉の立式<small>4点・方程式・立式</small></button>
+<button type="button" class="pick" data-open="m4">4. 問2（オ）√が整数になるn<small>4点・平方根・素因数分解</small></button>
+<button type="button" class="pick" data-open="m5">5. 問2（カ）式の値<small>4点・式の値・因数分解</small></button>
+<button type="button" class="pick" data-open="m6">6. 問3（ア）(i) 相似の証明<small>4点・図形・証明</small></button>
+<button type="button" class="pick" data-open="m7">7. 問3（ア）(ii) 線分DFの長さ<small>5点・図形・相似</small></button>
+<button type="button" class="pick" data-open="m8">8. 問3（イ）(ii) 資料の読み取り<small>3点・データの活用</small></button>
+<button type="button" class="pick" data-open="m9">9. 問3（ウ）三角形の面積比<small>5点・図形・面積比</small></button>
+<button type="button" class="pick" data-open="m10">10. 問3（エ）さいころの確率<small>5点・確率</small></button>
+<button type="button" class="pick" data-open="m11">11. 問4（ア）水そうとグラフ<small>4点・関数・グラフ</small></button>
+<button type="button" class="pick" data-open="m12">12. 問4（イ）y=20になる時刻<small>5点・関数・グラフ</small></button>
+<button type="button" class="pick" data-open="m13">13. 問5（ア）回転体の体積<small>4点・立体・回転体</small></button>
+<button type="button" class="pick" data-open="m14">14. 問5（イ）三角形ABDの回転体<small>5点・立体・回転体</small></button>
+</div><p><a href="index.html">ホームに戻る</a></p></section>
+<section class="card" id="m1" hidden data-field="計算・展開" data-title="問1（オ）展開の符号" data-final="3番（15x−34）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問1（オ）展開の符号</h2><span class="badge must">計算・展開</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>(x+9)(x−2)−(x−4)<sup>2</sup> を計算した結果として正しいものを選べ。<br>1. −15x−34　2. −15x−2　3. 15x−34　4. 15x−2</p></div></div><div class="plain">式の形をよく見てから展開する。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/5 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/5</p><p>まず問題文の読み取り。(x+9)(x−2)−(x−4)<sup>2</sup> で、後ろのマイナスが引いているのはどれ？</p><div class="opts"><button type="button" class="opt" data-ok="0">(x−4) だけ</button><button type="button" class="opt" data-ok="1">(x−4)<sup>2</sup> を展開した全部</button><button type="button" class="opt" data-ok="0">x<sup>2</sup> だけ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：かっこの外のマイナスは、かっこの中身全部にかかる。</p><div class="expl-step" hidden>引くのは (x−4)<sup>2</sup> の展開結果まるごと。だから展開したあと、符号を全部逆にして引く。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/5</p><p>(x+9)(x−2) を展開すると？</p><div class="opts"><button type="button" class="opt" data-ok="1">x<sup>2</sup>+7x−18</button><button type="button" class="opt" data-ok="0">x<sup>2</sup>−7x−18</button><button type="button" class="opt" data-ok="0">x<sup>2</sup>+11x−18</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：9と−2を足すと7、かけると−18。</p><div class="expl-step" hidden>x<sup>2</sup>+(9−2)x+9×(−2)=x<sup>2</sup>+7x−18。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/5</p><p>(x−4)<sup>2</sup> を展開すると？</p><div class="opts"><button type="button" class="opt" data-ok="0">x<sup>2</sup>+8x+16</button><button type="button" class="opt" data-ok="0">x<sup>2</sup>−16</button><button type="button" class="opt" data-ok="1">x<sup>2</sup>−8x+16</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：(x−4)(x−4)。真ん中は −4x−4x。</p><div class="expl-step" hidden>x<sup>2</sup>−8x+16。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/5</p><p>x<sup>2</sup>+7x−18 から x<sup>2</sup>−8x+16 を引くと、xの項は？</p><div class="opts"><button type="button" class="opt" data-ok="1">7x+8x=15x</button><button type="button" class="opt" data-ok="0">7x−8x=−x</button><button type="button" class="opt" data-ok="0">−7x−8x=−15x</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：引く側の −8x は、符号が逆になって +8x になる。</p><div class="expl-step" hidden>−(−8x)=+8x。7x+8x=15x。ここが符号ミスの場所。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/5</p><p>定数（数字だけの項）は？</p><div class="opts"><button type="button" class="opt" data-ok="0">18−16=2</button><button type="button" class="opt" data-ok="0">−18+16=−2</button><button type="button" class="opt" data-ok="1">−18−16=−34</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：引く側の +16 は −16 になる。</p><div class="expl-step" hidden>−18−16=−34。答えは 15x−34 で3番。</div></div>
+</div></section>
+<section class="card" id="m1v" hidden data-field="計算・展開" data-title="問1（オ）展開の符号" data-final="8x−25"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問1（オ）展開の符号・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>(x+7)(x−3)−(x−2)<sup>2</sup> を計算せよ。</p></div></div><div class="plain">式の形をよく見てから展開する。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。後ろのマイナスが引いているのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">x<sup>2</sup> だけ</button><button type="button" class="opt" data-ok="1">(x−2)<sup>2</sup> の展開全部</button><button type="button" class="opt" data-ok="0">(x−2) だけ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：かっこの外のマイナスは中身全部にかかる。</p><div class="expl-step" hidden>展開結果まるごとを引く。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>(x+7)(x−3) の展開は？</p><div class="opts"><button type="button" class="opt" data-ok="1">x<sup>2</sup>+4x−21</button><button type="button" class="opt" data-ok="0">x<sup>2</sup>+10x−21</button><button type="button" class="opt" data-ok="0">x<sup>2</sup>−4x−21</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：7−3=4、7×(−3)=−21。</p><div class="expl-step" hidden>x<sup>2</sup>+4x−21。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>(x−2)<sup>2</sup> の展開は？</p><div class="opts"><button type="button" class="opt" data-ok="1">x<sup>2</sup>−4x+4</button><button type="button" class="opt" data-ok="0">x<sup>2</sup>−4</button><button type="button" class="opt" data-ok="0">x<sup>2</sup>+4x+4</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：真ん中は −2x−2x。</p><div class="expl-step" hidden>x<sup>2</sup>−4x+4。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>引いたあとのxの項と定数は？</p><div class="opts"><button type="button" class="opt" data-ok="0">4x+4x=8x、−21+4=−17</button><button type="button" class="opt" data-ok="0">4x−4x=0、−21−4=−25</button><button type="button" class="opt" data-ok="1">4x+4x=8x、−21−4=−25</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：−(−4x)=+4x、−(+4)=−4。</p><div class="expl-step" hidden>答えは 8x−25。</div></div>
+</div></section>
+<section class="card" id="m2" hidden data-field="1次関数・変域" data-title="問2（ウ）1次関数の変域" data-final="2番（a=−3）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（ウ）1次関数の変域</h2><span class="badge must">1次関数・変域</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>1次関数 y=ax+2 について、xの変域が −2≦x≦3 のとき、yの変域が −7≦y≦8 であった。このときのaの値を求めよ。<br>1. a=−5　2. a=−3　3. a=3　4. a=5</p></div></div><div class="plain">変域の端っこの対応を先に考える。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。x=−2 のときと x=3 のとき、yはどっちが大きい？式 y=ax+2 に代入する前に、変域の端で考えよう。</p><div class="opts"><button type="button" class="opt" data-ok="0">x=3 のとき y=8（最大）</button><button type="button" class="opt" data-ok="0">分からない</button><button type="button" class="opt" data-ok="1">x=−2 のとき y=8（最大）</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：aが負なら、xが小さい方がyは大きい。まず符号を疑う。</p><div class="expl-step" hidden>aが正ならx=3でy最大8、幅15からa=3となりx=−2でy=−4になって変域と合わない。だから x=−2 で y=8、x=3 で y=−7。xが増えるとyが減り、a は負。ここを見落とすと符号が逆になる。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>x=−2 のとき y=8 を y=ax+2 に入れると？</p><div class="opts"><button type="button" class="opt" data-ok="0">−2a+2=−7</button><button type="button" class="opt" data-ok="0">2a+2=8</button><button type="button" class="opt" data-ok="1">−2a+2=8</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：xに−2、yに8をそのまま入れる。</p><div class="expl-step" hidden>−2a+2=8。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>−2a+2=8 を解くと a は？</p><div class="opts"><button type="button" class="opt" data-ok="0">a=3</button><button type="button" class="opt" data-ok="1">a=−3</button><button type="button" class="opt" data-ok="0">a=−5</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：−2a=6。両辺を−2で割る。</p><div class="expl-step" hidden>a=−3。2番。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>確かめ：a=−3 のとき x=3 では y は？</p><div class="opts"><button type="button" class="opt" data-ok="0">y=8</button><button type="button" class="opt" data-ok="0">y=11</button><button type="button" class="opt" data-ok="1">y=−7</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：y=−3x+2 に x=3。</p><div class="expl-step" hidden>y=−9+2=−7。変域 −7≦y≦8 と合う。</div></div>
+</div></section>
+<section class="card" id="m2v" hidden data-field="1次関数・変域" data-title="問2（ウ）1次関数の変域" data-final="a=−2"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（ウ）1次関数の変域・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>1次関数 y=ax+4 について、xの変域が −2≦x≦3 のとき、yの変域が −2≦y≦8 であった。aの値を求めよ。</p></div></div><div class="plain">変域の端っこの対応を先に考える。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>まず読み取り。xが増えるとyはどうなる？端の対応は？</p><div class="opts"><button type="button" class="opt" data-ok="0">どちらでもよい</button><button type="button" class="opt" data-ok="0">x=−2でy=−2、x=3でy=8（増える）</button><button type="button" class="opt" data-ok="1">x=−2でy=8、x=3でy=−2（減る）</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：まず符号。aが負なら減る。</p><div class="expl-step" hidden>x=−2で最大8、x=3で最小−2。aは負。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>x=−2、y=8 を y=ax+4 に入れると？</p><div class="opts"><button type="button" class="opt" data-ok="0">−2a+4=−2</button><button type="button" class="opt" data-ok="1">−2a+4=8</button><button type="button" class="opt" data-ok="0">2a+4=8</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：そのまま代入。</p><div class="expl-step" hidden>−2a+4=8、−2a=4。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>a は？</p><div class="opts"><button type="button" class="opt" data-ok="1">a=−2</button><button type="button" class="opt" data-ok="0">a=−4</button><button type="button" class="opt" data-ok="0">a=2</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：両辺を−2で割る。</p><div class="expl-step" hidden>a=−2。x=3で y=−6+4=−2 と合う。</div></div>
+</div></section>
+<section class="card" id="m3" hidden data-field="方程式・立式" data-title="問2（エ）赤玉・白玉の立式" data-final="1番（82個）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（エ）赤玉・白玉の立式</h2><span class="badge must">方程式・立式</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>かごの中に赤玉と白玉が合わせて111個入っている。赤玉の個数は白玉の個数の3倍より5個少ない。このとき、赤玉の個数を求めよ。<br>1. 82個　2. 84個　3. 86個　4. 88個</p></div></div><div class="plain">条件を1つずつ分けて読む。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/5 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/5</p><p>まず読み取り。問題文にある条件はどれとどれ？</p><div class="opts"><button type="button" class="opt" data-ok="0">赤は111個・白はその3倍</button><button type="button" class="opt" data-ok="0">合計111個・赤は白より5個多い</button><button type="button" class="opt" data-ok="1">合計111個・赤は白の3倍より5個少ない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：文を2つに分けて読む。</p><div class="expl-step" hidden>条件は「合わせて111個」と「赤玉は白玉の3倍より5個少ない」の2つ。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/5</p><p>白玉を□個と置く。「白の3倍より5個少ない」赤玉は？</p><div class="opts"><button type="button" class="opt" data-ok="1">3□−5 個</button><button type="button" class="opt" data-ok="0">3□+5 個</button><button type="button" class="opt" data-ok="0">□−5 個</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：「より少ない」は引く。</p><div class="expl-step" hidden>赤玉は 3□−5 個。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/5</p><p>「合わせて111個」を式にすると？</p><div class="opts"><button type="button" class="opt" data-ok="0">3□−5=111</button><button type="button" class="opt" data-ok="0">□×(3□−5)=111</button><button type="button" class="opt" data-ok="1">□+(3□−5)=111</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：白＋赤＝合計。</p><div class="expl-step" hidden>□+3□−5=111。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/5</p><p>□+3□−5=111 を解くと □（白玉）は？</p><div class="opts"><button type="button" class="opt" data-ok="0">27個</button><button type="button" class="opt" data-ok="0">31個</button><button type="button" class="opt" data-ok="1">29個</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：4□=116。</p><div class="expl-step" hidden>□=29。白玉29個。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/5</p><p>聞かれているのは赤玉。赤玉は？</p><div class="opts"><button type="button" class="opt" data-ok="0">84個</button><button type="button" class="opt" data-ok="1">82個</button><button type="button" class="opt" data-ok="0">87個</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：3×29−5。</p><div class="expl-step" hidden>87−5=82個。1番。最後に聞かれているものを確かめる。</div></div>
+</div></section>
+<section class="card" id="m3v" hidden data-field="方程式・立式" data-title="問2（エ）赤玉・白玉の立式" data-final="62個"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（エ）赤玉・白玉の立式・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>かごの中に赤玉と白玉が合わせて95個入っている。赤玉の個数は白玉の個数の2倍より4個少ない。赤玉の個数を求めよ。</p></div></div><div class="plain">条件を1つずつ分けて読む。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。条件は？</p><div class="opts"><button type="button" class="opt" data-ok="0">赤は95個・白はその2倍</button><button type="button" class="opt" data-ok="1">合計95個・赤は白の2倍より4個少ない</button><button type="button" class="opt" data-ok="0">合計95個・赤は白より4個多い</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：文を分ける。</p><div class="expl-step" hidden>「合わせて95」と「赤は白の2倍より4少ない」。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>白玉を□個とすると赤玉は？</p><div class="opts"><button type="button" class="opt" data-ok="0">2□+4 個</button><button type="button" class="opt" data-ok="1">2□−4 個</button><button type="button" class="opt" data-ok="0">□−4 個</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：「より少ない」は引く。</p><div class="expl-step" hidden>赤玉は 2□−4 個。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>合計の式 □+(2□−4)=95 を解くと白玉は？</p><div class="opts"><button type="button" class="opt" data-ok="0">31個</button><button type="button" class="opt" data-ok="1">33個</button><button type="button" class="opt" data-ok="0">35個</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：3□=99。</p><div class="expl-step" hidden>□=33。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>赤玉は？</p><div class="opts"><button type="button" class="opt" data-ok="0">58個</button><button type="button" class="opt" data-ok="1">62個</button><button type="button" class="opt" data-ok="0">66個</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：2×33−4。</p><div class="expl-step" hidden>62個。</div></div>
+</div></section>
+<section class="card" id="m4" hidden data-field="平方根・素因数分解" data-title="問2（オ）√が整数になるn" data-final="3番（4個）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（オ）√が整数になるn</h2><span class="badge must">平方根・素因数分解</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>√<span class="frac"><span>504</span><span>n</span></span> が整数となるような正の整数nの個数を求めよ。<br>1. 2個　2. 3個　3. 4個　4. 5個</p></div></div><div class="plain">√が外れるのはどんなときか考える。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/5 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/5</p><p>まず読み取り。√(504÷n) が整数になるのは、504÷n がどういう数のとき？</p><div class="opts"><button type="button" class="opt" data-ok="1">整数の2乗（1,4,9,16,…）のとき</button><button type="button" class="opt" data-ok="0">偶数のとき</button><button type="button" class="opt" data-ok="0">素数のとき</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：√4=2、√9=3。√が外れるのは2乗の数。</p><div class="expl-step" hidden>504÷n が 1,4,9,16,… のような2乗の数になればよい。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/5</p><p>504を素因数分解すると？</p><div class="opts"><button type="button" class="opt" data-ok="0">2<sup>2</sup>×3<sup>3</sup>×7</button><button type="button" class="opt" data-ok="0">2<sup>3</sup>×3×7<sup>2</sup></button><button type="button" class="opt" data-ok="1">2<sup>3</sup>×3<sup>2</sup>×7</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：504=8×63=8×9×7。</p><div class="expl-step" hidden>504=2<sup>3</sup>×3<sup>2</sup>×7。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/5</p><p>504÷n が2乗の数になる n は、504の約数のうちどれ？まず 504÷1、504÷4、504÷9、504÷36 が整数になるか確かめよう。nの候補は？</p><div class="opts"><button type="button" class="opt" data-ok="0">n=504,252,126 の3つ</button><button type="button" class="opt" data-ok="1">n=504,126,56,14 の4つ</button><button type="button" class="opt" data-ok="0">n=1,4,9,36 の4つ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：√の値が1,2,3,6のとき n=504÷1, 504÷4, 504÷9, 504÷36。</p><div class="expl-step" hidden>√の値が1→n=504、2→n=126、3→n=56、6→n=14。全部整数。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/5</p><p>√の値が4、5、7以上のときは？</p><div class="opts"><button type="button" class="opt" data-ok="1">504の約数になる2乗の数は1、4、9、36だけなので、他は割り切れない</button><button type="button" class="opt" data-ok="0">nも整数になる</button><button type="button" class="opt" data-ok="0">n=0になる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：504=2<sup>3</sup>×3<sup>2</sup>×7。2乗の約数は素因数の指数が偶数のもの。</p><div class="expl-step" hidden>504の約数のうち2乗の数は1、4、9、36だけ。だから√の値は1、2、3、6だけ。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/5</p><p>だから n の個数は？</p><div class="opts"><button type="button" class="opt" data-ok="1">4個</button><button type="button" class="opt" data-ok="0">3個</button><button type="button" class="opt" data-ok="0">5個</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：候補を数える。</p><div class="expl-step" hidden>n=504,126,56,14 の4個。3番。</div></div>
+</div></section>
+<section class="card" id="m4v" hidden data-field="平方根・素因数分解" data-title="問2（オ）√が整数になるn" data-final="6個"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（オ）√が整数になるn・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>√<span class="frac"><span>288</span><span>n</span></span> が整数となるような正の整数nの個数を求めよ。</p></div></div><div class="plain">√が外れるのはどんなときか考える。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。288÷n がどうなれば√が整数になる？</p><div class="opts"><button type="button" class="opt" data-ok="0">偶数になる</button><button type="button" class="opt" data-ok="0">素数になる</button><button type="button" class="opt" data-ok="1">2乗の数（1,4,9,16,…）になる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：√が外れるのは2乗。</p><div class="expl-step" hidden>288÷n が2乗の数になればよい。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>288を素因数分解すると？</p><div class="opts"><button type="button" class="opt" data-ok="0">2<sup>3</sup>×3<sup>2</sup>×5</button><button type="button" class="opt" data-ok="0">2<sup>4</sup>×3<sup>3</sup></button><button type="button" class="opt" data-ok="1">2<sup>5</sup>×3<sup>2</sup></button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：288=32×9。</p><div class="expl-step" hidden>288=2<sup>5</sup>×3<sup>2</sup>。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>√の値が1,2,3,4,6,12のとき n=288÷(その2乗) は？</p><div class="opts"><button type="button" class="opt" data-ok="1">全部整数になる（288,72,32,18,8,2）</button><button type="button" class="opt" data-ok="0">1つも整数にならない</button><button type="button" class="opt" data-ok="0">半分だけ整数になる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：288÷1,÷4,÷9,÷16,÷36,÷144 を確かめる。</p><div class="expl-step" hidden>全部整数。nは6つある。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>√の値が5、7、8、9、10、11では？</p><div class="opts"><button type="button" class="opt" data-ok="0">nが増える</button><button type="button" class="opt" data-ok="1">288の約数になる2乗の数は1、4、9、16、36、144だけなので割り切れない</button><button type="button" class="opt" data-ok="0">nは整数になる</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：288=2<sup>5</sup>×3<sup>2</sup>。2乗の約数を数える。</p><div class="expl-step" hidden>2乗の約数はその6つだけ。nは6個。</div></div>
+</div></section>
+<section class="card" id="m5" hidden data-field="式の値・因数分解" data-title="問2（カ）式の値" data-final="4番（6√2）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（カ）式の値</h2><span class="badge must">式の値・因数分解</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>x=√5+√2、y=√5−√2 のとき、x<sup>2</sup>y−xy<sup>2</sup> の値を求めよ。<br>1. 2√5　2. 2√6　3. 5√2　4. 6√2</p></div></div><div class="plain">代入の前に式の形を見る。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。x<sup>2</sup>y−xy<sup>2</sup> の2つの項に共通しているのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">y だけ</button><button type="button" class="opt" data-ok="0">x だけ</button><button type="button" class="opt" data-ok="1">xy の両方</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：x<sup>2</sup>y=xy×x、xy<sup>2</sup>=xy×y。</p><div class="expl-step" hidden>共通因数は xy。くくると xy(x−y) になる。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>xy=(√5+√2)(√5−√2) は？</p><div class="opts"><button type="button" class="opt" data-ok="1">5−2=3</button><button type="button" class="opt" data-ok="0">5+2=7</button><button type="button" class="opt" data-ok="0">√10</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：(□+△)(□−△)=□<sup>2</sup>−△<sup>2</sup>。</p><div class="expl-step" hidden>xy=5−2=3。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>x−y=(√5+√2)−(√5−√2) は？</p><div class="opts"><button type="button" class="opt" data-ok="1">2√2</button><button type="button" class="opt" data-ok="0">2√5</button><button type="button" class="opt" data-ok="0">0</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：√5が消えて √2−(−√2)。</p><div class="expl-step" hidden>x−y=2√2。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>xy(x−y)=3×2√2 は？</p><div class="opts"><button type="button" class="opt" data-ok="0">5√2</button><button type="button" class="opt" data-ok="1">6√2</button><button type="button" class="opt" data-ok="0">6√5</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：3×2=6。</p><div class="expl-step" hidden>6√2。4番。</div></div>
+</div></section>
+<section class="card" id="m5v" hidden data-field="式の値・因数分解" data-title="問2（カ）式の値" data-final="8√3"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（カ）式の値・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>x=√7+√3、y=√7−√3 のとき、x<sup>2</sup>y−xy<sup>2</sup> の値を求めよ。</p></div></div><div class="plain">代入の前に式の形を見る。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。x<sup>2</sup>y−xy<sup>2</sup> をくくると？</p><div class="opts"><button type="button" class="opt" data-ok="0">x(x−y)</button><button type="button" class="opt" data-ok="1">xy(x−y)</button><button type="button" class="opt" data-ok="0">y(x−y)</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：共通因数はxy。</p><div class="expl-step" hidden>xy(x−y)。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>xy=(√7+√3)(√7−√3) は？</p><div class="opts"><button type="button" class="opt" data-ok="0">10</button><button type="button" class="opt" data-ok="1">4</button><button type="button" class="opt" data-ok="0">√21</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：7−3。</p><div class="expl-step" hidden>xy=4。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>x−y は？</p><div class="opts"><button type="button" class="opt" data-ok="0">0</button><button type="button" class="opt" data-ok="1">2√3</button><button type="button" class="opt" data-ok="0">2√7</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：√7が消える。</p><div class="expl-step" hidden>x−y=2√3。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>xy(x−y) は？</p><div class="opts"><button type="button" class="opt" data-ok="0">6√3</button><button type="button" class="opt" data-ok="0">8√7</button><button type="button" class="opt" data-ok="1">8√3</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：4×2√3。</p><div class="expl-step" hidden>8√3。</div></div>
+</div></section>
+<section class="card" id="m6" hidden data-field="図形・証明" data-title="問3（ア）(i) 相似の証明" data-final="(a)2番、(b)3番、(c)4番"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ア）(i) 相似の証明</h2><span class="badge must">図形・証明</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><svg viewBox="0 0 320 210" role="img" aria-label="三角形ABCの図"><polygon points="250,15 35,185 235,185" fill="none" stroke="#334155" stroke-width="2"/><line x1="142" y1="100" x2="300" y2="100" stroke="#334155" stroke-width="2"/><line x1="35" y1="185" x2="300" y2="100" stroke="#334155" stroke-width="2"/><circle cx="142" cy="100" r="3"/><circle cx="242" cy="100" r="3"/><circle cx="300" cy="100" r="3"/><circle cx="241" cy="119" r="3"/><text x="252" y="14" font-size="16">A</text><text x="18" y="200" font-size="16">B</text><text x="238" y="203" font-size="16">C</text><text x="128" y="94" font-size="15">D</text><text x="238" y="90" font-size="15">E</text><text x="302" y="94" font-size="15">F</text><text x="246" y="122" font-size="15">G</text></svg>∠ACBが鈍角の三角形ABCがあり、2点D、Eはそれぞれ辺AB、ACの中点である。線分DEの延長上に点Fを、∠BAC=∠BFD となるようにとり、辺ACと線分BFとの交点をGとする。△ADEと△BGCが相似であることの証明で、(a)〜(c)に入るものを選べ。<br>証明：中点連結定理より BC∥DE ……①　①より平行線の同位角は等しいから (a)　よって ∠AED=∠BCG ……②　仮定より ∠BAC=∠BFD ……③　①より BC∥DF で平行線の錯角は等しいから (b)　③④より ∠BAC=∠CBF、よって ∠DAE=∠GBC ……⑤　②⑤より (c) から △ADE∽△BGC<br>(a)(b)の選択肢 1. ∠ADE=∠ABC　2. ∠AED=∠ACB　3. ∠BFD=∠CBF　4. ∠BGC=∠FGE<br>(c)の選択肢 1. 1組の辺とその両端の角がそれぞれ等しい　2. 2組の辺の比とその間の角がそれぞれ等しい　3. 3組の辺の比がすべて等しい　4. 2組の角がそれぞれ等しい</p></div></div><div class="plain">証明は前後の行をつなげて読む。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>まず読み取り。(a)のすぐ次の行は「よって ∠AED=∠BCG」。だから (a) は、∠AED と等しい角が書いてあるもの。どれ？</p><div class="opts"><button type="button" class="opt" data-ok="0">∠ADE=∠ABC</button><button type="button" class="opt" data-ok="0">∠BGC=∠FGE</button><button type="button" class="opt" data-ok="1">∠AED=∠ACB</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：∠BCG は ∠ACB と同じ角（GはAC上）。</p><div class="expl-step" hidden>∠BCG=∠ACB だから、(a)は ∠AED=∠ACB で2番。次の行から逆に読むのがコツ。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>(b)の次の行は「③④より ∠BAC=∠CBF」。③は ∠BAC=∠BFD。だから (b) は ∠BFD と等しい角。どれ？</p><div class="opts"><button type="button" class="opt" data-ok="1">∠BFD=∠CBF</button><button type="button" class="opt" data-ok="0">∠ADE=∠ABC</button><button type="button" class="opt" data-ok="0">∠AED=∠ACB</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：∠BFD=∠CBF なら、∠BAC=∠BFD=∠CBF とつながる。</p><div class="expl-step" hidden>(b)は ∠BFD=∠CBF で3番。BC∥DF の錯角。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>②と⑤で分かったのは、2組の角が等しいこと。(c)に入る相似条件は？</p><div class="opts"><button type="button" class="opt" data-ok="1">2組の角がそれぞれ等しい</button><button type="button" class="opt" data-ok="0">2組の辺の比とその間の角がそれぞれ等しい</button><button type="button" class="opt" data-ok="0">3組の辺の比がすべて等しい</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：角が2組そろったら、この条件。</p><div class="expl-step" hidden>(c)は「2組の角がそれぞれ等しい」で4番。</div></div>
+</div></section>
+<section class="card" id="m6v" hidden data-field="図形・証明" data-title="問3（ア）(i) 相似の証明" data-final="(あ)2番、(い)1番、(う)2番"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ア）(i) 相似の証明・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><svg viewBox="0 0 320 210" role="img" aria-label="三角形ABCの図"><polygon points="250,15 35,185 235,185" fill="none" stroke="#334155" stroke-width="2"/><line x1="142" y1="100" x2="300" y2="100" stroke="#334155" stroke-width="2"/><line x1="35" y1="185" x2="300" y2="100" stroke="#334155" stroke-width="2"/><circle cx="142" cy="100" r="3"/><circle cx="242" cy="100" r="3"/><circle cx="300" cy="100" r="3"/><circle cx="241" cy="119" r="3"/><text x="252" y="14" font-size="16">A</text><text x="18" y="200" font-size="16">B</text><text x="238" y="203" font-size="16">C</text><text x="128" y="94" font-size="15">D</text><text x="238" y="90" font-size="15">E</text><text x="302" y="94" font-size="15">F</text><text x="246" y="122" font-size="15">G</text></svg>同じ図で、D、Eは辺AB、ACの中点、FはDEの延長上の点で ∠BAC=∠BFD、GはACとBFの交点である。次の空欄に入るものを選べ。<br>BC∥DF だから、平行線の錯角で (あ)。また BC∥DE だから、同位角で (い)。△ADEと△BGCは (う) から相似である。<br>(あ)(い)の選択肢 1. ∠AED=∠ACB　2. ∠BFD=∠CBF　3. ∠ADE=∠ABC<br>(う)の選択肢 1. 3組の辺の比がすべて等しい　2. 2組の角がそれぞれ等しい　3. 1組の辺とその両端の角がそれぞれ等しい</p></div></div><div class="plain">証明は前後の行をつなげて読む。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>まず読み取り。BC∥DF の錯角は、DFとBCをはさむ角の組。どれ？</p><div class="opts"><button type="button" class="opt" data-ok="0">∠ADE=∠ABC</button><button type="button" class="opt" data-ok="0">∠AED=∠ACB</button><button type="button" class="opt" data-ok="1">∠BFD=∠CBF</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：錯角は平行線の内側で反対向き。</p><div class="expl-step" hidden>(あ)は ∠BFD=∠CBF で2番。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>BC∥DE の同位角で、∠AED と等しいのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">∠BFD</button><button type="button" class="opt" data-ok="0">∠ABC</button><button type="button" class="opt" data-ok="1">∠ACB</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：EとCが対応する位置。</p><div class="expl-step" hidden>(い)は ∠AED=∠ACB で1番。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>相似条件 (う) は？</p><div class="opts"><button type="button" class="opt" data-ok="0">3組の辺の比がすべて等しい</button><button type="button" class="opt" data-ok="1">2組の角がそれぞれ等しい</button><button type="button" class="opt" data-ok="0">1組の辺とその両端の角がそれぞれ等しい</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：角が2組そろった。</p><div class="expl-step" hidden>(う)は2番。</div></div>
+</div></section>
+<section class="card" id="m7" hidden data-field="図形・相似" data-title="問3（ア）(ii) 線分DFの長さ" data-final="&lt;span class="frac"&gt;&lt;span&gt;16&lt;/span&gt;&lt;span&gt;3&lt;/span&gt;&lt;/span&gt;cm（あい=16、う=3）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ア）(ii) 線分DFの長さ</h2><span class="badge must">図形・相似</span></div><p class="points">5点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><svg viewBox="0 0 320 210" role="img" aria-label="三角形ABCの図"><polygon points="250,15 35,185 235,185" fill="none" stroke="#334155" stroke-width="2"/><line x1="142" y1="100" x2="300" y2="100" stroke="#334155" stroke-width="2"/><line x1="35" y1="185" x2="300" y2="100" stroke="#334155" stroke-width="2"/><circle cx="142" cy="100" r="3"/><circle cx="242" cy="100" r="3"/><circle cx="300" cy="100" r="3"/><circle cx="241" cy="119" r="3"/><text x="252" y="14" font-size="16">A</text><text x="18" y="200" font-size="16">B</text><text x="238" y="203" font-size="16">C</text><text x="128" y="94" font-size="15">D</text><text x="238" y="90" font-size="15">E</text><text x="302" y="94" font-size="15">F</text><text x="246" y="122" font-size="15">G</text></svg>前の問題と同じ図。AC=10cm、BC=6cmのとき、線分DFの長さは <span class="frac"><span>あい</span><span>う</span></span> cmである。あ・い・うに入る数字を求めよ。</p></div></div><div class="plain">求める長さを部分に分けて考える。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/6 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/6</p><p>まず読み取り。DFは、図のどこからどこまで？</p><div class="opts"><button type="button" class="opt" data-ok="0">DからEまで</button><button type="button" class="opt" data-ok="1">DからFまで（Eを通る）</button><button type="button" class="opt" data-ok="0">EからFまで</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：FはDEの延長上。DF=DE+EF。</p><div class="expl-step" hidden>DF=DE+EF。2つに分けて出す。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/6</p><p>D、Eは中点だから DE は BC の半分。DE は？</p><div class="opts"><button type="button" class="opt" data-ok="1">3cm</button><button type="button" class="opt" data-ok="0">5cm</button><button type="button" class="opt" data-ok="0">6cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：中点連結定理：DEはBCの半分で平行。</p><div class="expl-step" hidden>DE=3cm。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/6</p><p>△ADE∽△BGC で、AE=5cm、BC=6cm。対応する辺 DE と GC の関係は？</p><div class="opts"><button type="button" class="opt" data-ok="0">DE：GC=6：5 だから GC=<span class="frac"><span>5</span><span>2</span></span>cm</button><button type="button" class="opt" data-ok="0">GC=DE=3cm</button><button type="button" class="opt" data-ok="1">DE：GC=5：6 だから GC=<span class="frac"><span>18</span><span>5</span></span>cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：AE：BC=5：6 が相似比。</p><div class="expl-step" hidden>相似比5：6より GC=3×<span class="frac"><span>6</span><span>5</span></span>=<span class="frac"><span>18</span><span>5</span></span>cm（3.6cm）。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/6</p><p>AC=10cm、AE=5cm、GC=3.6cm。EG は？</p><div class="opts"><button type="button" class="opt" data-ok="1">EG=10−5−3.6=1.4cm</button><button type="button" class="opt" data-ok="0">EG=5+3.6=8.6cm</button><button type="button" class="opt" data-ok="0">EG=3.6−1.4=2.2cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：A―E―G―C の順に並ぶ。</p><div class="expl-step" hidden>EG=1.4cm=<span class="frac"><span>7</span><span>5</span></span>cm。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/6</p><p>DE∥BC だから △GEF∽△GCB。EF は？</p><div class="opts"><button type="button" class="opt" data-ok="0">EF=6×<span class="frac"><span>18</span><span>7</span></span>cm</button><button type="button" class="opt" data-ok="1">EF=6×<span class="frac"><span>7</span><span>18</span></span>=<span class="frac"><span>7</span><span>3</span></span>cm</button><button type="button" class="opt" data-ok="0">EF=3cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：EG：GC=1.4：3.6=7：18。</p><div class="expl-step" hidden>EF=BC×<span class="frac"><span>7</span><span>18</span></span>=<span class="frac"><span>7</span><span>3</span></span>cm。</div></div>
+<div class="stepq" data-step="5" hidden><p class="step-no">ステップ6/6</p><p>DF=DE+EF=3+<span class="frac"><span>7</span><span>3</span></span> は？</p><div class="opts"><button type="button" class="opt" data-ok="1"><span class="frac"><span>16</span><span>3</span></span>cm</button><button type="button" class="opt" data-ok="0"><span class="frac"><span>13</span><span>3</span></span>cm</button><button type="button" class="opt" data-ok="0"><span class="frac"><span>10</span><span>3</span></span>cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：3=<span class="frac"><span>9</span><span>3</span></span>。</p><div class="expl-step" hidden><span class="frac"><span>9</span><span>3</span></span>+<span class="frac"><span>7</span><span>3</span></span>=<span class="frac"><span>16</span><span>3</span></span>cm。あい=16、う=3。</div></div>
+</div></section>
+<section class="card" id="m7v" hidden data-field="図形・相似" data-title="問3（ア）(ii) 線分DFの長さ" data-final="5cm"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ア）(ii) 線分DFの長さ・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><svg viewBox="0 0 320 210" role="img" aria-label="三角形ABCの図"><polygon points="250,15 35,185 235,185" fill="none" stroke="#334155" stroke-width="2"/><line x1="142" y1="100" x2="300" y2="100" stroke="#334155" stroke-width="2"/><line x1="35" y1="185" x2="300" y2="100" stroke="#334155" stroke-width="2"/><circle cx="142" cy="100" r="3"/><circle cx="242" cy="100" r="3"/><circle cx="300" cy="100" r="3"/><circle cx="241" cy="119" r="3"/><text x="252" y="14" font-size="16">A</text><text x="18" y="200" font-size="16">B</text><text x="238" y="203" font-size="16">C</text><text x="128" y="94" font-size="15">D</text><text x="238" y="90" font-size="15">E</text><text x="302" y="94" font-size="15">F</text><text x="246" y="122" font-size="15">G</text></svg>同じ図で AC=12cm、BC=8cm のとき、線分DFの長さを求めよ。</p></div></div><div class="plain">求める長さを部分に分けて考える。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/5 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/5</p><p>まず読み取り。DFはどう分ける？</p><div class="opts"><button type="button" class="opt" data-ok="0">EFだけ</button><button type="button" class="opt" data-ok="0">DE−EF</button><button type="button" class="opt" data-ok="1">DE+EF</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：FはDEの延長上。</p><div class="expl-step" hidden>DF=DE+EF。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/5</p><p>DE は？（BC=8cm）</p><div class="opts"><button type="button" class="opt" data-ok="0">8cm</button><button type="button" class="opt" data-ok="0">6cm</button><button type="button" class="opt" data-ok="1">4cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：中点連結で半分。</p><div class="expl-step" hidden>DE=4cm。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/5</p><p>AE=6cm、BC=8cm、△ADE∽△BGC の相似比は？</p><div class="opts"><button type="button" class="opt" data-ok="0">8：6=4：3</button><button type="button" class="opt" data-ok="1">6：8=3：4</button><button type="button" class="opt" data-ok="0">1：2</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：AE：BC。</p><div class="expl-step" hidden>相似比3：4。GC=4×<span class="frac"><span>4</span><span>3</span></span>=<span class="frac"><span>16</span><span>3</span></span>cm。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/5</p><p>EG は？（AC=12、AE=6、GC=<span class="frac"><span>16</span><span>3</span></span>）</p><div class="opts"><button type="button" class="opt" data-ok="0">2cm</button><button type="button" class="opt" data-ok="1"><span class="frac"><span>2</span><span>3</span></span>cm</button><button type="button" class="opt" data-ok="0"><span class="frac"><span>4</span><span>3</span></span>cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：EG=12−6−<span class="frac"><span>16</span><span>3</span></span>。</p><div class="expl-step" hidden>EG=<span class="frac"><span>2</span><span>3</span></span>cm。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/5</p><p>△GEF∽△GCB で EF は？</p><div class="opts"><button type="button" class="opt" data-ok="0">2cm</button><button type="button" class="opt" data-ok="1">1cm</button><button type="button" class="opt" data-ok="0">4cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：EG：GC=<span class="frac"><span>2</span><span>3</span></span>：<span class="frac"><span>16</span><span>3</span></span>=1：8。EF=8×<span class="frac"><span>1</span><span>8</span></span>。</p><div class="expl-step" hidden>EF=1cm。DF=4+1=5cm。</div></div>
+</div></section>
+<section class="card" id="m8" hidden data-field="データの活用" data-title="問3（イ）(ii) 資料の読み取り" data-final="6番（Ⅱ、Ⅲ、Ⅳ）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（イ）(ii) 資料の読み取り</h2><span class="badge must">データの活用</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><table><tr><th>A（人）</th><td>18</td><td>21</td><td>28</td><td>33</td><td>26</td><td>33</td><td>24</td><td>23</td><td>30</td><td>27</td><td>18</td><td>17</td><td>26</td><td>25</td></tr><tr><th>B（人）</th><td>16</td><td>26</td><td>24</td><td>17</td><td>30</td><td>18</td><td>29</td><td>34</td><td>33</td><td>26</td><td>19</td><td>16</td><td>33</td><td>20</td></tr><tr><th>C（人）</th><td>16</td><td>26</td><td>22</td><td>30</td><td>26</td><td>33</td><td>24</td><td>17</td><td>18</td><td>22</td><td>28</td><td>20</td><td>24</td><td>31</td></tr></table>資料は、12月のある14日間におけるレストランA、B、Cの開店前に並んだ人数である。資料から読み取れることがらを、次のⅠ〜Ⅳの中からすべて選んだときの組み合わせとして最も適するものを選べ。<br>Ⅰ どのレストランも、開店前に30人以上並んだ日数は3日以下である。<br>Ⅱ 開店前に並んだ人数の四分位範囲は、レストランAよりレストランCの方が大きい。<br>Ⅲ 3つのレストランのうち、開店前に並んだ人数の中央値は、レストランAが最も大きい。<br>Ⅳ 3つのレストランのうち、開店前に並んだ人数の平均値は、レストランAが最も大きい。<br>1. Ⅰ、Ⅱ　2. Ⅰ、Ⅳ　3. Ⅱ、Ⅲ　4. Ⅱ、Ⅳ　5. Ⅰ、Ⅱ、Ⅳ　6. Ⅱ、Ⅲ、Ⅳ</p></div></div><div class="plain">Ⅰ〜Ⅳを1つずつ資料で確かめる。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/6 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/6</p><p>まず読み取り。Ⅰ「30人以上並んだ日数は3日以下」を確かめるには、何を数える？</p><div class="opts"><button type="button" class="opt" data-ok="0">各レストランの最大値</button><button type="button" class="opt" data-ok="0">各レストランの合計</button><button type="button" class="opt" data-ok="1">各レストランで30以上の数字の個数</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：「30人以上」の日数を数える。</p><div class="expl-step" hidden>Aは33,33,30の3日、Bは30,34,33,33の4日、Cは30,33,31の3日。Bが4日あるのでⅠは間違い。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/6</p><p>Ⅱの四分位範囲は「第3四分位数−第1四分位数」。Aを小さい順に並べると 17,18,18,21,23,24,25,26,26,27,28,30,33,33。第1四分位数と第3四分位数は？</p><div class="opts"><button type="button" class="opt" data-ok="1">21と28</button><button type="button" class="opt" data-ok="0">18と30</button><button type="button" class="opt" data-ok="0">24と26</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：下半分の真ん中と上半分の真ん中。</p><div class="expl-step" hidden>Aは21と28で四分位範囲は7。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/6</p><p>Cを小さい順に並べると 16,17,18,20,22,22,24,24,26,26,28,30,31,33。Cの四分位範囲は？</p><div class="opts"><button type="button" class="opt" data-ok="0">10</button><button type="button" class="opt" data-ok="1">8</button><button type="button" class="opt" data-ok="0">6</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：第1は20、第3は28。</p><div class="expl-step" hidden>Cは28−20=8。Aの7より大きいのでⅡは正しい。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/6</p><p>Ⅲの中央値（14個の真ん中2つの平均）は、A・B・Cで？</p><div class="opts"><button type="button" class="opt" data-ok="0">Cが最も大きい</button><button type="button" class="opt" data-ok="1">Aが25.5で最も大きい</button><button type="button" class="opt" data-ok="0">Bが最も大きい</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：Aは25と26の平均25.5、Bは24と26の平均25、Cは24と24の平均24。</p><div class="expl-step" hidden>Aが最も大きい。Ⅲは正しい。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/6</p><p>Ⅳの平均値は合計で比べられる。合計はAが349、Bが341、Cが337。Ⅳは？</p><div class="opts"><button type="button" class="opt" data-ok="0">間違い（Bが最も大きい）</button><button type="button" class="opt" data-ok="1">正しい（Aが最も大きい）</button><button type="button" class="opt" data-ok="0">間違い（Cが最も大きい）</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：日数が同じ14日だから合計で比べられる。</p><div class="expl-step" hidden>Aが最も大きい。Ⅳは正しい。</div></div>
+<div class="stepq" data-step="5" hidden><p class="step-no">ステップ6/6</p><p>正しいのはⅡ、Ⅲ、Ⅳ。組み合わせは？</p><div class="opts"><button type="button" class="opt" data-ok="0">3番（Ⅱ、Ⅲ）</button><button type="button" class="opt" data-ok="0">5番（Ⅰ、Ⅱ、Ⅳ）</button><button type="button" class="opt" data-ok="1">6番（Ⅱ、Ⅲ、Ⅳ）</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：Ⅰだけ間違い。</p><div class="expl-step" hidden>6番。</div></div>
+</div></section>
+<section class="card" id="m8v" hidden data-field="データの活用" data-title="問3（イ）(ii) 資料の読み取り" data-final="2番（Ⅰ、Ⅲ、Ⅳ）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（イ）(ii) 資料の読み取り・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><table><tr><th>A（人）</th><td>18</td><td>21</td><td>28</td><td>33</td><td>26</td><td>33</td><td>24</td><td>23</td><td>30</td><td>27</td><td>18</td><td>17</td><td>26</td><td>25</td></tr><tr><th>B（人）</th><td>16</td><td>26</td><td>24</td><td>17</td><td>30</td><td>18</td><td>29</td><td>34</td><td>33</td><td>26</td><td>19</td><td>16</td><td>33</td><td>20</td></tr><tr><th>C（人）</th><td>16</td><td>26</td><td>22</td><td>30</td><td>26</td><td>33</td><td>24</td><td>17</td><td>18</td><td>22</td><td>28</td><td>20</td><td>24</td><td>31</td></tr></table>同じ資料で、読み取れることがらをすべて選べ。<br>Ⅰ 四分位範囲はレストランBが最も大きい。<br>Ⅱ 中央値はレストランCが最も大きい。<br>Ⅲ 平均値はレストランAがレストランCより大きい。<br>Ⅳ レストランBで30人以上並んだ日数は4日である。<br>1. Ⅰ、Ⅱ　2. Ⅰ、Ⅲ、Ⅳ　3. Ⅱ、Ⅲ　4. Ⅰ、Ⅳ　5. Ⅲ、Ⅳ　6. Ⅰ、Ⅱ、Ⅲ、Ⅳ</p></div></div><div class="plain">Ⅰ〜Ⅳを1つずつ資料で確かめる。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/5 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/5</p><p>まず読み取り。Ⅰの四分位範囲、Bは小さい順で 16,16,17,18,19,20,24,26,26,29,30,33,33,34。第1と第3は？</p><div class="opts"><button type="button" class="opt" data-ok="0">20と29で範囲9</button><button type="button" class="opt" data-ok="1">18と30で範囲12</button><button type="button" class="opt" data-ok="0">16と34で範囲18</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：下半分・上半分の真ん中。</p><div class="expl-step" hidden>Bは30−18=12。Aは7、Cは8なのでBが最も大きい。Ⅰは正しい。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/5</p><p>Ⅱ 中央値が最も大きいのは？</p><div class="opts"><button type="button" class="opt" data-ok="1">A</button><button type="button" class="opt" data-ok="0">B</button><button type="button" class="opt" data-ok="0">C</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：A25.5、B25、C24。</p><div class="expl-step" hidden>Aが最も大きいのでⅡは間違い。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/5</p><p>Ⅲ 合計はA349、C337。平均値は？</p><div class="opts"><button type="button" class="opt" data-ok="0">Cの方が大きい</button><button type="button" class="opt" data-ok="1">Aの方が大きい</button><button type="button" class="opt" data-ok="0">同じ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：日数が同じ。</p><div class="expl-step" hidden>Ⅲは正しい。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/5</p><p>Ⅳ Bで30以上の日数は？（30,34,33,33）</p><div class="opts"><button type="button" class="opt" data-ok="0">3日</button><button type="button" class="opt" data-ok="1">4日</button><button type="button" class="opt" data-ok="0">5日</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：数える。</p><div class="expl-step" hidden>4日。Ⅳは正しい。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/5</p><p>正しい組み合わせは？</p><div class="opts"><button type="button" class="opt" data-ok="0">6番（全部）</button><button type="button" class="opt" data-ok="1">2番（Ⅰ、Ⅲ、Ⅳ）</button><button type="button" class="opt" data-ok="0">4番（Ⅰ、Ⅳ）</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：Ⅱだけ間違い。</p><div class="expl-step" hidden>2番。</div></div>
+</div></section>
+<section class="card" id="m9" hidden data-field="図形・面積比" data-title="問3（ウ）三角形の面積比" data-final="2：9（え=2、お=9）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ウ）三角形の面積比</h2><span class="badge must">図形・面積比</span></div><p class="points">5点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><svg viewBox="0 0 320 230" role="img" aria-label="正三角形ABCの図"><polygon points="160,18 35,215 285,215" fill="none" stroke="#334155" stroke-width="2"/><polygon points="118,84 202,215 192,67" fill="rgba(249,115,22,.18)" stroke="#334155" stroke-width="2"/><text x="152" y="15" font-size="16">A</text><text x="18" y="228" font-size="16">B</text><text x="288" y="228" font-size="16">C</text><text x="100" y="82" font-size="15">D</text><text x="198" y="230" font-size="15">E</text><text x="196" y="60" font-size="15">F</text></svg>三角形ABCは正三角形である。点Dは辺AB上の点で AD：DB=1：2、点Eは辺BC上の点で BE：EC=2：1、点Fは辺AC上の点で AF：FC=1：3である。三角形DEFの面積をS、三角形ABCの面積をTとするとき、S：Tを最も簡単な整数の比で表せ。</p></div></div><div class="plain">真ん中と周りの関係を見る。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/5 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/5</p><p>まず読み取り。S（真ん中の△DEF）は、どう出すのが楽？</p><div class="opts"><button type="button" class="opt" data-ok="1">Tから周りの3つの三角形を引く</button><button type="button" class="opt" data-ok="0">底辺と高さを測る</button><button type="button" class="opt" data-ok="0">正三角形の公式で出す</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：周りは辺の比で出せる。</p><div class="expl-step" hidden>S=T−(△ADF+△BDE+△CEF)。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/5</p><p>△ADFは、ADがABの<span class="frac"><span>1</span><span>3</span></span>、AFがACの<span class="frac"><span>1</span><span>4</span></span>。面積はTの何倍？</p><div class="opts"><button type="button" class="opt" data-ok="0"><span class="frac"><span>1</span><span>7</span></span>倍</button><button type="button" class="opt" data-ok="0"><span class="frac"><span>1</span><span>3</span></span>倍</button><button type="button" class="opt" data-ok="1"><span class="frac"><span>1</span><span>12</span></span>倍</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：2辺がそれぞれ何倍かで面積が決まる。<span class="frac"><span>1</span><span>3</span></span>×<span class="frac"><span>1</span><span>4</span></span>。</p><div class="expl-step" hidden>△ADF=<span class="frac"><span>1</span><span>12</span></span>T。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/5</p><p>△BDEは、DBがABの<span class="frac"><span>2</span><span>3</span></span>、BEがBCの<span class="frac"><span>2</span><span>3</span></span>。面積は？</p><div class="opts"><button type="button" class="opt" data-ok="0"><span class="frac"><span>4</span><span>6</span></span>倍</button><button type="button" class="opt" data-ok="1"><span class="frac"><span>4</span><span>9</span></span>倍</button><button type="button" class="opt" data-ok="0"><span class="frac"><span>2</span><span>3</span></span>倍</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：<span class="frac"><span>2</span><span>3</span></span>×<span class="frac"><span>2</span><span>3</span></span>。</p><div class="expl-step" hidden>△BDE=<span class="frac"><span>4</span><span>9</span></span>T。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/5</p><p>△CEFは、ECがBCの<span class="frac"><span>1</span><span>3</span></span>、FCがACの<span class="frac"><span>3</span><span>4</span></span>。面積は？</p><div class="opts"><button type="button" class="opt" data-ok="1"><span class="frac"><span>1</span><span>4</span></span>倍</button><button type="button" class="opt" data-ok="0"><span class="frac"><span>3</span><span>7</span></span>倍</button><button type="button" class="opt" data-ok="0"><span class="frac"><span>1</span><span>12</span></span>倍</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：<span class="frac"><span>1</span><span>3</span></span>×<span class="frac"><span>3</span><span>4</span></span>。</p><div class="expl-step" hidden>△CEF=<span class="frac"><span>1</span><span>4</span></span>T。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/5</p><p>Tを36マスとすると、周りは △ADF=3マス、△BDE=16マス、△CEF=9マス。真ん中Sは何マス？</p><div class="opts"><button type="button" class="opt" data-ok="0">9マス</button><button type="button" class="opt" data-ok="1">8マス</button><button type="button" class="opt" data-ok="0">7マス</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：36−3−16−9。</p><div class="expl-step" hidden>S=8マス。S：T=8：36=2：9。</div></div>
+</div></section>
+<section class="card" id="m9v" hidden data-field="図形・面積比" data-title="問3（ウ）三角形の面積比" data-final="5：18"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ウ）三角形の面積比・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><svg viewBox="0 0 320 230" role="img" aria-label="正三角形ABCの図"><polygon points="160,18 35,215 285,215" fill="none" stroke="#334155" stroke-width="2"/><polygon points="98,117 118,215 243,149" fill="rgba(249,115,22,.18)" stroke="#334155" stroke-width="2"/><text x="152" y="15" font-size="16">A</text><text x="18" y="228" font-size="16">B</text><text x="288" y="228" font-size="16">C</text><text x="80" y="115" font-size="15">D</text><text x="112" y="230" font-size="15">E</text><text x="247" y="145" font-size="15">F</text></svg>三角形ABCは正三角形。Dは辺AB上で AD：DB=1：1、Eは辺BC上で BE：EC=1：2、Fは辺AC上で AF：FC=2：1である。△DEFの面積Sと△ABCの面積Tの比 S：T を求めよ。</p></div></div><div class="plain">真ん中と周りの関係を見る。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/5 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/5</p><p>まず読み取り。Sはどう出す？</p><div class="opts"><button type="button" class="opt" data-ok="0">底辺×高さで出す</button><button type="button" class="opt" data-ok="0">周りの3つを足す</button><button type="button" class="opt" data-ok="1">Tから周りの3つを引く</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：周りは辺の比で出せる。</p><div class="expl-step" hidden>S=T−周り。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/5</p><p>△ADF（ADは<span class="frac"><span>1</span><span>2</span></span>、AFは<span class="frac"><span>2</span><span>3</span></span>）はTの何倍？</p><div class="opts"><button type="button" class="opt" data-ok="0"><span class="frac"><span>2</span><span>5</span></span>倍</button><button type="button" class="opt" data-ok="0"><span class="frac"><span>1</span><span>6</span></span>倍</button><button type="button" class="opt" data-ok="1"><span class="frac"><span>1</span><span>3</span></span>倍</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：<span class="frac"><span>1</span><span>2</span></span>×<span class="frac"><span>2</span><span>3</span></span>。</p><div class="expl-step" hidden>△ADF=<span class="frac"><span>1</span><span>3</span></span>T。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/5</p><p>△BDE（DBは<span class="frac"><span>1</span><span>2</span></span>、BEは<span class="frac"><span>1</span><span>3</span></span>）は？</p><div class="opts"><button type="button" class="opt" data-ok="1"><span class="frac"><span>1</span><span>6</span></span>倍</button><button type="button" class="opt" data-ok="0"><span class="frac"><span>1</span><span>5</span></span>倍</button><button type="button" class="opt" data-ok="0"><span class="frac"><span>2</span><span>5</span></span>倍</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：<span class="frac"><span>1</span><span>2</span></span>×<span class="frac"><span>1</span><span>3</span></span>。</p><div class="expl-step" hidden>△BDE=<span class="frac"><span>1</span><span>6</span></span>T。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/5</p><p>△CEF（ECは<span class="frac"><span>2</span><span>3</span></span>、FCは<span class="frac"><span>1</span><span>3</span></span>）は？</p><div class="opts"><button type="button" class="opt" data-ok="1"><span class="frac"><span>2</span><span>9</span></span>倍</button><button type="button" class="opt" data-ok="0"><span class="frac"><span>1</span><span>3</span></span>倍</button><button type="button" class="opt" data-ok="0"><span class="frac"><span>3</span><span>6</span></span>倍</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：<span class="frac"><span>2</span><span>3</span></span>×<span class="frac"><span>1</span><span>3</span></span>。</p><div class="expl-step" hidden>△CEF=<span class="frac"><span>2</span><span>9</span></span>T。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/5</p><p>Tを18マスとすると周りは6+3+4=13マス。S：Tは？</p><div class="opts"><button type="button" class="opt" data-ok="0">5：13</button><button type="button" class="opt" data-ok="1">5：18</button><button type="button" class="opt" data-ok="0">13：18</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：18−13=5。</p><div class="expl-step" hidden>S：T=5：18。</div></div>
+</div></section>
+<section class="card" id="m10" hidden data-field="確率" data-title="問3（エ）さいころの確率" data-final="&lt;span class="frac"&gt;&lt;span&gt;5&lt;/span&gt;&lt;span&gt;12&lt;/span&gt;&lt;/span&gt;（か=5、きく=12）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（エ）さいころの確率</h2><span class="badge must">確率</span></div><p class="points">5点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>大、小2つのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。aとbの和が素数となる確率を求めよ。答えは <span class="frac"><span>か</span><span>きく</span></span> の形である。</p></div></div><div class="plain">全部で何通りかから考える。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/5 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/5</p><p>まず読み取り。さいころ2つの出方は全部で何通り？</p><div class="opts"><button type="button" class="opt" data-ok="0">21通り</button><button type="button" class="opt" data-ok="0">12通り</button><button type="button" class="opt" data-ok="1">36通り</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：6×6。大小が区別される。</p><div class="expl-step" hidden>全部で36通り。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/5</p><p>和が素数になるのは、和がいくつのとき？（2から12まで）</p><div class="opts"><button type="button" class="opt" data-ok="1">2,3,5,7,11</button><button type="button" class="opt" data-ok="0">3,5,7,9,11</button><button type="button" class="opt" data-ok="0">2,3,5,7,9,11</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：素数は1とその数でしか割れない。9は3で割れる。</p><div class="expl-step" hidden>和は2,3,5,7,11のとき。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/5</p><p>和が2、3、5になる組み合わせは合わせて何通り？（和2は1通り、和3は2通り、和5は4通り）</p><div class="opts"><button type="button" class="opt" data-ok="0">6通り</button><button type="button" class="opt" data-ok="1">7通り</button><button type="button" class="opt" data-ok="0">8通り</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1+2+4。</p><div class="expl-step" hidden>7通り。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/5</p><p>和が7は6通り、和が11は2通り。素数になるのは全部で？</p><div class="opts"><button type="button" class="opt" data-ok="1">15通り</button><button type="button" class="opt" data-ok="0">13通り</button><button type="button" class="opt" data-ok="0">17通り</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：7+6+2。</p><div class="expl-step" hidden>15通り。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/5</p><p>確率は <span class="frac"><span>15</span><span>36</span></span> を約分すると？</p><div class="opts"><button type="button" class="opt" data-ok="0"><span class="frac"><span>5</span><span>18</span></span></button><button type="button" class="opt" data-ok="0"><span class="frac"><span>3</span><span>12</span></span></button><button type="button" class="opt" data-ok="1"><span class="frac"><span>5</span><span>12</span></span></button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：3で割る。</p><div class="expl-step" hidden><span class="frac"><span>5</span><span>12</span></span>。か=5、きく=12。</div></div>
+</div></section>
+<section class="card" id="m10v" hidden data-field="確率" data-title="問3（エ）さいころの確率" data-final="&lt;span class="frac"&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;3&lt;/span&gt;&lt;/span&gt;"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（エ）さいころの確率・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>大、小2つのさいころを同時に1回投げる。出た目の和が3の倍数となる確率を求めよ。</p></div></div><div class="plain">全部で何通りかから考える。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。全部で何通り？</p><div class="opts"><button type="button" class="opt" data-ok="0">18通り</button><button type="button" class="opt" data-ok="1">36通り</button><button type="button" class="opt" data-ok="0">12通り</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：6×6。</p><div class="expl-step" hidden>36通り。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>和が3の倍数になるのは和がいくつのとき？</p><div class="opts"><button type="button" class="opt" data-ok="0">6,12</button><button type="button" class="opt" data-ok="0">3,6,9</button><button type="button" class="opt" data-ok="1">3,6,9,12</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：2から12までの3の倍数。</p><div class="expl-step" hidden>和は3,6,9,12。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>和3は2通り、和6は5通り、和9は4通り、和12は1通り。合わせて？</p><div class="opts"><button type="button" class="opt" data-ok="0">10通り</button><button type="button" class="opt" data-ok="1">12通り</button><button type="button" class="opt" data-ok="0">14通り</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：2+5+4+1。</p><div class="expl-step" hidden>12通り。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>確率は <span class="frac"><span>12</span><span>36</span></span> を約分すると？</p><div class="opts"><button type="button" class="opt" data-ok="0"><span class="frac"><span>2</span><span>9</span></span></button><button type="button" class="opt" data-ok="0"><span class="frac"><span>1</span><span>4</span></span></button><button type="button" class="opt" data-ok="1"><span class="frac"><span>1</span><span>3</span></span></button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：12で割る。</p><div class="expl-step" hidden><span class="frac"><span>1</span><span>3</span></span>。</div></div>
+</div></section>
+<section class="card" id="m11" hidden data-field="関数・グラフ" data-title="問4（ア）水そうとグラフ" data-final="3番（200cm&lt;sup&gt;3&lt;/sup&gt;）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ア）水そうとグラフ</h2><span class="badge must">関数・グラフ</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><svg viewBox="0 0 340 220" role="img" aria-label="水そうのグラフ"><line x1="45" y1="190" x2="325" y2="190" stroke="#334155" stroke-width="2"/><line x1="45" y1="190" x2="45" y2="15" stroke="#334155" stroke-width="2"/><polyline points="45,190 150,85 185,85 290,15" fill="none" stroke="#2563eb" stroke-width="3"/><text x="38" y="208" font-size="13">0</text><text x="138" y="208" font-size="13">45</text><text x="176" y="208" font-size="13">60</text><text x="282" y="208" font-size="13">x（秒）</text><text x="8" y="90" font-size="13">15</text><text x="52" y="20" font-size="13">y（cm）</text><line x1="40" y1="85" x2="50" y2="85" stroke="#334155"/><line x1="150" y1="185" x2="150" y2="195" stroke="#334155"/><line x1="185" y1="185" x2="185" y2="195" stroke="#334155"/></svg>底面が縦20cm、横40cmで高さ27cmの直方体の水そうがあり、底面は高さ15cmの板によって、縦20cm・横30cmの底面Aと、縦20cm・横10cmの底面Bに分けられている。空の状態から底面Aの方へ一定の割合で水を入れる。グラフは、水を入れ始めてからx秒後の、底面Aから水面までの高さy cmを表したものである。1秒間に入る水の体積を求めよ。<br>1. 160cm<sup>3</sup>　2. 180cm<sup>3</sup>　3. 200cm<sup>3</sup>　4. 240cm<sup>3</sup>　5. 250cm<sup>3</sup>　6. 300cm<sup>3</sup></p></div></div><div class="plain">グラフの折れ目が何を表すか読む。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。グラフが45秒で平らになり始めるのはなぜ？</p><div class="opts"><button type="button" class="opt" data-ok="1">板の高さ15cmまで来て、Bの方へ流れ始めたから</button><button type="button" class="opt" data-ok="0">水そうが満タンになったから</button><button type="button" class="opt" data-ok="0">水が止まったから</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：平らな間、Aの高さは変わらない。</p><div class="expl-step" hidden>15cmは板の高さ。45秒でAが板までいっぱいになり、Bへ流れ始める。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>45秒まで水が入っているのは底面Aだけ。Aの底面積は？</p><div class="opts"><button type="button" class="opt" data-ok="1">20×30=600cm<sup>2</sup></button><button type="button" class="opt" data-ok="0">20×40=800cm<sup>2</sup></button><button type="button" class="opt" data-ok="0">20×10=200cm<sup>2</sup></button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：Aは縦20、横30。</p><div class="expl-step" hidden>600cm<sup>2</sup>。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>45秒で入った水の体積は？（高さ15cm）</p><div class="opts"><button type="button" class="opt" data-ok="0">800×15=12000cm<sup>3</sup></button><button type="button" class="opt" data-ok="1">600×15=9000cm<sup>3</sup></button><button type="button" class="opt" data-ok="0">600×27=16200cm<sup>3</sup></button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：底面積×高さ。</p><div class="expl-step" hidden>9000cm<sup>3</sup>。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>1秒間に入る水の体積は？</p><div class="opts"><button type="button" class="opt" data-ok="1">9000÷45=200cm<sup>3</sup></button><button type="button" class="opt" data-ok="0">9000÷60=150cm<sup>3</sup></button><button type="button" class="opt" data-ok="0">9000÷15=600cm<sup>3</sup></button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：45秒で9000cm<sup>3</sup>。</p><div class="expl-step" hidden>200cm<sup>3</sup>。3番。</div></div>
+</div></section>
+<section class="card" id="m11v" hidden data-field="関数・グラフ" data-title="問4（ア）水そうとグラフ" data-final="300cm&lt;sup&gt;3&lt;/sup&gt;"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ア）水そうとグラフ・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><svg viewBox="0 0 340 220" role="img" aria-label="水そうのグラフ"><line x1="45" y1="190" x2="325" y2="190" stroke="#334155" stroke-width="2"/><line x1="45" y1="190" x2="45" y2="15" stroke="#334155" stroke-width="2"/><polyline points="45,190 150,85 185,85 290,15" fill="none" stroke="#2563eb" stroke-width="3"/><text x="38" y="208" font-size="13">0</text><text x="138" y="208" font-size="13">30</text><text x="282" y="208" font-size="13">x（秒）</text><text x="8" y="90" font-size="13">15</text><text x="52" y="20" font-size="13">y（cm）</text><line x1="40" y1="85" x2="50" y2="85" stroke="#334155"/><line x1="150" y1="185" x2="150" y2="195" stroke="#334155"/></svg>同じ水そう（底面Aは縦20cm・横30cm、板の高さ15cm）で、グラフを見ると水面が15cmになるのは30秒後だった。1秒間に入る水の体積を求めよ。</p></div></div><div class="plain">グラフの折れ目が何を表すか読む。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>まず読み取り。30秒まで水が入るのはどこ？</p><div class="opts"><button type="button" class="opt" data-ok="1">底面Aだけ</button><button type="button" class="opt" data-ok="0">底面Bだけ</button><button type="button" class="opt" data-ok="0">AとBの両方</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：板の高さまで来る前。</p><div class="expl-step" hidden>Aだけに入る。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>30秒で入った体積は？（Aの底面積600cm<sup>2</sup>、高さ15cm）</p><div class="opts"><button type="button" class="opt" data-ok="1">9000cm<sup>3</sup></button><button type="button" class="opt" data-ok="0">4500cm<sup>3</sup></button><button type="button" class="opt" data-ok="0">18000cm<sup>3</sup></button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：600×15。</p><div class="expl-step" hidden>9000cm<sup>3</sup>。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>1秒間に入る体積は？</p><div class="opts"><button type="button" class="opt" data-ok="1">300cm<sup>3</sup></button><button type="button" class="opt" data-ok="0">200cm<sup>3</sup></button><button type="button" class="opt" data-ok="0">450cm<sup>3</sup></button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：9000÷30。</p><div class="expl-step" hidden>300cm<sup>3</sup>。</div></div>
+</div></section>
+<section class="card" id="m12" hidden data-field="関数・グラフ" data-title="問4（イ）y=20になる時刻" data-final="80秒後（けこ=80）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（イ）y=20になる時刻</h2><span class="badge must">関数・グラフ</span></div><p class="points">5点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><svg viewBox="0 0 340 220" role="img" aria-label="水そうのグラフ"><line x1="45" y1="190" x2="325" y2="190" stroke="#334155" stroke-width="2"/><line x1="45" y1="190" x2="45" y2="15" stroke="#334155" stroke-width="2"/><polyline points="45,190 150,85 185,85 290,15" fill="none" stroke="#2563eb" stroke-width="3"/><text x="38" y="208" font-size="13">0</text><text x="138" y="208" font-size="13">45</text><text x="176" y="208" font-size="13">60</text><text x="282" y="208" font-size="13">x（秒）</text><text x="8" y="90" font-size="13">15</text><text x="52" y="20" font-size="13">y（cm）</text><line x1="40" y1="85" x2="50" y2="85" stroke="#334155"/><line x1="150" y1="185" x2="150" y2="195" stroke="#334155"/><line x1="185" y1="185" x2="185" y2="195" stroke="#334155"/></svg>前の問題と同じ水そうとグラフ（1秒間に200cm<sup>3</sup>、45秒で15cm、60秒まで平ら）。y=20となるのは、水を入れ始めてから何秒後か求めよ。</p></div></div><div class="plain">時間の区切りで何が変わるか読む。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/5 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/5</p><p>まず読み取り。60秒を過ぎたあと、水が入る底面は？</p><div class="opts"><button type="button" class="opt" data-ok="0">Bだけ</button><button type="button" class="opt" data-ok="1">AとBの両方（全体）</button><button type="button" class="opt" data-ok="0">Aだけ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：Bも板の高さまで来たら、全体で上がる。</p><div class="expl-step" hidden>全体の底面積 20×40=800cm<sup>2</sup> で上がる。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/5</p><p>60秒のとき高さは15cm。y=20まであと何cm上がる？</p><div class="opts"><button type="button" class="opt" data-ok="0">20cm</button><button type="button" class="opt" data-ok="0">12cm</button><button type="button" class="opt" data-ok="1">5cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：20−15。</p><div class="expl-step" hidden>あと5cm。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/5</p><p>全体の底面積800cm<sup>2</sup>で5cm上げるのに必要な水の体積は？</p><div class="opts"><button type="button" class="opt" data-ok="1">800×5=4000cm<sup>3</sup></button><button type="button" class="opt" data-ok="0">600×5=3000cm<sup>3</sup></button><button type="button" class="opt" data-ok="0">800×20=16000cm<sup>3</sup></button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：底面積×上がる高さ。</p><div class="expl-step" hidden>4000cm<sup>3</sup>。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/5</p><p>1秒に200cm<sup>3</sup>入る。4000cm<sup>3</sup>入るのにかかる時間は？</p><div class="opts"><button type="button" class="opt" data-ok="0">40秒</button><button type="button" class="opt" data-ok="0">10秒</button><button type="button" class="opt" data-ok="1">20秒</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：4000÷200。</p><div class="expl-step" hidden>20秒。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/5</p><p>60秒のあと20秒かかる。y=20になるのは？</p><div class="opts"><button type="button" class="opt" data-ok="1">80秒後</button><button type="button" class="opt" data-ok="0">100秒後</button><button type="button" class="opt" data-ok="0">65秒後</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：60+20。</p><div class="expl-step" hidden>80秒後。けこ=80。</div></div>
+</div></section>
+<section class="card" id="m12v" hidden data-field="関数・グラフ" data-title="問4（イ）y=20になる時刻" data-final="96秒後"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（イ）y=20になる時刻・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><svg viewBox="0 0 340 220" role="img" aria-label="水そうのグラフ"><line x1="45" y1="190" x2="325" y2="190" stroke="#334155" stroke-width="2"/><line x1="45" y1="190" x2="45" y2="15" stroke="#334155" stroke-width="2"/><polyline points="45,190 150,85 185,85 290,15" fill="none" stroke="#2563eb" stroke-width="3"/><text x="38" y="208" font-size="13">0</text><text x="138" y="208" font-size="13">45</text><text x="176" y="208" font-size="13">60</text><text x="282" y="208" font-size="13">x（秒）</text><text x="8" y="90" font-size="13">15</text><text x="52" y="20" font-size="13">y（cm）</text><line x1="40" y1="85" x2="50" y2="85" stroke="#334155"/><line x1="150" y1="185" x2="150" y2="195" stroke="#334155"/><line x1="185" y1="185" x2="185" y2="195" stroke="#334155"/></svg>同じ水そうとグラフ（1秒間に200cm<sup>3</sup>、60秒で高さ15cm、その後は全体の底面積800cm<sup>2</sup>で上がる）。y=24となるのは何秒後か求めよ。</p></div></div><div class="plain">時間の区切りで何が変わるか読む。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。60秒のあと底面積はいくつで考える？</p><div class="opts"><button type="button" class="opt" data-ok="0">200cm<sup>2</sup>（Bだけ）</button><button type="button" class="opt" data-ok="0">600cm<sup>2</sup>（Aだけ）</button><button type="button" class="opt" data-ok="1">800cm<sup>2</sup>（全体）</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：両方いっぱいになったあと。</p><div class="expl-step" hidden>全体800cm<sup>2</sup>。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>15cmから24cmまで上げるのに必要な体積は？</p><div class="opts"><button type="button" class="opt" data-ok="1">800×9=7200cm<sup>3</sup></button><button type="button" class="opt" data-ok="0">800×24=19200cm<sup>3</sup></button><button type="button" class="opt" data-ok="0">600×9=5400cm<sup>3</sup></button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：上がるのは9cm。</p><div class="expl-step" hidden>7200cm<sup>3</sup>。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>かかる時間は？（1秒に200cm<sup>3</sup>）</p><div class="opts"><button type="button" class="opt" data-ok="0">24秒</button><button type="button" class="opt" data-ok="0">48秒</button><button type="button" class="opt" data-ok="1">36秒</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：7200÷200。</p><div class="expl-step" hidden>36秒。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>y=24になるのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">84秒後</button><button type="button" class="opt" data-ok="0">60秒後</button><button type="button" class="opt" data-ok="1">96秒後</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：60+36。</p><div class="expl-step" hidden>96秒後。</div></div>
+</div></section>
+<section class="card" id="m13" hidden data-field="立体・回転体" data-title="問5（ア）回転体の体積" data-final="2番（64πcm&lt;sup&gt;3&lt;/sup&gt;）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（ア）回転体の体積</h2><span class="badge must">立体・回転体</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><svg viewBox="0 0 340 180" role="img" aria-label="直角三角形ABCの図"><polygon points="55,25 55,150 320,150" fill="none" stroke="#334155" stroke-width="2"/><line x1="55" y1="150" x2="121" y2="56" stroke="#334155" stroke-width="2"/><path d="M55 132 L73 132 L73 150" fill="none" stroke="#334155"/><text x="45" y="20" font-size="16">A</text><text x="38" y="166" font-size="16">B</text><text x="322" y="166" font-size="16">C</text><text x="124" y="52" font-size="15">D</text><text x="18" y="92" font-size="14">4cm</text><text x="175" y="170" font-size="14">12cm</text></svg>三角形ABCは∠ABC=90°の直角三角形で、点Dは辺AC上の点で ∠ABD=∠CBD である。AB=4cm、BC=12cmのとき、三角形ABCを辺BCを軸として1回転させてできる立体の体積を求めよ。円周率はπとする。<br>1. 16πcm<sup>3</sup>　2. 64πcm<sup>3</sup>　3. 96πcm<sup>3</sup>　4. 108πcm<sup>3</sup>　5. 144πcm<sup>3</sup>　6. 192πcm<sup>3</sup></p></div></div><div class="plain">軸はどこか、回すと何ができるか読む。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。辺BCを軸に回転させると、点Aはどう動く？</p><div class="opts"><button type="button" class="opt" data-ok="0">BCから12cm離れた円を描く</button><button type="button" class="opt" data-ok="0">動かない</button><button type="button" class="opt" data-ok="1">BCから4cm離れた円を描く</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：ABはBCに垂直で長さ4cm。</p><div class="expl-step" hidden>Aは半径4cmの円を描く。できる立体は円錐。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>できる円錐の半径と高さは？</p><div class="opts"><button type="button" class="opt" data-ok="0">半径12cm、高さ4cm</button><button type="button" class="opt" data-ok="1">半径4cm、高さ12cm</button><button type="button" class="opt" data-ok="0">半径4cm、高さ4cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：軸BCが円錐の高さ。</p><div class="expl-step" hidden>半径4cm、高さ12cmの円錐。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>円錐の体積の公式は？</p><div class="opts"><button type="button" class="opt" data-ok="0">半径×半径×π×高さ</button><button type="button" class="opt" data-ok="0"><span class="frac"><span>4</span><span>3</span></span>×π×半径<sup>3</sup></button><button type="button" class="opt" data-ok="1"><span class="frac"><span>1</span><span>3</span></span>×半径×半径×π×高さ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：円錐は円柱の<span class="frac"><span>1</span><span>3</span></span>。</p><div class="expl-step" hidden><span class="frac"><span>1</span><span>3</span></span>×4×4×π×12。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>計算すると？</p><div class="opts"><button type="button" class="opt" data-ok="0">48πcm<sup>3</sup></button><button type="button" class="opt" data-ok="1">64πcm<sup>3</sup></button><button type="button" class="opt" data-ok="0">192πcm<sup>3</sup></button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：<span class="frac"><span>1</span><span>3</span></span>×16×12=64。</p><div class="expl-step" hidden>64πcm<sup>3</sup>。2番。</div></div>
+</div></section>
+<section class="card" id="m13v" hidden data-field="立体・回転体" data-title="問5（ア）回転体の体積" data-final="108πcm&lt;sup&gt;3&lt;/sup&gt;"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（ア）回転体の体積・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><svg viewBox="0 0 340 180" role="img" aria-label="直角三角形ABCの図"><polygon points="55,25 55,150 320,150" fill="none" stroke="#334155" stroke-width="2"/><line x1="55" y1="150" x2="121" y2="56" stroke="#334155" stroke-width="2"/><path d="M55 132 L73 132 L73 150" fill="none" stroke="#334155"/><text x="45" y="20" font-size="16">A</text><text x="38" y="166" font-size="16">B</text><text x="322" y="166" font-size="16">C</text><text x="124" y="52" font-size="15">D</text><text x="18" y="92" font-size="14">6cm</text><text x="175" y="170" font-size="14">9cm</text></svg>∠ABC=90°の直角三角形ABCで AB=6cm、BC=9cm。三角形ABCを辺BCを軸として1回転させてできる立体の体積を求めよ。</p></div></div><div class="plain">軸はどこか、回すと何ができるか読む。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。できる円錐の半径と高さは？</p><div class="opts"><button type="button" class="opt" data-ok="1">半径6cm、高さ9cm</button><button type="button" class="opt" data-ok="0">半径6cm、高さ6cm</button><button type="button" class="opt" data-ok="0">半径9cm、高さ6cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：軸BCが高さ、ABが半径。</p><div class="expl-step" hidden>半径6cm、高さ9cm。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>体積は <span class="frac"><span>1</span><span>3</span></span>×6×6×π×9 で？</p><div class="opts"><button type="button" class="opt" data-ok="1">108πcm<sup>3</sup></button><button type="button" class="opt" data-ok="0">324πcm<sup>3</sup></button><button type="button" class="opt" data-ok="0">54πcm<sup>3</sup></button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：<span class="frac"><span>1</span><span>3</span></span>×36×9=108。</p><div class="expl-step" hidden>108πcm<sup>3</sup>。</div></div>
+</div></section>
+<section class="card" id="m14" hidden data-field="立体・回転体" data-title="問5（イ）三角形ABDの回転体" data-final="12πcm&lt;sup&gt;3&lt;/sup&gt;（さし=12）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（イ）三角形ABDの回転体</h2><span class="badge must">立体・回転体</span></div><p class="points">5点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><svg viewBox="0 0 340 180" role="img" aria-label="直角三角形ABCの図"><polygon points="55,25 55,150 320,150" fill="none" stroke="#334155" stroke-width="2"/><line x1="55" y1="150" x2="121" y2="56" stroke="#334155" stroke-width="2"/><path d="M55 132 L73 132 L73 150" fill="none" stroke="#334155"/><text x="45" y="20" font-size="16">A</text><text x="38" y="166" font-size="16">B</text><text x="322" y="166" font-size="16">C</text><text x="124" y="52" font-size="15">D</text><text x="18" y="92" font-size="14">4cm</text><text x="175" y="170" font-size="14">12cm</text></svg>前の問題と同じ図（∠ABC=90°、AB=4cm、BC=12cm、Dは辺AC上の点で ∠ABD=∠CBD）。三角形ABDを辺ABを軸として1回転させてできる立体の体積は □πcm<sup>3</sup> である。□に入る数を求めよ。</p></div></div><div class="plain">角の条件が何を言っているか読む。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。∠ABD=∠CBD が言っているのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">BDはACに垂直</button><button type="button" class="opt" data-ok="0">BDはACの中点を通る</button><button type="button" class="opt" data-ok="1">BDは∠Bの二等分線</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：角を2つに等しく分けている。</p><div class="expl-step" hidden>BDは角Bの二等分線。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>角の二等分線は、向かいの辺を両隣の辺の比に分ける。AD：DC は？</p><div class="opts"><button type="button" class="opt" data-ok="1">AB：BC=4：12=1：3</button><button type="button" class="opt" data-ok="0">1：1</button><button type="button" class="opt" data-ok="0">3：1</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：二等分線の性質。</p><div class="expl-step" hidden>AD：DC=1：3。DはAからACの<span class="frac"><span>1</span><span>4</span></span>の所。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>辺ABを軸に回すとき、点Dが描く円の半径は、DからABまでの距離。CからABまでの距離は12cmで、DはAから<span class="frac"><span>1</span><span>4</span></span>の所。半径は？</p><div class="opts"><button type="button" class="opt" data-ok="0">12cm</button><button type="button" class="opt" data-ok="0">4cm</button><button type="button" class="opt" data-ok="1">3cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：Aでは距離0、Cでは12cm。<span class="frac"><span>1</span><span>4</span></span>の所では12×<span class="frac"><span>1</span><span>4</span></span>。</p><div class="expl-step" hidden>半径3cm。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>できる立体は、半径3cmの円を底面として、A側とB側に分かれる2つの円錐。高さの合計はAB=4cm。体積は？</p><div class="opts"><button type="button" class="opt" data-ok="0">3×3×π×4=36πcm<sup>3</sup></button><button type="button" class="opt" data-ok="0"><span class="frac"><span>1</span><span>3</span></span>×3×3×π×12=36πcm<sup>3</sup></button><button type="button" class="opt" data-ok="1"><span class="frac"><span>1</span><span>3</span></span>×3×3×π×4=12πcm<sup>3</sup></button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：2つの円錐の高さを足すとABになる。</p><div class="expl-step" hidden>12πcm<sup>3</sup>。□=12。</div></div>
+</div></section>
+<section class="card" id="m14v" hidden data-field="立体・回転体" data-title="問5（イ）三角形ABDの回転体" data-final="4πcm&lt;sup&gt;3&lt;/sup&gt;"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（イ）三角形ABDの回転体・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p><svg viewBox="0 0 340 180" role="img" aria-label="直角三角形ABCの図"><polygon points="55,25 55,150 320,150" fill="none" stroke="#334155" stroke-width="2"/><line x1="55" y1="150" x2="143" y2="67" stroke="#334155" stroke-width="2"/><path d="M55 132 L73 132 L73 150" fill="none" stroke="#334155"/><text x="45" y="20" font-size="16">A</text><text x="38" y="166" font-size="16">B</text><text x="322" y="166" font-size="16">C</text><text x="146" y="63" font-size="15">D</text><text x="18" y="92" font-size="14">3cm</text><text x="175" y="170" font-size="14">6cm</text></svg>∠ABC=90°の直角三角形ABCで AB=3cm、BC=6cm、Dは辺AC上の点で ∠ABD=∠CBD である。三角形ABDを辺ABを軸として1回転させてできる立体の体積を求めよ。</p></div></div><div class="plain">角の条件が何を言っているか読む。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。∠ABD=∠CBD は何を言っている？</p><div class="opts"><button type="button" class="opt" data-ok="1">BDは∠Bの二等分線</button><button type="button" class="opt" data-ok="0">BDはACに垂直</button><button type="button" class="opt" data-ok="0">DはACの中点</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：角を等しく分ける。</p><div class="expl-step" hidden>BDは二等分線。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>AD：DC は？</p><div class="opts"><button type="button" class="opt" data-ok="0">2：1</button><button type="button" class="opt" data-ok="1">AB：BC=3：6=1：2</button><button type="button" class="opt" data-ok="0">1：1</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：二等分線の性質。</p><div class="expl-step" hidden>AD：DC=1：2。DはAからACの<span class="frac"><span>1</span><span>3</span></span>の所。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>DからABまでの距離（回転の半径）は？（CからABまでは6cm）</p><div class="opts"><button type="button" class="opt" data-ok="1">2cm</button><button type="button" class="opt" data-ok="0">6cm</button><button type="button" class="opt" data-ok="0">3cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：6×<span class="frac"><span>1</span><span>3</span></span>。</p><div class="expl-step" hidden>半径2cm。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>体積は <span class="frac"><span>1</span><span>3</span></span>×2×2×π×3 で？</p><div class="opts"><button type="button" class="opt" data-ok="1">4πcm<sup>3</sup></button><button type="button" class="opt" data-ok="0">12πcm<sup>3</sup></button><button type="button" class="opt" data-ok="0">8πcm<sup>3</sup></button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：<span class="frac"><span>1</span><span>3</span></span>×4×3=4。</p><div class="expl-step" hidden>4πcm<sup>3</sup>。</div></div>
+</div></section>
+<section class="card" id="final-note"><h2>最後に</h2><p>全部終わったら、条件変えも全部✓にしよう。</p><p><a href="index.html">ホームに戻る</a></p></section>
+</div>
+<script>
+(function(){
+var order=["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13", "m14"];
+var doneState={}; var resets={};
+
+var REC_KEY="kurumi-math-dec-v1";
+function loadRec(){try{var d=JSON.parse(localStorage.getItem(REC_KEY)||'null');if(d&&typeof d==='object')return d;}catch(e){}return{cleared:{},variantCleared:{},paid:{},mistakes:{},totalAttempts:0,totalCorrect:0};}
+function saveRec(r){try{localStorage.setItem(REC_KEY,JSON.stringify(r));}catch(e){}}
+var rec=loadRec(); rec.cleared=rec.cleared||{};rec.variantCleared=rec.variantCleared||{};rec.paid=rec.paid||{};rec.mistakes=rec.mistakes||{};
+Object.keys(rec.cleared).forEach(function(id){if(!doneState[id])doneState[id]={};doneState[id].orig=true;});
+Object.keys(rec.variantCleared).forEach(function(id){if(!doneState[id])doneState[id]={};doneState[id].variant=true;});
+order.forEach(updatePick);
+function recordMistake(sec,stepIdx,stepEl){
+  var id=sec.id; var m=rec.mistakes[id]||{field:sec.dataset.field||'',group:sec.dataset.field||'',question:(sec.dataset.title||id)+'（ステップ'+(stepIdx+1)+'）',answer:(sec.dataset.final||'').replace(/<[^>]*>/g,''),count:0,cleared:false,at:null};
+  m.question=(sec.dataset.title||id)+'（ステップ'+(stepIdx+1)+'）'; m.answer=(sec.dataset.final||'').replace(/<[^>]*>/g,''); m.count=(m.count||0)+1; m.cleared=false; m.at=new Date().toISOString(); rec.mistakes[id]=m; saveRec(rec);
+}
+function recordClear(sec,isVariant){
+  var base=baseOf(sec.id);
+  if(isVariant){rec.variantCleared[base]=true; if(rec.mistakes[sec.id])rec.mistakes[sec.id].cleared=true;}
+  else{rec.cleared[base]=true; if(!rec.paid[base])rec.paid[base]=true;
+    if(rec.mistakes[sec.id])rec.mistakes[sec.id].cleared=true;}
+  rec.earnedYen=Object.keys(rec.paid).length; saveRec(rec);
+}
+
+function baseOf(id){return id.slice(-1)==='v'?id.slice(0,-1):id;}
+function updatePick(base){
+  var pick=document.querySelector('[data-open="'+base+'"]'); if(!pick)return;
+  var st=pick.querySelector('.status');
+  if(!st){st=document.createElement('span');st.className='status';pick.appendChild(st);}
+  var d=doneState[base]||{};
+  st.textContent=(d.orig?'✓ 元 ':'')+(d.variant?'✓ 条件変え':'');
+  if(d.orig)pick.classList.add('done');
+}
+var listView=document.getElementById('list-view');
+var finalNote=document.getElementById('final-note');
+var header=document.querySelector('header');
+var sections={};
+document.querySelectorAll('section.card[id]:not(#list-view):not(#final-note)').forEach(function(sec){sections[sec.id]=sec;});
+
+function showList(){
+  Object.keys(sections).forEach(function(id){sections[id].hidden=true;});
+  listView.hidden=false; if(finalNote)finalNote.hidden=false; header.hidden=false;
+  window.scrollTo(0,0);
+}
+function openSection(id){
+  Object.keys(sections).forEach(function(k){sections[k].hidden=(k!==id);});
+  listView.hidden=true; if(finalNote)finalNote.hidden=true; header.hidden=true;
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-open]').forEach(function(btn){
+  btn.addEventListener('click',function(){openSection(btn.dataset.open);});
+});
+document.querySelectorAll('[data-back]').forEach(function(btn){
+  btn.addEventListener('click',showList);
+});
+document.querySelectorAll('[data-prob-toggle]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var body=btn.nextElementSibling;
+    body.hidden=!body.hidden;
+    btn.textContent=body.hidden?'問題文を見る':'問題文を閉じる';
+  });
+});
+
+Object.keys(sections).forEach(function(id){
+  var sec=sections[id];
+  var steps=[].slice.call(sec.querySelectorAll('.stepq'));
+  var prog=sec.querySelector('[data-progress]');
+  var bar=sec.querySelector('[data-bar]');
+  var summary=sec.querySelector('[data-summary]');
+  var current=0, doneCount=0;
+
+  function updateProgress(){
+    var shown=Math.min(current+1,steps.length);
+    prog.textContent='ステップ '+shown+'/'+steps.length;
+    bar.style.width=(doneCount/steps.length*100)+'%';
+  }
+  function showStep(idx){
+    steps.forEach(function(st,i){st.hidden=(i!==idx);});
+    current=idx; updateProgress();
+    window.scrollTo(0,0);
+  }
+  function addSummary(idx,answerText,explHTML){
+    var chip=document.createElement('button');
+    chip.type='button'; chip.className='sum-chip';
+    chip.textContent='✓ '+(idx+1)+'：'+answerText;
+    chip.addEventListener('click',function(){
+      var open=summary.querySelector('.sum-expl');
+      if(open){var was=open.dataset.for===String(idx); open.remove(); if(was)return;}
+      var d=document.createElement('div');
+      d.className='sum-expl'; d.dataset.for=String(idx); d.innerHTML=explHTML;
+      summary.appendChild(d);
+    });
+    summary.appendChild(chip);
+  }
+  function completeSection(lastAnswer){
+    steps.forEach(function(st){st.hidden=true;});
+    prog.textContent='ステップ '+steps.length+'/'+steps.length+' 完了';
+    bar.style.width='100%';
+    sec.classList.add('completed');
+    var base=baseOf(id), isVariant=(id!==base);
+    if(!doneState[base])doneState[base]={};
+    if(isVariant)doneState[base].variant=true; else doneState[base].orig=true;
+    updatePick(base); recordClear(sec,isVariant);
+    var card=document.createElement('div');
+    card.className='complete';
+    var nextId=order[order.indexOf(base)+1];
+    if(isVariant){
+      card.innerHTML='<div>条件を変えた問題も終わり</div><div class="final">答え：'+sec.dataset.final+'</div>'+
+        '<div class="row3">'+(nextId?'<button type="button" data-next-sec>次の問題へ</button>':'')+
+        '<button type="button" class="alt" data-retry>もう1回</button>'+
+        '<button type="button" class="alt" data-to-list>一覧に戻る</button></div>';
+    }else{
+      card.innerHTML='<div>この問題は終わり</div><div class="final">答え：'+sec.dataset.final+'</div>'+
+        '<button type="button" class="variant-btn" data-variant>条件を変えた問題に挑戦</button>'+
+        '<div class="row3">'+(nextId?'<button type="button" data-next-sec>次の問題へ</button>':'')+'<button type="button" class="alt" data-retry>もう1回</button>'+
+        '<button type="button" class="alt" data-to-list>一覧に戻る</button></div>';
+    }
+    (sec.querySelector('.side')||sec).appendChild(card);
+    var nb=card.querySelector('[data-next-sec]');
+    if(nb)nb.addEventListener('click',function(){openSection(nextId);});
+    var vb=card.querySelector('[data-variant]');
+    if(vb)vb.addEventListener('click',function(){openSection(base+'v');});
+    var rb=card.querySelector('[data-retry]');
+    if(rb)rb.addEventListener('click',function(){card.remove(); resets[id]();});
+    card.querySelector('[data-to-list]').addEventListener('click',showList);
+    window.scrollTo(0,0);
+  }
+  resets[id]=function(){
+    summary.innerHTML=''; doneCount=0;
+    sec.classList.remove('answered'); sec.classList.remove('has-summary'); sec.classList.remove('completed');
+    steps.forEach(function(st){
+      st._state.wrong=0; st._state.finished=false; st.classList.remove('done');
+      st.querySelector('.feedback').textContent='';
+      st.querySelector('.hint').hidden=true;
+      st.querySelector('.expl-step').hidden=true;
+      var nb=st.querySelector('.next-btn'); if(nb)nb.remove();
+      st.querySelectorAll('.opt').forEach(function(b){b.disabled=false;b.classList.remove('correct');b.classList.remove('wrong');});
+    });
+    showStep(0);
+  };
+
+  steps.forEach(function(st,idx){
+    var state={wrong:0,finished:false}; st._state=state;
+    var fb=st.querySelector('.feedback'), hint=st.querySelector('.hint'), expl=st.querySelector('.expl-step');
+    var correctBtn=st.querySelector('.opt[data-ok="1"]');
+    st.querySelectorAll('.opt').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(state.finished)return;
+        if(btn.dataset.ok==='1'){
+          btn.classList.add('correct'); fb.textContent='正解。その調子。'; rec.totalAttempts=(rec.totalAttempts||0)+1; rec.totalCorrect=(rec.totalCorrect||0)+1; saveRec(rec); finish();
+        }else{
+          btn.classList.add('wrong'); btn.disabled=true; state.wrong++; recordMistake(sec,idx,st); rec.totalAttempts=(rec.totalAttempts||0)+1; saveRec(rec);
+          if(state.wrong>=2){
+            st.querySelectorAll('.opt').forEach(function(b){if(b.dataset.ok==='1')b.classList.add('correct'); b.disabled=true;});
+            fb.textContent='答えはこれ。解説を読んで次へ進もう。'; finish();
+          }else{
+            fb.textContent='ちがう。もう1回考えてみよう。'; hint.hidden=false;
+          }
+        }
+      });
+    });
+    function finish(){
+      if(state.finished)return; state.finished=true;
+      st.classList.add('done'); expl.hidden=false; hint.hidden=true;
+      st.querySelectorAll('.opt').forEach(function(b){b.disabled=true;});
+      doneCount++; updateProgress(); sec.classList.add('answered');
+      var nb=document.createElement('button');
+      nb.type='button'; nb.className='next-btn';
+      nb.textContent=(idx+1<steps.length)?'次へ':'答えを見る';
+      nb.addEventListener('click',function(){
+        addSummary(idx,correctBtn.textContent.trim(),expl.innerHTML); sec.classList.remove('answered'); sec.classList.add('has-summary');
+        if(idx+1<steps.length){showStep(idx+1);}
+        else{completeSection(correctBtn.textContent.trim());}
+      });
+      st.appendChild(nb);
+    }
+  });
+  showStep(0);
+});
+showList();
+})();
+</script>
+</body></html>

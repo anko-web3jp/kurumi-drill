@@ -882,6 +882,13 @@
           <p class="note" id="sk-status" style="margin-top:10px"></p>
         </div>
 
+        <div class="card card-mock" id="math-dec-card">
+          <span class="corner-label label-mock">数学 12月模試ステップ式</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">12月模試で間違えた数学14問を、問題文の読み取りから1つずつ解く（1問終わるごとに1円、最大14円）</p>
+          <a class="btn btn-primary" href="math-dec.html" style="text-decoration:none">数学12月模試の間違いステップ式をはじめる</a>
+          <p class="note" id="md-status" style="margin-top:10px"></p>
+        </div>
+
         <div class="card card-mock" id="bunpo-card">
           <span class="corner-label label-mock">国語特訓</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">文法20問・漢字の読み20問（仕分け練習）</p>
@@ -6372,14 +6379,14 @@ return { plays: d.plays || 0, clears: d.clears || 0, best: (typeof d.best === "n
    記録は各ページ側が kurumi-rika-moshi-v1 / kurumi-shakai-moshi-v1 に保存） */
 function stepMoshiRec(key){try{var d=JSON.parse(localStorage.getItem(key)||"null");if(d&&typeof d==="object")return d;}catch(e){}return{};}
 function rikaMoshiEarned(){var d=stepMoshiRec("kurumi-rika-moshi-v1");return d.paid?Math.min(20,Object.keys(d.paid).length):0;}
-function shakaiMoshiEarned(){var d=stepMoshiRec("kurumi-shakai-moshi-v1");return d.paid?Math.min(23,Object.keys(d.paid).length):0;}
+function shakaiMoshiEarned(){var d=stepMoshiRec("kurumi-shakai-moshi-v1");return d.paid?Math.min(23,Object.keys(d.paid).length):0;} function mathDecEarned(){var d=stepMoshiRec("kurumi-math-dec-v1");return d.paid?Math.min(14,Object.keys(d.paid).length):0;}
 function stepMoshiSnapshot(key,total,earned){var d=stepMoshiRec(key);var ms=(d.mistakes&&typeof d.mistakes==="object")?d.mistakes:{};
 var mistakes=Object.keys(ms).map(function(k){var x=ms[k]||{};return{id:k,field:x.field||"",group:x.group||x.field||"",question:x.question||"",answer:x.answer||"",count:(typeof x.count==="number"?x.count:0),cleared:!!x.cleared,at:x.at||null};});
 sortMistakes(mistakes);
 return{cleared:d.cleared?Object.keys(d.cleared).length:0,variantCleared:d.variantCleared?Object.keys(d.variantCleared).length:0,total:total,earnedYen:earned,mistakes:mistakes,fieldMistakes:fieldMistakesFrom(mistakes),totalAttempts:d.totalAttempts||0,totalCorrect:d.totalCorrect||0};}
 function rikaMoshiSnapshot(){return stepMoshiSnapshot("kurumi-rika-moshi-v1",20,rikaMoshiEarned());}
-function shakaiMoshiSnapshot(){return stepMoshiSnapshot("kurumi-shakai-moshi-v1",23,shakaiMoshiEarned());}
-function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + mathMoshiEarned() + mathWeakEarned() + bunpoEarned() + kanji100Earned() + kanjiHardEarned() + chishikiEarned() + rikaMoshiEarned() + shakaiMoshiEarned(); }
+function shakaiMoshiSnapshot(){return stepMoshiSnapshot("kurumi-shakai-moshi-v1",23,shakaiMoshiEarned());} function mathDecSnapshot(){return stepMoshiSnapshot("kurumi-math-dec-v1",14,mathDecEarned());}
+function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + mathMoshiEarned() + mathWeakEarned() + bunpoEarned() + kanji100Earned() + kanjiHardEarned() + chishikiEarned() + rikaMoshiEarned() + shakaiMoshiEarned() + mathDecEarned(); }
 function refreshTotal() {
 var el = $("total-yen");
 if (!el) return;
@@ -6587,7 +6594,7 @@ core.study = { date: studyDate, min: Math.floor(studySec / 60), sec: Math.floor(
 core.gameTime = { date: (typeof gameDate !== "undefined" ? gameDate : studyDate), min: Math.floor(((typeof gameSec === "number") ? gameSec : 0) / 60), sec: Math.floor((typeof gameSec === "number") ? gameSec : 0) };
 core.studyTimeMin = core.study.min;
 core.gameTimeMin = core.gameTime.min;
-core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0, moshitaisaku: moshitaisakuEarned(), englishMoshi: englishMoshiEarned(), kokugoMoshi: kokugoMoshiEarned(), mathMoshi: mathMoshiEarned(), mathWeak: mathWeakEarned(), bunpo: bunpoEarned(), kanji100: kanji100Earned(), kanjiHard: kanjiHardEarned(), chishiki: chishikiEarned(), rikaMoshi: rikaMoshiEarned(), shakaiMoshi: shakaiMoshiEarned() };
+core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0, moshitaisaku: moshitaisakuEarned(), englishMoshi: englishMoshiEarned(), kokugoMoshi: kokugoMoshiEarned(), mathMoshi: mathMoshiEarned(), mathWeak: mathWeakEarned(), bunpo: bunpoEarned(), kanji100: kanji100Earned(), kanjiHard: kanjiHardEarned(), chishiki: chishikiEarned(), rikaMoshi: rikaMoshiEarned(), shakaiMoshi: shakaiMoshiEarned(), mathDec: mathDecEarned() };
 core.moshitaisaku = moshitaisakuSnapshot();
 core.englishMoshi = englishMoshiSnapshot();
 core.kokugoMoshi = kokugoMoshiSnapshot();
@@ -6599,6 +6606,7 @@ core.kanjiHard = kanjiHardSnapshot();
 core.chishiki = chishikiSnapshot();
 core.rikaMoshi = rikaMoshiSnapshot();
 core.shakaiMoshi = shakaiMoshiSnapshot();
+core.mathDec = mathDecSnapshot();
 core.keigoGame = keigoGameSnapshot();
 core.kobunGame = kobunGameSnapshot();
 core.elevator = elevatorSnapshot();
