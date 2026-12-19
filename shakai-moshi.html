@@ -245,6 +245,25 @@ section.completed .summary{max-height:36px}
 .row3 button{font-size:15px;font-weight:800;padding:12px;border-radius:12px;border:0;background:#16a34a;color:#fff}
 .row3 button.alt{background:#fff;color:#14532d;border:2px solid #16a34a}
 .variant-btn{width:100%;font-size:17px;font-weight:800;padding:13px;border:0;border-radius:12px;background:#f97316;color:#fff;margin-top:10px}
+/* fix 2026-12-19: title wrap + no empty prob-body growth */
+.topbar{align-items:flex-start}
+.topbar .sec-head{flex:1 1 auto;min-width:0}
+.topbar h2{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.topbar .points{flex:none;margin-top:2px}
+.prob-body{flex:0 1 auto;min-height:0;max-height:none}
+section.answered .prob-body{flex:0 1 auto;max-height:74px}
+section.completed .prob-body{flex:0 1 auto;max-height:34px}
+@media (orientation:portrait){
+ section.card[id]{height:auto;max-height:none}
+ .side{flex:none;min-height:0}
+}
+@media (orientation:landscape) and (max-height:520px){
+ .side{height:auto;max-height:calc(100vh - 76px);overflow-y:auto}
+ .prob-body{max-height:44vh}
+ section.answered .prob-body{max-height:42px}
+ section.completed .prob-body{max-height:26px}
+}
+
 </style></head><body><div class="wrap">
 <header><h1>社会 間違いステップ式</h1><p>11月模試で間違えた23問を、1つずつ潰して解く</p><p>1問終わるごとに1円（同じ問題は1回だけ）。終わったら条件を変えた問題にも挑戦。</p></header>
 <section class="card" id="list-view"><h2>間違えた問題 一覧</h2><p class="small">上から順にやるのがおすすめ。答えると解説が出て次へ進む。</p><div class="picker">
@@ -281,7 +300,7 @@ section.completed .summary{max-height:36px}
 <div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>では白金族・石炭など鉱産資源が上位の4はどの国か。</p><div class="opts"><button type="button" class="opt" data-ok="1">南アフリカ共和国</button><button type="button" class="opt" data-ok="0">イタリア共和国</button><button type="button" class="opt" data-ok="0">チリ共和国</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：白金族はレアメタルの仲間。</p><div class="expl-step" hidden>4が南アフリカ共和国。白金族や石炭などの資源が目立ちます。</div></div>
 </div></section>
 <section class="card" id="s1v" hidden data-field="地理・貿易" data-title="問1（ウ）南アフリカの輸出" data-final="1（チリ）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問1（ウ）南アフリカの輸出・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
-<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>同じ1〜4のグラフで、チリのグラフはどれか。</p></div></div><div class="plain">銅が輸出の中心の国を探す</div>
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>2022年のチリ、イタリア、南アフリカ共和国、中国のいずれかの輸出品と割合（％）である。チリのグラフはどれか。<br>1．銅鉱23.1、銅21.8、無機化合物11.5、魚介類8.0、野菜・果実7.9、その他27.7<br>2．機械類41.0、衣類5.1、自動車4.5、金属製品4.3、繊維品4.1、その他41.0<br>3．機械類22.5、医薬品7.5、自動車6.5、鉄鋼4.5、衣類4.5、その他54.6<br>4．白金族13.7、石炭11.0、自動車9.1、機械類7.0、鉄鋼5.5、その他53.6</p></div></div><div class="plain">銅が輸出の中心の国を探す</div>
 <div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
 <div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>チリで産出量が世界有数の鉱産資源はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="1">銅</button><button type="button" class="opt" data-ok="0">鉄鉱石</button><button type="button" class="opt" data-ok="0">石油</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：アンデス山脈の鉱山。</p><div class="expl-step" hidden>チリは銅の産出で世界有数です。</div></div>
 <div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>銅鉱と銅が上位2つを占めるグラフはどれか。</p><div class="opts"><button type="button" class="opt" data-ok="0">2</button><button type="button" class="opt" data-ok="0">4</button><button type="button" class="opt" data-ok="1">1</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：割合を足すと約45％。</p><div class="expl-step" hidden>1がチリです。</div></div>
@@ -294,7 +313,7 @@ section.completed .summary{max-height:36px}
 <div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>資料1でオセアニアへ伝わったのは何世紀で、順番はどうなるか。</p><div class="opts"><button type="button" class="opt" data-ok="1">18世紀で最も遅い</button><button type="button" class="opt" data-ok="0">16世紀で最も早い</button><button type="button" class="opt" data-ok="0">17世紀で真ん中</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：表の最後の行を見る。</p><div class="expl-step" hidden>18世紀で、表の中で最も遅い。Yも正しい。</div></div>
 </div></section>
 <section class="card" id="s2v" hidden data-field="地理・歴史" data-title="問1（エ）(i) ワインづくりの広がり" data-final="オランダ・17世紀（アフリカ州）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問1（エ）(i) ワインづくりの広がり・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
-<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>資料1で、アフリカ州へワインづくりが伝わった時期と伝えた国の組み合わせはどれか。</p></div></div><div class="plain">南アフリカの行を見る</div>
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>資料1 ワインの歴史<br><table border='1'><tr><th>年代</th><th>できごと</th></tr><tr><td>紀元前</td><td>メソポタミアでワインがつくられるようになった。その後エジプトにも広まり、さらにギリシャやローマへ広まった。</td></tr><tr><td>16世紀</td><td>スペインが南北アメリカ大陸に伝えた。</td></tr><tr><td>17世紀</td><td>オランダが現在の南アフリカ共和国に伝えた。</td></tr><tr><td>18世紀</td><td>イギリスが現在のオーストラリアやニュージーランドに伝えた。</td></tr></table>この資料1で、現在の南アフリカ共和国へワインづくりが伝わった時期と伝えた国の組み合わせはどれか。</p></div></div><div class="plain">南アフリカの行を見る</div>
 <div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
 <div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>南アフリカ共和国がある州はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="1">アフリカ州</button><button type="button" class="opt" data-ok="0">南アメリカ州</button><button type="button" class="opt" data-ok="0">アジア州</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：大陸の名前がそのまま州名。</p><div class="expl-step" hidden>南アフリカはアフリカ州です。</div></div>
 <div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>資料1で南アフリカに伝えた国と世紀はどれか。</p><div class="opts"><button type="button" class="opt" data-ok="0">スペイン・16世紀</button><button type="button" class="opt" data-ok="0">イギリス・18世紀</button><button type="button" class="opt" data-ok="1">オランダ・17世紀</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：表の3行目。</p><div class="expl-step" hidden>オランダが17世紀に伝えました。</div></div>

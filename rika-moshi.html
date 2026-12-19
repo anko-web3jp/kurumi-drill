@@ -245,6 +245,25 @@ section.completed .summary{max-height:36px}
 .row3 button{font-size:15px;font-weight:800;padding:12px;border-radius:12px;border:0;background:#16a34a;color:#fff}
 .row3 button.alt{background:#fff;color:#14532d;border:2px solid #16a34a}
 .variant-btn{width:100%;font-size:17px;font-weight:800;padding:13px;border:0;border-radius:12px;background:#f97316;color:#fff;margin-top:10px}
+/* fix 2026-12-19: title wrap + no empty prob-body growth */
+.topbar{align-items:flex-start}
+.topbar .sec-head{flex:1 1 auto;min-width:0}
+.topbar h2{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.topbar .points{flex:none;margin-top:2px}
+.prob-body{flex:0 1 auto;min-height:0;max-height:none}
+section.answered .prob-body{flex:0 1 auto;max-height:74px}
+section.completed .prob-body{flex:0 1 auto;max-height:34px}
+@media (orientation:portrait){
+ section.card[id]{height:auto;max-height:none}
+ .side{flex:none;min-height:0}
+}
+@media (orientation:landscape) and (max-height:520px){
+ .side{height:auto;max-height:calc(100vh - 76px);overflow-y:auto}
+ .prob-body{max-height:44vh}
+ section.answered .prob-body{max-height:42px}
+ section.completed .prob-body{max-height:26px}
+}
+
 </style></head><body><div class="wrap">
 <header><h1>理科 間違いステップ式</h1><p>11月模試で間違えた20問を、1つずつ解く</p><p>1問終わるごとに1円（同じ問題は1回だけ）。終わったら条件を変えた問題にも挑戦。</p></header>
 <section class="card" id="list-view"><h2>間違えた問題 一覧</h2><p class="small">上から順にやるのがおすすめ。答えると解説が出て次へ進む。</p><div class="picker">
@@ -278,7 +297,7 @@ section.completed .summary{max-height:36px}
 <div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>高さ5.0cm全部沈むと浮力0.50N。浮力0.20Nになる水中部分の高さは？</p><div class="opts"><button type="button" class="opt" data-ok="0">3.0cm</button><button type="button" class="opt" data-ok="0">1.0cm</button><button type="button" class="opt" data-ok="1">2.0cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：0.20÷0.50＝0.4。高さの0.4倍。</p><div class="expl-step" hidden>5.0×0.4＝2.0cmが水中。水面上に出るのは5.0−2.0＝3.0cmでZ＝3.0。</div></div>
 </div></section>
 <section class="card" id="s1v" hidden data-field="物理・浮力" data-title="問1（ウ）浮力" data-final="2.0cm"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問1（ウ）浮力・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
-<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>同じ形（高さ5.0cm）で重さ0.30Nの物体Rを浮かべた。全部沈めたときの浮力は0.50Nである。水面上に出ている部分の高さを求めよ。</p></div></div><div class="plain">浮力＝重さになる水中部分の割合を出す。</div>
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>高さ5.0cmの直方体の物体R（重さ0.30N）を水に浮かべた。全部沈めたときの浮力は0.50Nである。水面上に出ている部分の高さを求めよ。</p></div></div><div class="plain">浮力＝重さになる水中部分の割合を出す。</div>
 <div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
 <div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>浮いているときの浮力は？</p><div class="opts"><button type="button" class="opt" data-ok="0">0.50N</button><button type="button" class="opt" data-ok="1">0.30N</button><button type="button" class="opt" data-ok="0">0.20N</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：つり合いを考える。</p><div class="expl-step" hidden>重さ0.30Nとつり合うので0.30N。</div></div>
 <div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>水中部分の高さは？</p><div class="opts"><button type="button" class="opt" data-ok="1">3.0cm</button><button type="button" class="opt" data-ok="0">2.0cm</button><button type="button" class="opt" data-ok="0">4.0cm</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：5.0×（0.30÷0.50）。</p><div class="expl-step" hidden>5.0×0.6＝3.0cm。</div></div>
@@ -388,7 +407,7 @@ section.completed .summary{max-height:36px}
 <div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>そのとき反射角（鏡に垂直な線との角度）はどうなる？</p><div class="opts"><button type="button" class="opt" data-ok="0">大きくなる</button><button type="button" class="opt" data-ok="1">小さくなる</button><button type="button" class="opt" data-ok="0">変わらない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：プレートが高くなると、光は鏡に対してより立った向きで反射する。</p><div class="expl-step" hidden>反射角は小さくなる。Y＝小さくなる。</div></div>
 </div></section>
 <section class="card" id="s9v" hidden data-field="物理・光の反射" data-title="問5（イ）鏡の像の動き" data-final="像は鏡に近づき、反射する位置はプレート側に近づき、反射角は大きくなる"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（イ）鏡の像の動き・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
-<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>同じ装置で、今度はプレートを真下に動かして鏡に近づけた。反射する位置・反射角・像の動きはどうなるか。</p></div></div><div class="plain">元の問題と逆向きに考える。</div>
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>床に水平に置いた鏡の上に、文字を書いたプレートを固定し、見る位置を変えずに横から鏡を見てプレートの像を観察する装置がある。プレートを真下に動かして鏡に近づけた。プレートの同じ一点から出た光が鏡で反射する位置・反射角・像の動きはどうなるか。</p></div></div><div class="plain">プレートを鏡に近づけたときの変化を考える</div>
 <div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
 <div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>像は鏡に対してどうなる？</p><div class="opts"><button type="button" class="opt" data-ok="1">鏡に近づく</button><button type="button" class="opt" data-ok="0">鏡から遠ざかる</button><button type="button" class="opt" data-ok="0">動かない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：物体が近づけば像も近づく。</p><div class="expl-step" hidden>鏡に近づく。</div></div>
 <div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>反射する位置はプレート側にどうなる？</p><div class="opts"><button type="button" class="opt" data-ok="0">遠ざかる</button><button type="button" class="opt" data-ok="1">近づく</button><button type="button" class="opt" data-ok="0">変わらない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：像が浅くなるので交点はプレート側へ寄る。</p><div class="expl-step" hidden>プレート側に近づく。</div></div>
@@ -403,7 +422,7 @@ section.completed .summary{max-height:36px}
 <div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>光が鏡a、鏡bの順に反射する像は、鏡bの中に見えるか？</p><div class="opts"><button type="button" class="opt" data-ok="1">見えない（鏡bの範囲をはずれる）</button><button type="button" class="opt" data-ok="0">見える（鏡bの範囲を通る）</button><button type="button" class="opt" data-ok="0">鏡aの中にだけ見える</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：2回反射した像の位置からP₂へ引いた直線が、鏡bの範囲を通るか確かめる。</p><div class="expl-step" hidden>直線は鏡bの端より外側を通るので見えない。鏡bは1個だけ。</div></div>
 </div></section>
 <section class="card" id="s10v" hidden data-field="物理・光の反射" data-title="問5（エ）像の数" data-final="鏡a：1個、鏡b：2個"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（エ）像の数・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
-<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>鏡a（横向き・長さ4）と鏡b（縦向き・長さ3）が直角に接している。物体は鏡bから右に3、鏡aから下に1の位置にあり、Pは鏡bから右に4、鏡aから下に3の位置にある。Pから鏡a、bにうつって見える像の数はそれぞれ何個か。</p></div></div><div class="plain">1回反射と2回反射を分けて、直線が鏡の範囲を通るか確かめる。</div>
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>机の上に鏡2枚を垂直に立て、鏡a（横向き・長さ4）と鏡b（縦向き・長さ3）が端で直角に接している。物体とPは、2枚の鏡で囲まれた側（鏡aの下、鏡bの右）にある。物体は鏡bから右に3、鏡aから下に1の位置にあり、Pは鏡bから右に4、鏡aから下に3の位置にある。Pから鏡a、bにうつって見える像の数はそれぞれ何個か。</p></div></div><div class="plain">1回反射と2回反射を分けて、直線が鏡の範囲を通るか確かめる。</div>
 <div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
 <div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>鏡aに1回反射した像は見えるか？</p><div class="opts"><button type="button" class="opt" data-ok="1">見える</button><button type="button" class="opt" data-ok="0">見えない</button><button type="button" class="opt" data-ok="0">分からない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：像は鏡aの上に1の位置で、直線は鏡aの範囲を通る。</p><div class="expl-step" hidden>見える。</div></div>
 <div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>鏡bに1回反射した像は見えるか？</p><div class="opts"><button type="button" class="opt" data-ok="0">見えない</button><button type="button" class="opt" data-ok="1">見える</button><button type="button" class="opt" data-ok="0">分からない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：像は鏡bの左に3の位置で、直線は鏡bの範囲を通る。</p><div class="expl-step" hidden>見える。</div></div>
