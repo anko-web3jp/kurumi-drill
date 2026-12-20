@@ -23,6 +23,7 @@ h1{font-size:20px;margin:10px 0 4px}.note{color:#555;font-size:14px;line-height:
 .btn-primary{background:var(--accent);color:#fff}.btn-ghost{background:#e2e8f0;color:var(--ink)}
 .graph{margin:10px auto;max-width:340px}.graph svg{width:100%;height:auto;display:block}
 .verdict{font-size:18px;font-weight:800}.verdict.ok{color:var(--ok)}.verdict.ng{color:var(--ng)}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 .1em}.frac>span{display:block;padding:0 .22em;line-height:1.2}.frac>span:first-child{border-bottom:1.5px solid currentColor}
 </style>
 </head>
 <body>
@@ -114,29 +115,59 @@ return o+"</svg>";
 }
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+/* 分数の積み重ね表示変換（記録用の素の文字列は変えない） */
+function escHTML(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function fracSpan(n,d){return '<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>';}
+function fmt(t){
+var s=escHTML(t);
+s=s.replace(/\[([^\]]{1,30})\]\/([0-9]+)/g,function(m,n,d){return fracSpan(n,d);});
+s=s.replace(/\(([0-9]+)\/([0-9]+)\)/g,function(m,n,d){return fracSpan(n,d);});
+s=s.replace(/([0-9]+)\/([0-9]+)/g,function(m,n,d){return fracSpan(n,d);});
+return s;
+}
+function elRich(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;e.innerHTML=fmt(text);return e;}
 function main(){return document.getElementById("main");}
 function loadRec(){try{var d=JSON.parse(localStorage.getItem(LS)||"null");if(d&&typeof d==="object")return d;}catch(e){}return {};}
 function saveRec(d){try{localStorage.setItem(LS,JSON.stringify(d));}catch(e){}}
 function questionSummary(q){var s=String(q.q||"").replace(/\s+/g," ").trim();return s.length>70?s.slice(0,70)+"…":s;}
+/* 報酬ルール（2026-12-20変更）：新しく正解した問題だけ1円、同じ問題は1回だけ。
+   解き直し（isFullでない）と、前に正解した問題は0円。獲得済み earnedYen は減らさない。
+   旧ルール（50問×10回）で獲得済みの分は上限50円に算入するので、再生で増え続けない。
+   paidCorrect=新規正解で支払い済みの問題id、seenCorrect=通しで正解済みの問題id。 */
+var REWARD_CAP_YEN=50;
 function recordAnswer(q,ok){
 var rec=loadRec();
 if(!rec.mistakes||typeof rec.mistakes!=="object"||Array.isArray(rec.mistakes))rec.mistakes={};
+if(!rec.paidCorrect||typeof rec.paidCorrect!=="object"||Array.isArray(rec.paidCorrect))rec.paidCorrect={};
+if(!rec.seenCorrect||typeof rec.seenCorrect!=="object"||Array.isArray(rec.seenCorrect))rec.seenCorrect={};
+rec.rewardRule="new-correct-only-v2";rec.rewardCapYen=REWARD_CAP_YEN;
+if(typeof rec.earnedYen!=="number")rec.earnedYen=0;
 var field=q.field||q.type||"その他";
 var group=q.group||field;
 var summary=questionSummary(q);
 var answer=q.choices[q.ans];
 var key=field+"|"+summary+"|"+answer;
 var cur=rec.mistakes[key];
+var yen=0;
 if(!ok){
 if(!cur||typeof cur!=="object")cur={field:field,group:group,question:summary,answer:answer,count:0,cleared:false};
 cur.field=field;cur.group=group;cur.question=summary;cur.answer=answer;
 cur.count=(typeof cur.count==="number"?cur.count:0)+1;cur.cleared=false;cur.at=new Date().toISOString();
 rec.mistakes[key]=cur;
-}else if(cur&&typeof cur==="object"&&!cur.cleared){
+}else{
+if(cur&&typeof cur==="object"&&!cur.cleared){
 cur.cleared=true;cur.at=new Date().toISOString();
 rec.mistakes[key]=cur;
 }
+if(state&&state.isFull&&q.id!=null&&!rec.seenCorrect[q.id]){
+rec.seenCorrect[q.id]=true;
+if(!rec.paidCorrect[q.id]&&rec.earnedYen<REWARD_CAP_YEN){
+rec.paidCorrect[q.id]=true;rec.earnedYen+=1;yen=1;
+}
+}
+}
 saveRec(rec);
+return yen;
 }
 function fieldStatsText(){
 var order=[],stats={};
@@ -159,8 +190,8 @@ function showIntro(){
 var m=main();m.innerHTML="";
 m.appendChild(el("h1",null,"弱点だけ50問"));
 m.appendChild(el("p","note","関数・方程式20問、図形15問、計算・割合・データ15問。間違えた記録が多い分野を厚くした。答えたらすぐ解説が出る。紙と鉛筆を用意して解こう。"));
-var rec=loadRec();var runs=(typeof rec.runs==="number")?rec.runs:0;var left=Math.max(0,10-runs);
-m.appendChild(el("p","note",left>0?("正解1問につき1円（あと"+left+"回まで）。間違えた問題の解き直しは0円。"):"1問1円の回数は終了。練習として何回でもできる。解き直しは0円。"));
+var rec=loadRec();var earned=(typeof rec.earnedYen==="number")?rec.earnedYen:0;
+m.appendChild(el("p","note","新しく正解した問題だけ1円（同じ問題は1回だけ、最大50円）。前に正解した問題と、間違えた問題の解き直しは0円。獲得済み "+earned+"円。"));
 if(rec.best!=null)m.appendChild(el("p","note","前回 "+rec.last+"／50　・　最高 "+rec.best+"／50"));
 var b=el("button","btn btn-primary","50問をはじめる");b.type="button";
 b.onclick=function(){start(buildSet(),true);};
@@ -168,7 +199,7 @@ m.appendChild(b);
 var back=el("a","btn btn-ghost","ホームにもどる");back.href="index.html";m.appendChild(back);
 }
 function buildSet(){
-return QS.map(function(f,i){var group=i<20?"関数・方程式":(i<35?"図形":"計算・割合・データ");return {type:f[0],group:group,field:group+"・"+f[0],inst:f[1],q:f[2],choices:f[3].slice(),ans:f[4],ex:f[5],wrong:f[6].slice(),graph:f[7]||null};});
+return QS.map(function(f,i){var group=i<20?"関数・方程式":(i<35?"図形":"計算・割合・データ");return {id:i,type:f[0],group:group,field:group+"・"+f[0],inst:f[1],q:f[2],choices:f[3].slice(),ans:f[4],ex:f[5],wrong:f[6].slice(),graph:f[7]||null};});
 }
 function start(qs,isFull){
 qs.forEach(function(q){
@@ -177,7 +208,7 @@ q.choices=order.map(function(j){return q.choices[j];});
 q.wrong=order.map(function(j){return q.wrong[j]||"";});
 q.ans=order.indexOf(q.ans);
 });
-state={qs:qs,i:0,results:[],isFull:!!isFull,rewarded:false};showQ();
+state={qs:qs,i:0,results:[],isFull:!!isFull,rewarded:false,yenEarned:0};showQ();
 }
 function showQ(){
 var m=main();m.innerHTML="";var q=state.qs[state.i];
@@ -187,13 +218,13 @@ head.appendChild(el("span","qcount",(state.i+1)+" / "+state.qs.length));
 head.appendChild(el("span","qfield",q.type));
 m.appendChild(head);
 m.appendChild(el("p","note",q.inst));
-m.appendChild(el("p","qtext",q.q));
+m.appendChild(elRich("p","qtext",q.q));
 if(q.graph){var gd=el("div","graph");gd.innerHTML=graphSVG(q.graph);m.appendChild(gd);}
 var box=el("div","choices");var marks=["ア","イ","ウ","エ"];
 q.choices.forEach(function(c,idx){
 var btn=el("button","choice");btn.type="button";
 btn.appendChild(el("span","mark",marks[idx]));
-btn.appendChild(el("span",null,c));
+btn.appendChild(elRich("span",null,c));
 btn.onclick=function(){answer(idx,box);};
 box.appendChild(btn);
 });
@@ -202,9 +233,10 @@ var fb=el("div",null);fb.id="feedback";m.appendChild(fb);
 window.scrollTo(0,0);
 }
 function answer(idx,box){
+if(state.results[state.i]!==undefined)return;
 var q=state.qs[state.i];var ok=idx===q.ans;
 state.results[state.i]=ok;
-recordAnswer(q,ok);
+state.yenEarned=(state.yenEarned||0)+recordAnswer(q,ok);
 Array.prototype.forEach.call(box.children,function(btn,j){
 btn.disabled=true;
 if(j===q.ans)btn.classList.add("correct");
@@ -212,9 +244,11 @@ else if(j===idx)btn.classList.add("wrong");
 else btn.classList.add("dim");
 });
 var fb=document.getElementById("feedback");fb.innerHTML="";
-fb.appendChild(el("p","verdict "+(ok?"ok":"ng"),ok?"正解！":"不正解… 正解は「"+q.choices[q.ans]+"」"));
-fb.appendChild(el("p","note",q.ex));
-if(!ok&&q.wrong[idx])fb.appendChild(el("p","note","「"+q.choices[idx]+"」は違う："+q.wrong[idx]));
+var verdict=el("p","verdict "+(ok?"ok":"ng"));
+verdict.innerHTML=ok?"正解！":("不正解… 正解は「"+fmt(q.choices[q.ans])+"」");
+fb.appendChild(verdict);
+fb.appendChild(elRich("p","note",q.ex));
+if(!ok&&q.wrong[idx]){var wp=el("p","note");wp.innerHTML="「"+fmt(q.choices[idx])+"」は違う："+fmt(q.wrong[idx]);fb.appendChild(wp);}
 var last=state.i>=state.qs.length-1;
 var nb=el("button","btn btn-primary",last?"結果を見る":"次の問題へ");nb.type="button";
 nb.onclick=function(){if(last)showResult();else{state.i++;showQ();}};
@@ -227,19 +261,16 @@ m.appendChild(el("p","verdict ok","結果 "+total+" ／ "+state.qs.length));
 var rec=loadRec();
 if(state.isFull&&!state.rewarded){
 state.rewarded=true;
-var runsBefore=(typeof rec.runs==="number")?rec.runs:0;
-state.rewardRun=runsBefore<10;
-state.yenEarned=state.rewardRun?total:0;
-rec.runs=runsBefore+1;
-rec.earnedYen=((typeof rec.earnedYen==="number")?rec.earnedYen:0)+state.yenEarned;
+/* ご褒美は回答ごとに recordAnswer で確定済み（新規正解のみ1円）。ここでは回数・記録だけ更新し、earnedYen は触らない。 */
+rec.runs=((typeof rec.runs==="number")?rec.runs:0)+1;
 rec.last=total;rec.best=Math.max(total,rec.best||0);rec.at=new Date().toISOString();
 saveRec(rec);
 }
-var leftAfter=Math.max(0,10-((typeof rec.runs==="number")?rec.runs:0));
+var earnedNow=(typeof rec.earnedYen==="number")?rec.earnedYen:0;
 if(state.isFull){
-m.appendChild(el("p","note",state.rewardRun?("今回のご褒美 "+state.yenEarned+"円（正解"+total+"問×1円）。あと"+leftAfter+"回まで1問1円。"):("今回のご褒美 0円（1問1円の10回は終了）。練習おつかれさま。")));
+m.appendChild(el("p","note","今回のご褒美 "+(state.yenEarned||0)+"円（新しく正解した問題×1円）。獲得済み "+earnedNow+"円（最大50円）。前に正解した問題は0円。"));
 }else{
-m.appendChild(el("p","note","解き直しは0円。あと"+leftAfter+"回まで、50問通しで1問1円。"));
+m.appendChild(el("p","note","解き直しは0円。50問通しで新しく正解した問題だけ1円になる。獲得済み "+earnedNow+"円。"));
 }
 appendFieldStats(m);
 var missed=state.qs.filter(function(q,i){return !state.results[i];});
@@ -247,7 +278,7 @@ if(missed.length){
 m.appendChild(el("p","qtext","間違えた問題（"+missed.length+"問）"));
 missed.forEach(function(q){
 var p=el("p","note");p.style.whiteSpace="pre-line";
-p.textContent=q.q+"\n正解："+q.choices[q.ans]+"　"+q.ex;
+p.innerHTML=fmt(q.q)+"\n正解："+fmt(q.choices[q.ans])+"　"+fmt(q.ex);
 m.appendChild(p);
 });
 }else{

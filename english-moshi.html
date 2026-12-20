@@ -79,7 +79,7 @@ var QS=[
 ["単語","（　）に入る最も適切なものを選びなさい。","Be (　) when you cross the street.",["careful","carefully","care","caring"],0,"Beの後ろは形容詞。Be carefulで「気をつけて」。",["","carefullyは副詞で、Beの後ろには置けない。","careは名詞・動詞で、Beの後ろには置けない。","caringは「思いやりのある」で場面と合わない。"]],
 ["単語","（　）に入る最も適切なものを選びなさい。","This dictionary helps me a lot. It is very (　) for studying English.",["useless","useful","used","using"],1,"usefulは「役に立つ」。for studyingと合う。",["uselessは「役に立たない」で、helps me a lotと合わない。","","usedは「使われた・中古の」で意味が合わない。","usingは〜ing形で、isの後ろの形容詞にならない。"]],
 ["単語","（　）に入る最も適切なものを選びなさい。","Thank you for (　) me to your party.",["inviting","visiting","joining","calling"],0,"invite 人 to〜で「人を〜に招待する」。Thank you for＋〜ing。",["","visitingは「訪れる」で、me to your partyと合わない。","joiningは「参加する」で、招待された側の言い方にならない。","callingは「電話する」で意味が合わない。"]],
-["単語","（　）に入る最も適切なものを選びなさい。","We must (　) for the test next week.",["prepare","practice","study","learn"],0,"prepare for〜で「〜の準備をする」。",["","practiceは後ろにforを取らない。practice Englishの形。","studyは後ろにforを取らない。study Englishの形。","learnは後ろにforを取らない。learn Englishの形。"]],
+["単語","（　）に入る最も適切なものを選びなさい。","We must (　) for the test next week.",["study","learn","know","think"],0,"study for〜で「〜に向けて勉強する」。study Englishのように、勉強するものを後ろに置く形もある。",["","learnは「身につける」で、learn Englishの形。ここではlearn for the testとは言わない。","knowは「知っている」で、know the answerの形。know for the testとは言わない。","thinkは「考える」で、think about the testの形。think for the testとは言わない。"]],
 ["単語","（　）に入る最も適切なものを選びなさい。","I (　) with you. That is a good idea.",["agree","think","believe","know"],0,"agree with人で「人に賛成する」。",["","think with youという形はない。","believe with youという形はない。","know with youという形はない。"]],
 ["単語","対話が成り立つように、（　）に入るものを選びなさい。","A: How is the weather today?\nB: (　)",["It's sunny.","It's Sunday.","It's seven.","It's fine, thank you."],0,"天気を聞かれたらIt's sunny.のように答える。",["","It's Sunday.は曜日への答え。","It's seven.は時刻への答え。","It's fine, thank you.はHow are you?への答え。"]],
 ["会話表現","対話が成り立つように、（　）に入るものを選びなさい。","A: Shall I open the window?\nB: (　) It's hot in here.",["Yes, I shall.","Yes, please.","No, I don't.","Yes, you are."],1,"Shall I〜?への承諾はYes, please.が定番。",["Yes, I shall.は相手の申し出への返事にならない。","","No, I don't.は質問の形と合わない。","Yes, you are.は主語も動詞も合わない。"]],
@@ -113,6 +113,37 @@ rec.mistakes[key]=cur;
 }
 saveRec(rec);
 }
+/* 報酬（2026-12-20変更）：初めて正解した問題だけ1円。同じ50問の再生・解き直しは0円。
+   既存の獲得済み額（earnedYen）は減らさず、今後の加算のみ。
+   獲得済み額は上限50円に算入する（math-moshi方式）：加算は earnedYen が50円に
+   達するまで。既に50円以上なら加算0円で、獲得済み額はそのまま保持（減額しない）。
+   初期化：実施済みで、間違い記録に残っていない問題（＝通しで正解済み）と克服済みの問題は
+   支払い済みとして扱う。まだ正解できていない問題だけが今後1円になる。
+   ただし旧バンクの記録しかない場合（現行問題と間違い記録が一致しない）は初期化で潰さず、
+   全問を未払いとして扱う。 */
+var REWARD_CAP_YEN=50;
+function normSummary(t){return String(t||"").replace(/[「」\s]/g,"");}
+function ensurePaid(rec){
+if(rec.paidIds&&typeof rec.paidIds==="object"&&!Array.isArray(rec.paidIds))return rec;
+rec.paidIds={};
+var runs=(typeof rec.runs==="number")?rec.runs:0;
+if(runs>0){
+var ms=(rec.mistakes&&typeof rec.mistakes==="object")?rec.mistakes:{};
+var uncleared={},matched=0;
+var bySummary={};
+Object.keys(ms).forEach(function(k){var x=ms[k];if(x)bySummary[normSummary(x.question)]=x;});
+var set=buildSet();
+set.forEach(function(q){
+var x=bySummary[normSummary(questionSummary(q))];
+if(x){matched++;if(!x.cleared)uncleared[q.id]=true;}
+});
+if(matched>0||(typeof rec.best==="number"&&rec.best>=45)){
+set.forEach(function(q){if(!uncleared[q.id])rec.paidIds[q.id]=true;});
+}
+}
+saveRec(rec);
+return rec;
+}
 function fieldStatsText(){
 var order=[],stats={};
 state.qs.forEach(function(q,i){
@@ -134,8 +165,8 @@ function showIntro(){
 var m=main();m.innerHTML="";
 m.appendChild(el("h1",null,"文法・単語だけ50問"));
 m.appendChild(el("p","note","長文・リスニングなし。神奈川の入試で絶対に出る文法と単語の型だけ。答えたらすぐ解説が出る。"));
-var rec=loadRec();var runs=(typeof rec.runs==="number")?rec.runs:0;var left=Math.max(0,10-runs);
-m.appendChild(el("p","note",left>0?("正解1問につき1円（あと"+left+"回まで）。間違えた問題の解き直しは0円。"):"1問1円の回数は終了。練習として何回でもできる。解き直しは0円。"));
+var rec=loadRec();ensurePaid(rec);rec=loadRec();
+m.appendChild(el("p","note","初めて正解した問題だけ1問1円（同じ問題は2回目から0円、獲得済みと合わせて上限50円まで）。間違えた問題の解き直しは0円。"+((typeof rec.earnedYen==="number"&&rec.earnedYen)?("獲得済み "+rec.earnedYen+"円。"):"")));
 if(rec.best!=null)m.appendChild(el("p","note","前回 "+rec.last+"／50　・　最高 "+rec.best+"／50"));
 var b=el("button","btn btn-primary","50問をはじめる");b.type="button";
 b.onclick=function(){start(buildSet(),true);};
@@ -143,7 +174,7 @@ m.appendChild(b);
 var back=el("a","btn btn-ghost","ホームにもどる");back.href="index.html";m.appendChild(back);
 }
 function buildSet(){
-return QS.map(function(f){return {type:f[0],group:f[0],field:f[0],inst:f[1],q:f[2],choices:f[3].slice(),ans:f[4],ex:f[5],wrong:f[6].slice()};});
+return QS.map(function(f,i){return {id:"q"+(i+1),type:f[0],group:f[0],field:f[0],inst:f[1],q:f[2],choices:f[3].slice(),ans:f[4],ex:f[5],wrong:f[6].slice()};});
 }
 function start(qs,isFull){
 qs.forEach(function(q){
@@ -198,22 +229,27 @@ function showResult(){
 var m=main();m.innerHTML="";
 var total=state.results.filter(Boolean).length;
 m.appendChild(el("p","verdict ok","結果 "+total+" ／ "+state.qs.length));
-var rec=loadRec();
+var rec=loadRec();ensurePaid(rec);rec=loadRec();
 if(state.isFull&&!state.rewarded){
 state.rewarded=true;
 var runsBefore=(typeof rec.runs==="number")?rec.runs:0;
-state.rewardRun=runsBefore<10;
-state.yenEarned=state.rewardRun?total:0;
+var earnedBefore=(typeof rec.earnedYen==="number")?rec.earnedYen:0;
+var newCorrect=state.qs.filter(function(q,i){return state.results[i]&&!rec.paidIds[q.id];});
+state.newCorrectCount=newCorrect.length;
+/* 上限50円に獲得済みを算入：50円に達する分までだけ加算（既に50円以上なら0円、減額なし）。
+   上限で加算されなかった新規正解も支払い済み扱いにする（上限到達後は加算0円が続くため）。 */
+state.yenEarned=Math.min(newCorrect.length,Math.max(0,REWARD_CAP_YEN-earnedBefore));
+newCorrect.forEach(function(q){rec.paidIds[q.id]=true;});
 rec.runs=runsBefore+1;
-rec.earnedYen=((typeof rec.earnedYen==="number")?rec.earnedYen:0)+state.yenEarned;
+rec.earnedYen=earnedBefore+state.yenEarned;
 rec.last=total;rec.best=Math.max(total,rec.best||0);rec.at=new Date().toISOString();
 saveRec(rec);
 }
-var leftAfter=Math.max(0,10-((typeof rec.runs==="number")?rec.runs:0));
 if(state.isFull){
-m.appendChild(el("p","note",state.rewardRun?("今回のご褒美 "+state.yenEarned+"円（正解"+total+"問×1円）。あと"+leftAfter+"回まで1問1円。"):("今回のご褒美 0円（1問1円の10回は終了）。練習おつかれさま。")));
+var earnedNow=(typeof rec.earnedYen==="number")?rec.earnedYen:0;
+m.appendChild(el("p","note",state.yenEarned>0?("今回のご褒美 "+state.yenEarned+"円（初めて正解した問題 "+((state.newCorrectCount||0)>state.yenEarned?(state.newCorrectCount+"問のうち、獲得済みと合わせて上限50円までの分"):(state.yenEarned+"問×1円"))+"）。獲得済み "+earnedNow+"円（上限50円）。累計お小遣いに加わりました。"):((state.newCorrectCount||0)>0?("今回のご褒美 0円（初めて正解した問題は"+state.newCorrectCount+"問ありましたが、獲得済み "+earnedNow+"円（上限50円）のためこれ以上加算されません。獲得済みはそのまま保持されます）。練習おつかれさま。"):("今回のご褒美 0円（正解した問題は、すでに1円もらった問題でした）。獲得済み "+earnedNow+"円（上限50円）。練習おつかれさま。"))));
 }else{
-m.appendChild(el("p","note","解き直しは0円。あと"+leftAfter+"回まで、50問通しで1問1円。"));
+m.appendChild(el("p","note","解き直しは0円。50問通しで初めて正解した問題だけ1問1円（獲得済みと合わせて上限50円まで）。"));
 }
 appendFieldStats(m);
 var missed=state.qs.filter(function(q,i){return !state.results[i];});

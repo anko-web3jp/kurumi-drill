@@ -70,6 +70,27 @@ rec.mistakes[key]=cur;
 rec.at=new Date().toISOString();
 saveRec(rec);
 }
+/* 報酬（2026-12-20変更）：初めて正解した問題だけ1円。同じ問題の再生・解き直しは0円。
+   既存の獲得済み額（earnedYen）は減らさず、今後の加算のみ。
+   旧記録には問題ごとの正解履歴がないため、克服済み（cleared）の問題は支払い済みとして初期化し、
+   分野ごとの累計上限を問題数までにして、繰り返しで上限を超えないようにする。 */
+function ensurePaid(rec){
+var changed=false;
+Object.keys(MODES).forEach(function(mode){
+var d=modeRec(rec,mode);
+if(!d.paidIds||typeof d.paidIds!=="object"||Array.isArray(d.paidIds)){
+d.paidIds={};
+var ms=(rec.mistakes&&typeof rec.mistakes==="object")?rec.mistakes:{};
+Object.keys(ms).forEach(function(k){
+if(k.indexOf(mode+"|")===0&&ms[k]&&ms[k].cleared)d.paidIds[k]=true;
+});
+var uncleared=Object.keys(ms).filter(function(k){return k.indexOf(mode+"|")===0&&ms[k]&&!ms[k].cleared;}).length;
+d.rewardCap=Math.max(MODES[mode].bank.length,((typeof d.earnedYen==="number")?d.earnedYen:0)+uncleared);
+rec[mode]=d;changed=true;
+}
+});
+if(changed)saveRec(rec);
+}
 function fieldStatsText(){
 var order=[],stats={};
 state.results.forEach(function(r){
@@ -88,16 +109,14 @@ function showHome(){
 state=null;
 var m=main();m.innerHTML="";
 m.appendChild(el("h1",null,"国語知識系特訓"));
-m.appendChild(el("p","note","四字熟語・古文単語・敬語。どれも1回20問、正解1問1円（各分野10回まで）。間違えた問題だけ解き直せる（0円）。"));
-var rec=loadRec();
+m.appendChild(el("p","note","四字熟語・古文単語・敬語。どれも1回20問。初めて正解した問題だけ1問1円（同じ問題は2回目から0円）。間違えた問題だけ解き直せる（0円）。"));
+var rec=loadRec();ensurePaid(rec);rec=loadRec();
 ["yoji","kobun","keigo"].forEach(function(mode){
 var d=modeRec(rec,mode);
-var runs=(typeof d.runs==="number")?d.runs:0;
-var left=Math.max(0,10-runs);
 var b=el("button","btn btn-primary",MODES[mode].label+"20問をはじめる");
 b.onclick=function(){start(mode);};
 m.appendChild(b);
-var st=left>0?("正解1問1円・1回最大20円（あと"+left+"回まで）"):("1問1円の回数は終了。練習は何回でもOK");
+var st="初めて正解した問題だけ1問1円";
 if(d.best!=null)st+="　前回 "+d.last+"／20・最高 "+d.best+"／20";
 if(d.earnedYen)st+="　獲得済み "+d.earnedYen+"円";
 m.appendChild(el("p","mode-note",MODES[mode].desc+"　"+st));
@@ -109,7 +128,7 @@ window.scrollTo(0,0);
 function start(mode){
 var qs=shuffle(MODES[mode].bank).slice(0,20).map(function(q){
 var order=shuffle([0,1,2,3]);
-return {field:q[0],text:q[1],choices:order.map(function(i){return q[2][i];}),
+return {id:mode+"|"+q[1]+"|"+q[2][q[3]],field:q[0],text:q[1],choices:order.map(function(i){return q[2][i];}),
 ans:order.indexOf(q[3]),explain:q[4]};
 });
 state={mode:mode,qs:qs,i:0,results:[],isFull:true,rewarded:false};
@@ -173,20 +192,21 @@ m.appendChild(el("h1",null,MODES[state.mode].label+" 結果"));
 m.appendChild(el("p","verdict "+(total>=16?"ok":"ng"),total+"／"+state.qs.length+"問 正解"));
 if(state.isFull&&!state.rewarded){
 state.rewarded=true;
-var rec=loadRec();
+var rec=loadRec();ensurePaid(rec);rec=loadRec();
 var d=modeRec(rec,state.mode);
 var runsBefore=(typeof d.runs==="number")?d.runs:0;
-var rewardRun=runsBefore<10;
-var yen=rewardRun?total:0;
+var newCorrect=state.results.filter(function(r){return r.ok&&!d.paidIds[r.q.id];});
+var capLeft=(typeof d.rewardCap==="number")?Math.max(0,d.rewardCap-((typeof d.earnedYen==="number")?d.earnedYen:0)):newCorrect.length;
+var yen=Math.min(newCorrect.length,capLeft);
+newCorrect.forEach(function(r){d.paidIds[r.q.id]=true;});
 d.runs=runsBefore+1;
 d.earnedYen=((typeof d.earnedYen==="number")?d.earnedYen:0)+yen;
 d.last=total;d.best=Math.max(total,d.best||0);d.at=new Date().toISOString();
 rec[state.mode]=d;
-rec.earnedYen=totalEarned(rec);
+rec.earnedYen=Math.max((typeof rec.earnedYen==="number")?rec.earnedYen:0,totalEarned(rec));
 rec.at=new Date().toISOString();
 saveRec(rec);
-var leftAfter=Math.max(0,10-d.runs);
-m.appendChild(el("p","note",rewardRun?("今回のご褒美 "+yen+"円（正解"+total+"問×1円）。累計お小遣いに加わりました。あと"+leftAfter+"回まで1問1円。"):("今回のご褒美 0円（1問1円の10回は終了）。練習おつかれさま。")));
+m.appendChild(el("p","note",yen>0?("今回のご褒美 "+yen+"円（初めて正解した問題 "+yen+"問×1円）。累計お小遣いに加わりました。"):("今回のご褒美 0円（正解した問題は、すでに1円もらった問題でした）。練習おつかれさま。")));
 }else{
 m.appendChild(el("p","note","解き直しは0円。"));
 }
