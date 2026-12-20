@@ -819,7 +819,51 @@
           <p class="note hidden" id="daily-review-note" style="margin-top:10px"></p>
         </div>
 
-        <div class="card card-past" id="pd-card">
+        <style>
+        .home-group{margin:14px 0}
+        .home-group>summary{cursor:pointer;list-style:none;font-size:17px;font-weight:800;padding:14px 16px;border-radius:14px;background:var(--surface-2,#f3efe6);border:1px solid var(--line,#ddd);display:flex;justify-content:space-between;align-items:center}
+        .home-group>summary::-webkit-details-marker{display:none}
+        .home-group>summary::after{content:"開く ▾";font-size:13px;font-weight:700;color:var(--ink-soft,#666)}
+        .home-group[open]>summary::after{content:"閉じる ▴"}
+        .home-group .card{margin-top:12px}
+        .home-group.important{border:3px solid #d9534f;border-radius:16px;padding:10px;background:#fff5f5}
+        .home-group.important>summary{color:#b02a27;font-size:19px}
+        </style>
+        <details class="home-group important" open>
+          <summary>［重要］今やるのはこれ（3）</summary>
+          <div class="card card-mock" id="shakai-final-card">
+          <span class="corner-label label-mock">社会 最終チェック</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">12月模試の前に、知識29問＋資料読み12問。間違えた問題は最後にもう一度出る</p>
+          <a class="btn btn-primary" href="shakai-final.html" style="text-decoration:none">社会 最終チェックをはじめる</a>
+        </div>
+
+          <div class="card card-mock" id="rika-moshi-card">
+          <span class="corner-label label-mock">理科 間違いステップ式</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">11月模試で間違えた理科20問を、1つずつ解く（1問終わるごとに1円、最大20円）</p>
+          <a class="btn btn-primary" href="rika-moshi.html" style="text-decoration:none">理科の間違いステップ式をはじめる</a>
+          <p class="note" id="rk-status" style="margin-top:10px"></p>
+        </div>
+
+          <div class="card card-mock" id="math-dec-card">
+          <span class="corner-label label-mock">数学 12月模試ステップ式</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">12月模試で間違えた数学14問を、問題文の読み取りから1つずつ解く（1問終わるごとに1円、最大14円）</p>
+          <a class="btn btn-primary" href="math-dec.html" style="text-decoration:none">数学12月模試の間違いステップ式をはじめる</a>
+          <p class="note" id="md-status" style="margin-top:10px"></p>
+        </div>
+        </details>
+
+        <div class="card card-daily hidden" id="today-card">
+          <span class="corner-label label-daily">今日の記録</span>
+          <p class="note" id="today-info" style="margin-top:0;font-size:15.5px;font-weight:700;color:var(--ink)"></p>
+          <div style="display:grid;gap:10px;margin-top:12px">
+            <button class="btn btn-primary" id="btn-home-retry">今日の同じ問題をもう一回やる</button>
+            <button class="btn btn-ghost hidden" id="btn-home-result">今日の結果カードを見る</button>
+          </div>
+        </div>
+
+        <details class="home-group">
+          <summary>模試対策（10）</summary>
+          <div class="card card-past" id="pd-card">
           <div class="daily-head">
             <span class="corner-label label-past">今日の過去問30問</span>
             <span class="daily-yen"><span id="pd-yen">0円／30円</span><span class="daily-yen-unit">1問1円</span></span>
@@ -828,110 +872,141 @@
           <p class="note hidden" id="pd-status" style="margin-top:10px"></p>
         </div>
 
-        <div class="card card-mock" id="moshitaisaku-card">
+          <div class="card card-mock" id="moshitaisaku-card">
           <span class="corner-label label-mock">模試事前対策</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">絶対に出る型だけ50問（5教科×10問）</p>
           <button class="btn btn-primary" id="btn-moshitaisaku" type="button">模試事前対策をはじめる</button>
           <p class="note" id="mt-status" style="margin-top:10px"></p>
         </div>
 
-        <div class="card card-mock" id="english-moshi-card">
+          <div class="card card-mock" id="english-moshi-card">
           <span class="corner-label label-mock">英語模試直前対策</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">文法・単語だけ50問（長文・リスニングなし）</p>
           <a class="btn btn-primary" href="english-moshi.html" style="text-decoration:none">英語模試直前対策をはじめる</a>
           <p class="note" id="em-status" style="margin-top:10px"></p>
         </div>
 
-        <div class="card card-mock" id="kokugo-moshi-card">
+          <div class="card card-mock" id="kokugo-moshi-card">
           <span class="corner-label label-mock">模試後徹底対策</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">模試で間違えた問題＋似た問題50問（漢字・小説・説明文・古文・資料）</p>
           <a class="btn btn-primary" href="kokugo-moshi.html" style="text-decoration:none">模試後徹底対策をはじめる</a>
           <p class="note" id="km-status" style="margin-top:10px"></p>
         </div>
 
-        <div class="card card-mock" id="math-moshi-card">
+          <div class="card card-mock" id="math-moshi-card">
           <span class="corner-label label-mock">数学模試直前対策</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">弱点だけ50問（関数・方程式20・図形15・計算15）</p>
           <a class="btn btn-primary" href="math-moshi.html" style="text-decoration:none">数学模試直前対策をはじめる</a>
           <p class="note" id="mm-status" style="margin-top:10px"></p>
         </div>
 
-        <div class="card card-mock" id="math-weak-card">
-          <span class="corner-label label-mock">数学弱点7分野</span>
-          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">模試で止まった7分野×10問＝70問（式を立てる練習・正解1問1円、最大70円）</p>
-          <a class="btn btn-primary" href="math-weak.html" style="text-decoration:none">数学弱点7分野をはじめる</a>
-          <p class="note" id="mw-status" style="margin-top:10px"></p>
-        </div>
-        <div class="card card-mock" id="math-q34-card">
-          <span class="corner-label label-mock">問3・問4 徹底解説</span>
-          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">11月模試の数学・問3と問4を、図つきで1つずつ。まず1問やってから解説が開く</p>
-          <a class="btn btn-primary" href="math-q34.html" style="text-decoration:none">問3・問4の解説を見る</a>
-        </div>
-
-        <div class="card card-mock" id="rika-moshi-card">
-          <span class="corner-label label-mock">理科 間違いステップ式</span>
-          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">11月模試で間違えた理科20問を、1つずつ解く（1問終わるごとに1円、最大20円）</p>
-          <a class="btn btn-primary" href="rika-moshi.html" style="text-decoration:none">理科の間違いステップ式をはじめる</a>
-          <p class="note" id="rk-status" style="margin-top:10px"></p>
-        </div>
-
-        <div class="card card-mock" id="shakai-moshi-card">
+          <div class="card card-mock" id="shakai-moshi-card">
           <span class="corner-label label-mock">社会 間違いステップ式</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">11月模試で間違えた社会23問を、選択肢を1つずつ潰して解く（1問終わるごとに1円、最大23円）</p>
           <a class="btn btn-primary" href="shakai-moshi.html" style="text-decoration:none">社会の間違いステップ式をはじめる</a>
           <p class="note" id="sk-status" style="margin-top:10px"></p>
         </div>
 
-        <div class="card card-mock" id="math-dec-card">
-          <span class="corner-label label-mock">数学 12月模試ステップ式</span>
-          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">12月模試で間違えた数学14問を、問題文の読み取りから1つずつ解く（1問終わるごとに1円、最大14円）</p>
-          <a class="btn btn-primary" href="math-dec.html" style="text-decoration:none">数学12月模試の間違いステップ式をはじめる</a>
-          <p class="note" id="md-status" style="margin-top:10px"></p>
+          <div class="card card-mock" id="mock-card">
+          <span class="corner-label label-mock">本番模試</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">振り返り全問正解50円／満点100円</p>
+          <div id="mock-list"></div>
+          <p class="mock-earned" id="mock-earned"></p>
         </div>
 
-        <div class="card card-mock" id="bunpo-card">
+          <div class="card card-past" id="past-card">
+          <span class="corner-label label-past">過去問2026</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">振り返り全問正解50円／満点100円</p>
+          <div id="past-list"></div>
+          <p class="mock-earned" id="past-earned"></p>
+        </div>
+
+          <div class="card card-past" id="past25-card">
+          <span class="corner-label label-past">過去問2025</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">振り返り全問正解50円／満点100円</p>
+          <div id="past25-list"></div>
+          <p class="mock-earned" id="past25-earned"></p>
+        </div>
+
+          <div class="card card-oni" id="oni-card">
+          <span class="corner-label label-oni">鬼連チャン</span>
+          <div id="oni-area"></div>
+        </div>
+        </details>
+
+        <details class="home-group">
+          <summary>弱点・特訓（8）</summary>
+          <div class="card card-mock" id="math-weak-card">
+          <span class="corner-label label-mock">数学弱点7分野</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">模試で止まった7分野×10問＝70問（式を立てる練習・正解1問1円、最大70円）</p>
+          <a class="btn btn-primary" href="math-weak.html" style="text-decoration:none">数学弱点7分野をはじめる</a>
+          <p class="note" id="mw-status" style="margin-top:10px"></p>
+        </div>
+
+          <div class="card card-mock" id="math-q34-card">
+          <span class="corner-label label-mock">問3・問4 徹底解説</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">11月模試の数学・問3と問4を、図つきで1つずつ。まず1問やってから解説が開く</p>
+          <a class="btn btn-primary" href="math-q34.html" style="text-decoration:none">問3・問4の解説を見る</a>
+        </div>
+
+          <div class="card card-mock" id="bunpo-card">
           <span class="corner-label label-mock">国語特訓</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">文法20問・漢字の読み20問（仕分け練習）</p>
           <a class="btn btn-primary" href="bunpo.html" style="text-decoration:none">国語特訓をはじめる</a>
           <p class="note" id="bp-status" style="margin-top:10px"></p>
         </div>
 
-        <div class="card card-mock" id="kanji100-card">
+          <div class="card card-mock" id="kanji100-card">
           <span class="corner-label label-mock">頻出漢字100字</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">読み100字（20問×5セット・正解1問1円、最大100円）</p>
           <a class="btn btn-primary" href="kanji100.html" style="text-decoration:none">頻出漢字100字をはじめる</a>
           <p class="note" id="k100-status" style="margin-top:10px"></p>
         </div>
 
-        <div class="card card-mock" id="kanji-hard-card">
+          <div class="card card-mock" id="kanji-hard-card">
           <span class="corner-label label-mock">むず漢字200問</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">読み・同音異字・書き取り（20問×10セット・正解1問1円、最大200円）</p>
           <a class="btn btn-primary" href="kanji-hard.html" style="text-decoration:none">むず漢字200問をはじめる</a>
           <p class="note" id="kh-status" style="margin-top:10px"></p>
         </div>
 
-        <div class="card card-mock" id="chishiki-card">
+          <div class="card card-mock" id="chishiki-card">
           <span class="corner-label label-mock">国語知識系特訓</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">四字熟語・古文単語・敬語 各20問</p>
           <a class="btn btn-primary" href="chishiki.html" style="text-decoration:none">国語知識系特訓をはじめる</a>
           <p class="note" id="cs-status" style="margin-top:10px"></p>
         </div>
 
-        <div class="card card-mock" id="keigo-game-card">
+          <div class="card card-bonus" id="bonus-card">
+          <span class="corner-label label-bonus">お小遣い稼ぎ</span>
+          <div id="bonus-list"></div>
+          <div id="kanji-area"></div>
+          <p class="bonus-earned" id="bonus-earned"></p>
+        </div>
+
+          <div class="card card-practice">
+          <span class="corner-label label-practice">教科練習</span>
+          <div class="subject-grid" id="subject-grid" style="margin-top:0"></div>
+        </div>
+        </details>
+
+        <details class="home-group">
+          <summary>ゲーム（4）</summary>
+          <div class="card card-mock" id="keigo-game-card">
           <span class="corner-label label-mock">ママに敬語ゲーム</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">寝っ転がるクーちゃんにママが来た。敬語3択18問、怒らせたらゲームオーバー</p>
           <a class="btn btn-primary" href="keigo-game.html" style="text-decoration:none">ママに敬語ゲームをはじめる</a>
           <p class="note" id="kg-status" style="margin-top:10px"></p>
         </div>
 
-        <div class="card card-mock" id="kobun-game-card">
+          <div class="card card-mock" id="kobun-game-card">
           <span class="corner-label label-mock">古文塔バトル</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">敵が古文で喋る全10階バトル。10階ラスボスは古文で喋るあんこ</p>
           <a class="btn btn-primary" href="kobun-game.html" style="text-decoration:none">古文塔バトルをはじめる</a>
           <p class="note" id="kbg-status" style="margin-top:10px"></p>
         </div>
 
-        <div class="card card-game" id="game-card">
+          <div class="card card-game" id="game-card">
           <div class="daily-head">
             <span class="corner-label label-game">毎日チャレンジ</span>
             <span class="daily-yen"><span id="game-yen">0円</span><span class="daily-yen-unit">1面クリアごとに10円</span></span>
@@ -948,60 +1023,14 @@
 
         </div>
 
-        <div class="card card-practice" id="keido-card">
+          <div class="card card-practice" id="keido-card">
           <span class="corner-label label-practice">地理ゲーム</span>
           <a class="btn btn-primary" href="keido.html" style="text-decoration:none">ツイス経度ワンダーランドであそぶ</a>
           <a class="btn btn-primary" href="nengo.html" style="text-decoration:none;margin-top:10px">年号メンズパラダイスであそぶ</a>
           <a class="btn btn-primary" href="nengo-shinkei.html" style="text-decoration:none;margin-top:10px">年号神経衰弱であそぶ</a>
           <a class="btn btn-primary" href="elevator.html" style="text-decoration:none;margin-top:10px">正解エレベーターであそぶ</a>
         </div>
-
-        <div class="card card-daily hidden" id="today-card">
-          <span class="corner-label label-daily">今日の記録</span>
-          <p class="note" id="today-info" style="margin-top:0;font-size:15.5px;font-weight:700;color:var(--ink)"></p>
-          <div style="display:grid;gap:10px;margin-top:12px">
-            <button class="btn btn-primary" id="btn-home-retry">今日の同じ問題をもう一回やる</button>
-            <button class="btn btn-ghost hidden" id="btn-home-result">今日の結果カードを見る</button>
-          </div>
-        </div>
-
-        <div class="card card-bonus" id="bonus-card">
-          <span class="corner-label label-bonus">お小遣い稼ぎ</span>
-          <div id="bonus-list"></div>
-          <div id="kanji-area"></div>
-          <p class="bonus-earned" id="bonus-earned"></p>
-        </div>
-
-        <div class="card card-mock" id="mock-card">
-          <span class="corner-label label-mock">本番模試</span>
-          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">振り返り全問正解50円／満点100円</p>
-          <div id="mock-list"></div>
-          <p class="mock-earned" id="mock-earned"></p>
-        </div>
-
-        <div class="card card-past" id="past-card">
-          <span class="corner-label label-past">過去問2026</span>
-          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">振り返り全問正解50円／満点100円</p>
-          <div id="past-list"></div>
-          <p class="mock-earned" id="past-earned"></p>
-        </div>
-
-        <div class="card card-past" id="past25-card">
-          <span class="corner-label label-past">過去問2025</span>
-          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">振り返り全問正解50円／満点100円</p>
-          <div id="past25-list"></div>
-          <p class="mock-earned" id="past25-earned"></p>
-        </div>
-
-        <div class="card card-oni" id="oni-card">
-          <span class="corner-label label-oni">鬼連チャン</span>
-          <div id="oni-area"></div>
-        </div>
-
-        <div class="card card-practice">
-          <span class="corner-label label-practice">教科練習</span>
-          <div class="subject-grid" id="subject-grid" style="margin-top:0"></div>
-        </div>
+        </details>
 
         <div class="sync-code-row" id="sync-code-row">
           <label for="sync-code">コード</label>
@@ -6386,6 +6415,7 @@ sortMistakes(mistakes);
 return{cleared:d.cleared?Object.keys(d.cleared).length:0,variantCleared:d.variantCleared?Object.keys(d.variantCleared).length:0,total:total,earnedYen:earned,mistakes:mistakes,fieldMistakes:fieldMistakesFrom(mistakes),totalAttempts:d.totalAttempts||0,totalCorrect:d.totalCorrect||0};}
 function rikaMoshiSnapshot(){return stepMoshiSnapshot("kurumi-rika-moshi-v1",20,rikaMoshiEarned());}
 function shakaiMoshiSnapshot(){return stepMoshiSnapshot("kurumi-shakai-moshi-v1",23,shakaiMoshiEarned());} function mathDecSnapshot(){return stepMoshiSnapshot("kurumi-math-dec-v1",14,mathDecEarned());}
+function shakaiFinalSnapshot(){return stepMoshiSnapshot("kurumi-shakai-final-v1",41,0);}
 function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + mathMoshiEarned() + mathWeakEarned() + bunpoEarned() + kanji100Earned() + kanjiHardEarned() + chishikiEarned() + rikaMoshiEarned() + shakaiMoshiEarned() + mathDecEarned(); }
 function refreshTotal() {
 var el = $("total-yen");
@@ -6594,7 +6624,7 @@ core.study = { date: studyDate, min: Math.floor(studySec / 60), sec: Math.floor(
 core.gameTime = { date: (typeof gameDate !== "undefined" ? gameDate : studyDate), min: Math.floor(((typeof gameSec === "number") ? gameSec : 0) / 60), sec: Math.floor((typeof gameSec === "number") ? gameSec : 0) };
 core.studyTimeMin = core.study.min;
 core.gameTimeMin = core.gameTime.min;
-core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0, moshitaisaku: moshitaisakuEarned(), englishMoshi: englishMoshiEarned(), kokugoMoshi: kokugoMoshiEarned(), mathMoshi: mathMoshiEarned(), mathWeak: mathWeakEarned(), bunpo: bunpoEarned(), kanji100: kanji100Earned(), kanjiHard: kanjiHardEarned(), chishiki: chishikiEarned(), rikaMoshi: rikaMoshiEarned(), shakaiMoshi: shakaiMoshiEarned(), mathDec: mathDecEarned() };
+core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0, moshitaisaku: moshitaisakuEarned(), englishMoshi: englishMoshiEarned(), kokugoMoshi: kokugoMoshiEarned(), mathMoshi: mathMoshiEarned(), mathWeak: mathWeakEarned(), bunpo: bunpoEarned(), kanji100: kanji100Earned(), kanjiHard: kanjiHardEarned(), chishiki: chishikiEarned(), rikaMoshi: rikaMoshiEarned(), shakaiMoshi: shakaiMoshiEarned(), mathDec: mathDecEarned(), shakaiFinal: 0 };
 core.moshitaisaku = moshitaisakuSnapshot();
 core.englishMoshi = englishMoshiSnapshot();
 core.kokugoMoshi = kokugoMoshiSnapshot();
@@ -6607,6 +6637,7 @@ core.chishiki = chishikiSnapshot();
 core.rikaMoshi = rikaMoshiSnapshot();
 core.shakaiMoshi = shakaiMoshiSnapshot();
 core.mathDec = mathDecSnapshot();
+core.shakaiFinal = shakaiFinalSnapshot();
 core.keigoGame = keigoGameSnapshot();
 core.kobunGame = kobunGameSnapshot();
 core.elevator = elevatorSnapshot();
