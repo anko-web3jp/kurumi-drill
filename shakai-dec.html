@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>社会 12月模試の間違いステップ式｜12月模試</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-size:15px;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#fff7ed;color:#1f2937;line-height:1.55;font-size:17px}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 48px}
+header{background:linear-gradient(135deg,#f97316,#dc2626);color:#fff;border-radius:20px;padding:22px 18px;margin-bottom:16px}
+header h1{font-size:26px;line-height:1.35;margin:0 0 8px}header p{margin:4px 0}
+.card{background:#fff;border-radius:18px;padding:18px 16px;margin:16px 0;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}h2{font-size:21px;line-height:1.4;margin:0}h3{font-size:18px;margin:14px 0 6px}
+.badge{flex:none;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;color:#fff}.badge.must{background:#dc2626}.badge.ok{background:#16a34a}.badge.hard{background:#6b7280}
+.points{color:#b45309;font-weight:700;margin:6px 0}
+svg{width:100%;height:auto;display:block;margin:10px 0}
+.step{background:#fffbeb;border-left:5px solid #f59e0b;border-radius:10px;padding:12px 14px;margin:12px 0}.step b{display:block;margin-bottom:4px}
+.answer{background:#dcfce7;border-radius:10px;padding:10px 12px;font-weight:700;font-size:18px}
+.formula{background:#eef2ff;border-radius:10px;padding:10px 12px;font-weight:700;text-align:center;font-size:18px;overflow-wrap:anywhere}
+.remember{background:#fdf2f8;border-radius:10px;padding:12px 14px;font-weight:700}
+.quiz{background:#eff6ff;border:2px dashed #2563eb;border-radius:14px;padding:14px;margin:12px 0}.quiz-title{font-weight:800;color:#1d4ed8;margin:0 0 6px}
+.opts{display:grid;gap:8px}.opt{font-size:15px;padding:8px 11px;border-radius:12px;border:2px solid #93c5fd;background:#fff;text-align:left;min-height:40px}
+.opt.correct{background:#dcfce7;border-color:#16a34a;font-weight:700}.opt.wrong{background:#fee2e2;border-color:#dc2626}
+.unlock{width:100%;font-size:18px;font-weight:800;padding:14px;border:0;border-radius:12px;background:#f97316;color:#fff;margin-top:10px;min-height:52px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{border:1px solid #e5e7eb;padding:7px;text-align:left;vertical-align:top}th{background:#fff7ed}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav a{background:#fff;border-radius:12px;padding:12px;text-decoration:none;color:#1f2937;font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,.08);font-size:15px}
+.order li{margin:6px 0}.small{font-size:14px;color:#6b7280}
+.sticky-fig{position:sticky;top:6px;z-index:20;background:#fff;border:1px solid #fed7aa;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.16);padding:6px 8px;margin:10px 0}
+.sticky-fig svg{margin:0;max-height:42vh}
+@media (max-height:700px){.sticky-fig svg{max-height:38vh}}
+.problem{background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px;line-height:1.5}.problem b{color:#b45309}
+.plain{background:#fdf2f8;border-radius:10px;padding:10px 12px;margin:10px 0}
+.progress{font-weight:800;color:#1d4ed8;margin:10px 0 4px}
+.stepq{background:#eff6ff;border:2px dashed #2563eb;border-radius:14px;padding:14px;margin:12px 0}
+.stepq.done{border-style:solid;border-color:#16a34a;background:#f0fdf4}
+.step-no{font-weight:800;color:#1d4ed8;margin:0 0 6px}
+.expl-step{margin-top:7px;font-size:14px;line-height:1.5;padding:8px 10px;background:#fff;border-radius:10px;padding:10px 12px}
+.feedback{font-weight:700;min-height:1.2em;margin:4px 0;font-size:14px}
+.opt:disabled{color:#374151;opacity:1;-webkit-text-fill-color:#374151}
+
+/* compact one-section / one-step UI */
+.wrap{padding:10px 12px 24px}
+header{padding:14px 16px;margin-bottom:10px;border-radius:16px}
+header h1{font-size:22px;margin:0 0 4px}header p{margin:2px 0;font-size:15px}
+.card{margin:10px 0;padding:14px 14px}
+.order{margin:6px 0;padding-left:22px}.order li{margin:2px 0;font-size:15px}
+.picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pick{font-size:16px;font-weight:700;padding:12px 10px;border-radius:12px;border:2px solid #fed7aa;background:#fff7ed;text-align:left;min-height:58px;color:#1f2937}
+.pick small{display:block;font-size:13px;color:#b45309;font-weight:700}
+.pick.done{border-color:#16a34a;background:#f0fdf4}
+.topbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.back{flex:none;font-size:15px;font-weight:800;padding:9px 12px;border-radius:10px;border:2px solid #fed7aa;background:#fff7ed;color:#1f2937}
+.topbar h2{font-size:19px;flex:1}
+.topbar .points{margin:0;flex:none}
+.sticky-fig{top:4px;margin:6px 0;padding:4px 6px}
+.sticky-fig svg{max-height:300px}
+@media (max-height:700px){.sticky-fig svg{max-height:240px}}
+.prob-toggle{width:100%;font-size:14px;padding:8px;font-weight:800;padding:10px;border-radius:10px;border:2px dashed #f59e0b;background:#fffbeb;color:#92400e;margin:6px 0}
+.problem{margin:6px 0}.plain{margin:5px 0;padding:7px 10px;font-size:14px;line-height:1.45}
+.progress-wrap{display:flex;align-items:center;gap:10px;margin:8px 0}
+.progress{margin:0;flex:none;font-size:15px}
+.bar{flex:1;height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#f97316;border-radius:999px;transition:width .3s}
+.summary{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.sum-chip{font-size:13px;font-weight:700;padding:6px 9px;border-radius:999px;border:1.5px solid #16a34a;background:#f0fdf4;color:#14532d}
+.sum-expl{width:100%;background:#f0fdf4;border-radius:10px;padding:10px 12px;font-size:15px}
+.stepq{margin:6px 0;padding:9px 11px;font-size:15px;line-height:1.5}.stepq p{margin:4px 0}
+.next-btn{width:100%;font-size:17px;font-weight:800;padding:11px;border:0;border-radius:12px;background:#f97316;color:#fff;margin-top:10px;min-height:46px}
+.complete{background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:16px;margin:10px 0;text-align:center}
+.complete .final{font-size:20px;font-weight:800;margin:6px 0}
+.complete .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.complete button{font-size:16px;font-weight:800;padding:13px;border-radius:12px;border:0;background:#16a34a;color:#fff}
+.complete button.alt{background:#fff;color:#14532d;border:2px solid #16a34a}
+[hidden]{display:none!important}
+
+.land-note{font-size:14px;font-weight:700}
+@media (orientation:landscape) and (max-height:520px){
+ .wrap{max-width:none;padding:8px 12px}
+ header{padding:10px 14px}header h1{font-size:19px}
+ .picker{grid-template-columns:repeat(4,1fr)}
+ .order{display:flex;flex-wrap:wrap;gap:2px 18px}
+ section.card[id^="s"]{display:grid;grid-template-columns:44% 56%;column-gap:14px;align-items:start;margin:0;padding:10px 12px}
+ section.card[id^="s"][hidden]{display:none!important}
+ .topbar{grid-column:1/-1;margin-bottom:4px}
+ .sticky-fig{position:sticky;top:4px;margin:0}
+ .sticky-fig svg{max-height:calc(100vh - 92px)}
+ .side{min-width:0;max-height:calc(100vh - 78px);overflow-y:auto;padding-right:2px}
+ .stepq{font-size:14px}.opt{font-size:14px;padding:7px 10px;min-height:38px}
+ .plain,.problem,.expl-step{font-size:13.5px}
+ .next-btn{padding:9px;min-height:42px}
+}
+
+.topbar .sec-head{flex:1;min-width:0}
+.topbar h2{white-space:nowrap;font-size:18px}
+@media (max-width:520px){.topbar .badge{display:none}.topbar h2{font-size:17px}.topbar .points{font-size:14px}.back{padding:8px 9px;font-size:14px}}
+#final-note{font-size:14px}
+@media (orientation:landscape) and (max-height:520px){
+ .prob-toggle{padding:5px;font-size:13px;margin:2px 0}
+ .plain{padding:5px 8px;font-size:12.5px;line-height:1.4;margin:3px 0}
+ .progress-wrap{margin:4px 0}.progress{font-size:13px}
+ .summary{margin:2px 0}.sum-chip{font-size:12px;padding:4px 7px}
+ .stepq{padding:8px 10px}
+ .step-no{display:none}
+ .opts{grid-template-columns:repeat(3,1fr);gap:6px}
+ .opt{text-align:center;padding:7px 6px}
+ .feedback{min-height:0}
+ .expl-step{padding:6px 9px}
+ .next-btn{margin-top:7px;padding:8px;min-height:40px;font-size:15px}
+ .complete{padding:10px}.complete .final{font-size:17px}
+ header p{font-size:13px}
+ .pick{min-height:50px;padding:9px;font-size:14px}
+}
+@media (orientation:portrait){
+ .sticky-fig svg{max-height:272px}
+ .card{padding:12px}
+ .prob-toggle{padding:7px}
+ .opts{gap:6px}
+}
+
+.sticky-fig svg{transition:max-height .25s}
+#final-note{padding:10px 14px}#final-note h2{font-size:16px;display:inline;margin-right:8px}#final-note p{display:inline;margin:0 6px 0 0;font-size:13.5px}
+@media (orientation:portrait){
+ section.answered .sticky-fig svg{max-height:178px}
+ section.has-summary .sticky-fig svg{max-height:228px}
+ section.has-summary.answered .sticky-fig svg{max-height:165px}
+ .sum-chip{font-size:12px;padding:4px 7px}
+ .summary{margin:3px 0;gap:4px}
+ header{padding:11px 14px}header h1{font-size:20px}header p{font-size:13.5px}
+ .pick{min-height:52px;padding:9px 10px;font-size:15px}
+}
+
+@media (orientation:portrait){
+ .wrap{padding:8px 10px 10px}
+ section.card[id^="s"]{margin:0;padding:10px 12px}
+ .plain{font-size:13px;padding:6px 9px}
+ .prob-toggle{padding:6px;font-size:13px}
+ .progress-wrap{margin:5px 0}
+ .stepq{padding:8px 10px}
+ .opt{padding:7px 10px;min-height:38px}
+ section.answered .sticky-fig svg{max-height:160px}
+ section.has-summary.answered .sticky-fig svg{max-height:148px}
+}
+
+.topbar .points{white-space:nowrap}
+@media (orientation:landscape) and (max-height:520px){
+ .topbar .sec-head{flex:none}.topbar .badge{font-size:12px;padding:2px 8px}
+ #final-note{display:none}
+ header{padding:8px 14px;margin-bottom:8px}header h1{display:inline;font-size:18px;margin-right:10px}header p{display:inline;font-size:12.5px}
+ #list-view{padding:10px 14px}#list-view h2{font-size:17px}
+}
+@media (orientation:portrait){
+ section.answered .plain{display:none}
+ section.answered .sticky-fig svg{max-height:208px}
+ section.has-summary.answered .sticky-fig svg{max-height:192px}
+}
+
+/* problem statement open by default, one-screen fit */
+.problem{font-size:13px;line-height:1.4;padding:7px 9px}
+.problem p{margin:3px 0}
+.prob-toggle{padding:4px;font-size:12.5px;margin:3px 0}
+.prob-body{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:52px}
+.plain{font-size:12.5px;line-height:1.4;padding:5px 8px;margin:4px 0}
+.expl-step svg{max-height:118px;width:auto;max-width:100%;margin:4px auto}
+.summary{max-height:62px;overflow-y:auto;flex:none}
+section.answered .plain{display:none}
+@media (orientation:landscape) and (max-height:520px){
+ .side{display:flex;flex-direction:column;height:calc(100vh - 76px);overflow:hidden}
+ .prob-toggle,.plain,.progress-wrap{flex:none}
+ .prob-body{flex:1 1 auto}
+ section.answered .prob-body{flex:0 1 58px}
+ .stepq{flex:none;max-height:66%;overflow-y:auto}
+ .complete{flex:none;overflow-y:auto}
+}
+@media (orientation:portrait){
+ section.card[id^="s"]{display:flex;flex-direction:column;height:calc(100dvh - 16px)}
+ section.card[id^="s"][hidden]{display:none!important}
+ .topbar,.sticky-fig{flex:none}
+ .sticky-fig svg{max-height:232px}
+ section.has-summary .sticky-fig svg{max-height:198px}
+ section.answered .sticky-fig svg{max-height:178px}
+ section.has-summary.answered .sticky-fig svg{max-height:162px}
+ .side{display:flex;flex-direction:column;flex:1;min-height:0}
+ .prob-toggle,.plain,.progress-wrap{flex:none}
+ .prob-body{flex:1 1 auto}
+ section.answered .prob-body{flex:0 1 74px}
+ .stepq{flex:none;max-height:58%;overflow-y:auto}
+ .complete{flex:none;overflow-y:auto}
+}
+
+/* tighten so problem+step and explanation+next fit */
+.problem{font-size:12.5px;line-height:1.38}
+.plain{font-size:12px;padding:4px 8px}
+.prob-toggle{padding:2px;font-size:12px}
+.expl-step{font-size:13px;line-height:1.4;padding:6px 9px}
+.expl-step svg{max-height:66px}
+.feedback{margin:2px 0;font-size:13px}
+@media (orientation:landscape) and (max-height:520px){
+ section.answered .prob-body{flex:0 1 42px}
+ .stepq{max-height:72%}
+ .opt{min-height:34px;padding:5px 6px}
+}
+@media (orientation:portrait){
+ .sticky-fig svg{max-height:206px}
+ section.has-summary .sticky-fig svg{max-height:182px}
+ section.answered .sticky-fig svg{max-height:152px}
+ section.has-summary.answered .sticky-fig svg{max-height:140px}
+ section.answered .prob-body{flex:0 1 56px}
+ .opts{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+ .opt{min-height:36px;padding:6px 8px;text-align:center}
+ .stepq{max-height:64%}
+}
+
+.next-btn{position:sticky;bottom:0;z-index:3;box-shadow:0 -4px 12px rgba(0,0,0,.18)}
+.expl-step svg{max-height:52px}
+@media (orientation:landscape) and (max-height:520px){.stepq{max-height:76%}}
+@media (orientation:portrait){.stepq{max-height:80%}}
+
+@media (orientation:landscape) and (max-height:520px){
+ .expl-step svg{display:none}
+ section.answered .prob-body{flex:0 1 38px}
+}
+
+.stepq{flex:0 1 auto;min-height:0;max-height:100%}
+section.answered .prob-body{min-height:0}
+.prob-body{flex:1 10 auto}
+
+/* variant (number-changed) */
+.pick .status{display:block;font-size:12px;font-weight:800;color:#16a34a;min-height:15px}
+.complete .variant-btn{width:100%;font-size:17px;font-weight:800;padding:13px;border-radius:12px;border:0;background:#f97316;color:#fff;margin-top:10px}
+.complete .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.complete .row3 button{font-size:14px;padding:11px 4px}
+
+section.completed .prob-body{flex:0 1 34px;min-height:0}
+section.completed .plain{display:none}
+section.completed .summary{max-height:36px}
+.complete .variant-btn{padding:10px;margin-top:8px}
+@media (orientation:landscape) and (max-height:520px){
+ section.completed .prob-body{flex:0 1 26px}
+ .complete{padding:8px}.complete .final{font-size:16px;margin:3px 0}
+ .complete .variant-btn{padding:8px;font-size:15px}
+ .complete .row,.complete .row3{margin-top:7px}
+ .complete button{padding:9px}
+}
+
+.problem table{font-size:10.5px;letter-spacing:-0.02em} .problem td,.problem th{padding:3px 2px;overflow-wrap:anywhere}
+.hint{font-size:13px;color:#92400e;background:#fffbeb;border-radius:8px;padding:6px 9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.row3 button{font-size:15px;font-weight:800;padding:12px;border-radius:12px;border:0;background:#16a34a;color:#fff}
+.row3 button.alt{background:#fff;color:#14532d;border:2px solid #16a34a}
+.variant-btn{width:100%;font-size:17px;font-weight:800;padding:13px;border:0;border-radius:12px;background:#f97316;color:#fff;margin-top:10px}
+/* fix 2026-12-19: title wrap + no empty prob-body growth */
+.topbar{align-items:flex-start}
+.topbar .sec-head{flex:1 1 auto;min-width:0}
+.topbar h2{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.topbar .points{flex:none;margin-top:2px}
+.prob-body{flex:0 1 auto;min-height:0;max-height:none}
+section.answered .prob-body{flex:0 1 auto;max-height:74px}
+section.completed .prob-body{flex:0 1 auto;max-height:34px}
+@media (orientation:portrait){
+ section.card[id]{height:auto;max-height:none}
+ .side{flex:none;min-height:0}
+}
+@media (orientation:landscape) and (max-height:520px){
+ .side{height:auto;max-height:calc(100vh - 76px);overflow-y:auto}
+ .prob-body{max-height:44vh}
+ section.answered .prob-body{max-height:42px}
+ section.completed .prob-body{max-height:26px}
+}
+
+</style></head><body><div class="wrap">
+<header><h1>社会 12月模試の間違いステップ式</h1><p>12月模試で間違えた社会21問を、問題文の読み取りから1つずつ解く。</p><p>1問終わるごとに1円（同じ問題は1回だけ）。終わったら条件を変えた問題にも挑戦。</p></header>
+<section class="card" id="list-view"><h2>間違えた問題 一覧</h2><p class="small">上から順にやるのがおすすめ。答えると解説が出て次へ進む。</p><div class="picker">
+<button type="button" class="pick" data-open="s1">1. 問1（ウ）輸出品のグラフ<small>3点・世界地理・貿易</small></button>
+<button type="button" class="pick" data-open="s2">2. 問2（ア）高速道路の割合<small>3点・日本地理・資料読み</small></button>
+<button type="button" class="pick" data-open="s3">3. 問2（イ）(i) 名神高速道路<small>3点・日本地理・資料読み</small></button>
+<button type="button" class="pick" data-open="s4">4. 問2（ウ）愛知県の調査<small>3点・日本地理・工業</small></button>
+<button type="button" class="pick" data-open="s5">5. 問2（エ）地形図<small>3点・日本地理・地形図</small></button>
+<button type="button" class="pick" data-open="s6">6. 問3（ア）貨幣と天下の台所<small>3点・歴史・古代〜近世</small></button>
+<button type="button" class="pick" data-open="s7">7. 問3（イ）古代の年代順<small>2点・歴史・古代</small></button>
+<button type="button" class="pick" data-open="s8">8. 問3（ウ）明の正誤<small>3点・歴史・中世</small></button>
+<button type="button" class="pick" data-open="s9">9. 問3（オ）享保小判の人物<small>4点・歴史・近世</small></button>
+<button type="button" class="pick" data-open="s10">10. 問3（カ）市と組合のカード<small>3点・歴史・古代〜中世</small></button>
+<button type="button" class="pick" data-open="s11">11. 問4（ア）明治の年代順<small>3点・歴史・近代</small></button>
+<button type="button" class="pick" data-open="s12">12. 問4（イ）戦争と動員<small>3点・歴史・近代〜現代</small></button>
+<button type="button" class="pick" data-open="s13">13. 問4（ウ）第一次世界大戦後<small>3点・歴史・近代</small></button>
+<button type="button" class="pick" data-open="s14">14. 問5（ア）法の支配と憲法改正<small>3点・公民・憲法</small></button>
+<button type="button" class="pick" data-open="s15">15. 問5（ウ）国会議員の特権<small>3点・公民・国会</small></button>
+<button type="button" class="pick" data-open="s16">16. 問5（エ）選挙の表<small>4点・公民・選挙・資料読み</small></button>
+<button type="button" class="pick" data-open="s17">17. 問5（カ）民事裁判と刑事裁判<small>3点・公民・裁判</small></button>
+<button type="button" class="pick" data-open="s18">18. 問6（ア）契約の成立<small>2点・公民・消費者</small></button>
+<button type="button" class="pick" data-open="s19">19. 問6（イ）家計の表<small>3点・公民・家計・資料読み</small></button>
+<button type="button" class="pick" data-open="s20">20. 問6（ウ）消費者保護の法律<small>3点・公民・消費者</small></button>
+<button type="button" class="pick" data-open="s21">21. 問6（エ）流通経路<small>3点・公民・流通</small></button>
+</div><p><a href="index.html">ホームに戻る</a></p></section>
+<section class="card" id="s1" hidden data-field="世界地理・貿易" data-title="問1（ウ）輸出品のグラフ" data-final="4番（石炭・パーム油）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問1（ウ）輸出品のグラフ</h2><span class="badge must">世界地理・貿易</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>2023年のアルゼンチン・ウガンダ・中国・インドネシアの主な輸出品の割合。インドネシアはどれ？<br>1. 穀物14.0％・大豆油かす11.0％・大豆油9.5％・自動車5.9％<br>2. 機械類40.5％・衣類5.9％・金属製品4.9％・繊維と織物4.2％<br>3. 非貨幣用の金35.3％・コーヒー豆15.1％・穀物5.3％<br>4. 石炭13.4％・パーム油10.7％・鉄鋼8.8％・機械類8.0％・自動車4.3％</p></div></div><div class="plain">国名から有名な産物を思い出す。全部見なくてよい。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>まず読み取り。聞かれている国はどれ？</p><div class="opts"><button type="button" class="opt" data-ok="0">アルゼンチン</button><button type="button" class="opt" data-ok="0">中国</button><button type="button" class="opt" data-ok="1">インドネシア</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：問題文の最後を見る。</p><div class="expl-step" hidden>インドネシアのグラフを選ぶ。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>インドネシアで有名な輸出品の組み合わせは？</p><div class="opts"><button type="button" class="opt" data-ok="1">石炭とパーム油</button><button type="button" class="opt" data-ok="0">機械類と衣類</button><button type="button" class="opt" data-ok="0">穀物と大豆油</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：熱帯のプランテーションと資源。</p><div class="expl-step" hidden>石炭とパーム油が上位なのがインドネシア。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>では答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">1番</button><button type="button" class="opt" data-ok="1">4番</button><button type="button" class="opt" data-ok="0">3番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：石炭・パーム油があるグラフ。</p><div class="expl-step" hidden>4番。1はアルゼンチン、2は中国、3はウガンダ。</div></div>
+</div></section>
+<section class="card" id="s1v" hidden data-field="世界地理・貿易" data-title="問1（ウ）輸出品のグラフ" data-final="2番"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問1（ウ）輸出品のグラフ・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>マレーシアの主な輸出品として最も適するものは？<br>1. 穀物と大豆油　2. パーム油と電気機械　3. コーヒー豆と金</p></div></div><div class="plain">['熱帯の産物と工業製品を見る。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>まず読み取り。聞かれている国は？</p><div class="opts"><button type="button" class="opt" data-ok="0">中国</button><button type="button" class="opt" data-ok="1">マレーシア</button><button type="button" class="opt" data-ok="0">ウガンダ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：問題文を見る。</p><div class="expl-step" hidden>マレーシア。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>マレーシアの組み合わせは？</p><div class="opts"><button type="button" class="opt" data-ok="0">穀物と大豆油</button><button type="button" class="opt" data-ok="0">コーヒー豆と金</button><button type="button" class="opt" data-ok="1">パーム油と電気機械</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：パーム油が手がかり。</p><div class="expl-step" hidden>パーム油と電気機械。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="1">2番</button><button type="button" class="opt" data-ok="0">3番</button><button type="button" class="opt" data-ok="0">1番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：前のステップ。</p><div class="expl-step" hidden>2番。</div></div>
+</div></section>
+<section class="card" id="s2" hidden data-field="日本地理・資料読み" data-title="問2（ア）高速道路の割合" data-final="3番（上位5で約4分の1）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（ア）高速道路の割合</h2><span class="badge must">日本地理・資料読み</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>2023年の道路実延長1,231,085km、うち高速道路9,235km。高速道路実延長上位5都道府県は北海道749km・福島県411km・新潟県379km・長野県331km・広島県329km、下位5は奈良県18km・長崎県46km・東京都50km・鳥取県52km・沖縄県57km。正しい説明は？<br>1. 道路実延長に占める高速道路の割合は約1割<br>2. 上位5と下位5に東北地方の県は含まれていない<br>3. 上位5の合計は高速道路実延長の約4分の1<br>4. 下位5は面積の小さい上位5と同じ</p></div></div><div class="plain">選択肢を1つずつ数字で潰す。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。高速道路の実延長は？</p><div class="opts"><button type="button" class="opt" data-ok="1">9,235km</button><button type="button" class="opt" data-ok="0">749km</button><button type="button" class="opt" data-ok="0">1,231,085km</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：大きい数字は道路全体。</p><div class="expl-step" hidden>高速道路は9,235km。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>上位5の合計は約いくら？</p><div class="opts"><button type="button" class="opt" data-ok="0">約3,500km</button><button type="button" class="opt" data-ok="1">約2,200km</button><button type="button" class="opt" data-ok="0">約1,200km</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：749+411+379+331+329。</p><div class="expl-step" hidden>合計2,199km、約2,200km。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>2,200kmは9,235kmの約何分の1？</p><div class="opts"><button type="button" class="opt" data-ok="1">約4分の1</button><button type="button" class="opt" data-ok="0">約2分の1</button><button type="button" class="opt" data-ok="0">約10分の1</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：9,235÷4は約2,300。</p><div class="expl-step" hidden>約4分の1。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="1">3番</button><button type="button" class="opt" data-ok="0">1番</button><button type="button" class="opt" data-ok="0">4番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：計算が合った選択肢。</p><div class="expl-step" hidden>3番。1は約0.75％で1割ではない。2は福島県が東北。</div></div>
+</div></section>
+<section class="card" id="s2v" hidden data-field="日本地理・資料読み" data-title="問2（ア）高速道路の割合" data-final="約4分の1"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（ア）高速道路の割合・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>高速道路の実延長が8,000km、上位5県の合計が2,000kmのとき、上位5の割合は？</p></div></div><div class="plain">['全体で割る。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。全体は？</p><div class="opts"><button type="button" class="opt" data-ok="0">2,000km</button><button type="button" class="opt" data-ok="1">8,000km</button><button type="button" class="opt" data-ok="0">10,000km</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：高速道路全体。</p><div class="expl-step" hidden>8,000km。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>2,000÷8,000は？</p><div class="opts"><button type="button" class="opt" data-ok="0">約2分の1</button><button type="button" class="opt" data-ok="0">約10分の1</button><button type="button" class="opt" data-ok="1">約4分の1</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：約分する。</p><div class="expl-step" hidden>4分の1。</div></div>
+</div></section>
+<section class="card" id="s3" hidden data-field="日本地理・資料読み" data-title="問2（イ）(i) 名神高速道路" data-final="3番（X誤・Y正）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（イ）(i) 名神高速道路</h2><span class="badge must">日本地理・資料読み</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>資料1：名神高速道路は1958年に建設が始まり、5年後に栗東IC〜尼崎IC間が開通し、その2年後に小牧IC〜西宮IC間の全線が開通した。名神高速道路の開通によって、従来よりも人や物の移動時間が短くなり、大きな経済効果を生んだ。<br>X 名神高速道路は、1963年に近畿地方と中部地方を結ぶ区間が開通した。<br>Y 名神高速道路が全線開通したことで、阪神工業地帯で製造された製品を中京工業地帯へ輸送する時間が短縮された。<br>1. X正Y正　2. X正Y誤　3. X誤Y正　4. X誤Y誤</p></div></div><div class="plain">年を計算して、部分開通か全線開通かを分ける。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。1958年の5年後は何年？</p><div class="opts"><button type="button" class="opt" data-ok="0">1960年</button><button type="button" class="opt" data-ok="1">1963年</button><button type="button" class="opt" data-ok="0">1965年</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1958+5。</p><div class="expl-step" hidden>1963年。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>1963年に開通したのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">小牧IC〜西宮IC間だけ</button><button type="button" class="opt" data-ok="0">全線</button><button type="button" class="opt" data-ok="1">栗東IC〜尼崎IC間だけ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：資料1の順番。</p><div class="expl-step" hidden>部分開通だけ。近畿と中部を結んだのは全線開通の1965年。だからXは誤り。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>Yはどうか？</p><div class="opts"><button type="button" class="opt" data-ok="0">資料にない</button><button type="button" class="opt" data-ok="1">正しい</button><button type="button" class="opt" data-ok="0">誤り</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：全線開通で移動時間が短くなったと資料にある。</p><div class="expl-step" hidden>Yは正しい。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">1番</button><button type="button" class="opt" data-ok="1">3番</button><button type="button" class="opt" data-ok="0">2番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：X誤・Y正。</p><div class="expl-step" hidden>3番。</div></div>
+</div></section>
+<section class="card" id="s3v" hidden data-field="日本地理・資料読み" data-title="問2（イ）(i) 名神高速道路" data-final="X誤・Y正"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（イ）(i) 名神高速道路・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>東名高速道路は1969年に東京〜小牧間が全線開通した。X：1968年に全線開通した。Y：東京と中京を結び輸送時間が短縮された。正誤は？</p></div></div><div class="plain">['年をそのまま読む。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。全線開通は何年？</p><div class="opts"><button type="button" class="opt" data-ok="1">1969年</button><button type="button" class="opt" data-ok="0">1968年</button><button type="button" class="opt" data-ok="0">1970年</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：問題文。</p><div class="expl-step" hidden>1969年。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>XとYは？</p><div class="opts"><button type="button" class="opt" data-ok="0">X正・Y正</button><button type="button" class="opt" data-ok="1">X誤・Y正</button><button type="button" class="opt" data-ok="0">X誤・Y誤</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：Xの年が違う。</p><div class="expl-step" hidden>X誤・Y正。</div></div>
+</div></section>
+<section class="card" id="s4" hidden data-field="日本地理・工業" data-title="問2（ウ）愛知県の調査" data-final="2番（三大都市圏・昼間人口）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（ウ）愛知県の調査</h2><span class="badge must">日本地理・工業</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>年表中の愛知県についておこなう調査として最も適するものは？<br>1. 平成時代に県の南部で発生した大地震で高速道路が倒壊したこと<br>2. 県庁所在地が三大都市圏の中心の一つであることから、夜間人口に対する昼間人口の比率<br>3. 中心の工業地帯で化学工業の出荷額の割合が高いことから、石油化学コンビナート<br>4. 牧之原や磐田原の台地で茶の生産がさかんなことから、茶の生産量の割合</p></div></div><div class="plain">県名と場所・産業を結びつける。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。調べる県は？</p><div class="opts"><button type="button" class="opt" data-ok="0">静岡県</button><button type="button" class="opt" data-ok="0">兵庫県</button><button type="button" class="opt" data-ok="1">愛知県</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：問題文。</p><div class="expl-step" hidden>愛知県。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>愛知県の県庁所在地は？</p><div class="opts"><button type="button" class="opt" data-ok="0">静岡市</button><button type="button" class="opt" data-ok="1">名古屋市</button><button type="button" class="opt" data-ok="0">神戸市</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：中京工業地帯の中心。</p><div class="expl-step" hidden>名古屋市。三大都市圏の一つ。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>牧之原・磐田原の茶はどの県？</p><div class="opts"><button type="button" class="opt" data-ok="1">静岡県</button><button type="button" class="opt" data-ok="0">三重県</button><button type="button" class="opt" data-ok="0">愛知県</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：茶の台地。</p><div class="expl-step" hidden>静岡県。だから4は違う。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">1番</button><button type="button" class="opt" data-ok="0">3番</button><button type="button" class="opt" data-ok="1">2番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：名古屋＝三大都市圏。</p><div class="expl-step" hidden>2番。中京工業地帯は機械工業が中心で、化学中心ではない。</div></div>
+</div></section>
+<section class="card" id="s4v" hidden data-field="日本地理・工業" data-title="問2（ウ）愛知県の調査" data-final="2番"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（ウ）愛知県の調査・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>大阪府についておこなう調査として最も適するものは？<br>1. 牧之原の茶　2. 三大都市圏の中心で昼間人口が多いこと　3. 雪国の暮らし</p></div></div><div class="plain">['県庁所在地を思い出す。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。調べる府県は？</p><div class="opts"><button type="button" class="opt" data-ok="0">新潟県</button><button type="button" class="opt" data-ok="1">大阪府</button><button type="button" class="opt" data-ok="0">静岡県</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：問題文。</p><div class="expl-step" hidden>大阪府。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="1">2番</button><button type="button" class="opt" data-ok="0">3番</button><button type="button" class="opt" data-ok="0">1番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：大阪は三大都市圏。</p><div class="expl-step" hidden>2番。</div></div>
+</div></section>
+<section class="card" id="s5" hidden data-field="日本地理・地形図" data-title="問2（エ）地形図" data-final="3番（沼は0.5km²より小さい）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（エ）地形図</h2><span class="badge must">日本地理・地形図</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>2万5千分の1地形図（上が北）。久喜白岡JCTから見た清久工業団地は北西にある。東北自動車道の付近は田が広い。久喜菖蒲公園の沼は、地図上の長方形（長い辺4cm・短い辺2cm）より小さい。A地点からB地点へまっすぐ移動すると、警察署は進行方向の左側に見える。正しい文は？<br>1. 清久工業団地はJCTから北東にある<br>2. 東北自動車道の付近では畑作が稲作より広くおこなわれている<br>3. 沼の実際の面積は0.5km²より小さい<br>4. AからBへ移動すると右側に警察署が見える</p></div></div><div class="plain">方角は基準の場所に十字を引く。面積は縮尺を2回かける。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。地形図の上が何方位？</p><div class="opts"><button type="button" class="opt" data-ok="0">南</button><button type="button" class="opt" data-ok="1">北</button><button type="button" class="opt" data-ok="0">東</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：地形図の決まり。</p><div class="expl-step" hidden>上が北。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>長方形の実寸は？（4cmと2cm、縮尺2万5千分の1）</p><div class="opts"><button type="button" class="opt" data-ok="1">1km×0.5km</button><button type="button" class="opt" data-ok="0">0.4km×0.2km</button><button type="button" class="opt" data-ok="0">4km×2km</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：4cm×25,000=100,000cm=1km。</p><div class="expl-step" hidden>1km×0.5km。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>長方形の実際の面積は？</p><div class="opts"><button type="button" class="opt" data-ok="0">2km²</button><button type="button" class="opt" data-ok="1">0.5km²</button><button type="button" class="opt" data-ok="0">0.05km²</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1×0.5。</p><div class="expl-step" hidden>0.5km²。沼はそれより小さい。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">4番</button><button type="button" class="opt" data-ok="1">3番</button><button type="button" class="opt" data-ok="0">1番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：面積の文。</p><div class="expl-step" hidden>3番。工業団地は北西、警察署は左側。</div></div>
+</div></section>
+<section class="card" id="s5v" hidden data-field="日本地理・地形図" data-title="問2（エ）地形図" data-final="約0.94km²"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問2（エ）地形図・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>2万5千分の1地形図で、地図上の長方形が5cm×3cmのとき実際の面積は？</p></div></div><div class="plain">['辺を実寸にしてからかける。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。5cmの実寸は？</p><div class="opts"><button type="button" class="opt" data-ok="0">5km</button><button type="button" class="opt" data-ok="0">0.5km</button><button type="button" class="opt" data-ok="1">1.25km</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：5×25,000cm。</p><div class="expl-step" hidden>1.25km。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>3cmの実寸と面積は？</p><div class="opts"><button type="button" class="opt" data-ok="0">0.3kmで面積0.15km²</button><button type="button" class="opt" data-ok="0">3kmで面積15km²</button><button type="button" class="opt" data-ok="1">0.75kmで面積約0.94km²</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1.25×0.75。</p><div class="expl-step" hidden>約0.94km²。</div></div>
+</div></section>
+<section class="card" id="s6" hidden data-field="歴史・古代〜近世" data-title="問3（ア）貨幣と天下の台所" data-final="4番（富本銭・大阪）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ア）貨幣と天下の台所</h2><span class="badge must">歴史・古代〜近世</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>唐の銅銭をモデルにして、7世紀には［あ］がつくられ、8世紀初めには和同開珎がつくられた。江戸時代、資料に描かれているのは「天下の台所」とよばれた［い］の様子で、取引には主に銀が使われていた。<br>1. あ：寛永通宝　い：江戸　2. あ：寛永通宝　い：大阪　3. あ：富本銭　い：江戸　4. あ：富本銭　い：大阪</p></div></div><div class="plain">貨幣は時代順。天下の台所は場所を思い出す。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。［あ］は何世紀の貨幣？</p><div class="opts"><button type="button" class="opt" data-ok="0">17世紀</button><button type="button" class="opt" data-ok="0">12世紀</button><button type="button" class="opt" data-ok="1">7世紀</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：問題文。</p><div class="expl-step" hidden>7世紀。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>7世紀の貨幣は？</p><div class="opts"><button type="button" class="opt" data-ok="0">寛永通宝</button><button type="button" class="opt" data-ok="0">永楽通宝</button><button type="button" class="opt" data-ok="1">富本銭</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：和同開珎より前。</p><div class="expl-step" hidden>富本銭。寛永通宝は江戸時代。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>「天下の台所」は？</p><div class="opts"><button type="button" class="opt" data-ok="0">江戸</button><button type="button" class="opt" data-ok="1">大阪</button><button type="button" class="opt" data-ok="0">京都</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：米や物資が集まる商業の中心。</p><div class="expl-step" hidden>大阪。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">2番</button><button type="button" class="opt" data-ok="1">4番</button><button type="button" class="opt" data-ok="0">3番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：富本銭・大阪。</p><div class="expl-step" hidden>4番。</div></div>
+</div></section>
+<section class="card" id="s6v" hidden data-field="歴史・古代〜近世" data-title="問3（ア）貨幣と天下の台所" data-final="1番"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ア）貨幣と天下の台所・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>8世紀初めにつくられた貨幣と、「天下の台所」とよばれた都市の組み合わせは？<br>1. 和同開珎・大阪　2. 寛永通宝・江戸　3. 富本銭・京都</p></div></div><div class="plain">['時代順に並べる。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。8世紀初めの貨幣は？</p><div class="opts"><button type="button" class="opt" data-ok="1">和同開珎</button><button type="button" class="opt" data-ok="0">富本銭</button><button type="button" class="opt" data-ok="0">寛永通宝</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：708年。</p><div class="expl-step" hidden>和同開珎。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">3番</button><button type="button" class="opt" data-ok="1">1番</button><button type="button" class="opt" data-ok="0">2番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：天下の台所は大阪。</p><div class="expl-step" hidden>1番。</div></div>
+</div></section>
+<section class="card" id="s7" hidden data-field="歴史・古代" data-title="問3（イ）古代の年代順" data-final="4番（II→III→I）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（イ）古代の年代順</h2><span class="badge must">歴史・古代</span></div><p class="points">2点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>次のできごとを年代の古い順に並べよ。<br>I 紫式部の『源氏物語』や清少納言の『枕草子』などの文学作品が生まれた<br>II 空海が真言宗を開き、高野山に金剛峯寺を建てた<br>III 菅原道真が遣唐使の中止を提案し、朝廷は派遣を停止した<br>1. I→II→III　2. I→III→II　3. II→I→III　4. II→III→I　5. III→I→II　6. III→II→I</p></div></div><div class="plain">世紀で大まかに置く。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。並べるのは何順？</p><div class="opts"><button type="button" class="opt" data-ok="0">新しい順</button><button type="button" class="opt" data-ok="1">古い順</button><button type="button" class="opt" data-ok="0">五十音順</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：問題文。</p><div class="expl-step" hidden>古い順。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>空海（II）は何世紀ごろ？</p><div class="opts"><button type="button" class="opt" data-ok="0">7世紀</button><button type="button" class="opt" data-ok="1">9世紀初め</button><button type="button" class="opt" data-ok="0">11世紀</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：遣唐使で唐へ行った。</p><div class="expl-step" hidden>9世紀初め（806年に帰国）。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>遣唐使停止（III）と国風文化（I）は？</p><div class="opts"><button type="button" class="opt" data-ok="1">IIIは9世紀末、Iは11世紀ごろ</button><button type="button" class="opt" data-ok="0">Iは9世紀、IIIは11世紀</button><button type="button" class="opt" data-ok="0">どちらも7世紀</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：894年に停止、その後国風文化。</p><div class="expl-step" hidden>III→I。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">6番</button><button type="button" class="opt" data-ok="0">5番</button><button type="button" class="opt" data-ok="1">4番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：II→III→I。</p><div class="expl-step" hidden>4番。</div></div>
+</div></section>
+<section class="card" id="s7v" hidden data-field="歴史・古代" data-title="問3（イ）古代の年代順" data-final="II→I→III"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（イ）古代の年代順・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>古い順に並べよ。I 平安京遷都（794年）　II 大化の改新（645年）　III 遣唐使停止（894年）</p></div></div><div class="plain">['年を見る。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。一番古いのは？</p><div class="opts"><button type="button" class="opt" data-ok="1">II</button><button type="button" class="opt" data-ok="0">III</button><button type="button" class="opt" data-ok="0">I</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：645年。</p><div class="expl-step" hidden>II。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>答えの順番は？</p><div class="opts"><button type="button" class="opt" data-ok="0">III→I→II</button><button type="button" class="opt" data-ok="0">I→II→III</button><button type="button" class="opt" data-ok="1">II→I→III</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：645→794→894。</p><div class="expl-step" hidden>II→I→III。</div></div>
+</div></section>
+<section class="card" id="s8" hidden data-field="歴史・中世" data-title="問3（ウ）明の正誤" data-final="3番（X誤・Y正）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ウ）明の正誤</h2><span class="badge must">歴史・中世</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>鎌倉時代や室町時代に中国にあった明について。<br>X モンゴル民族が建てた王朝であり、朝鮮半島の高麗も従えた。<br>Y 貿易を制限し、周辺諸国の中で公式に朝貢をしてくる国に限って貿易をおこなった。<br>1. X正Y正　2. X正Y誤　3. X誤Y正　4. X誤Y誤</p></div></div><div class="plain">王朝を建てた民族を分ける。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。聞かれている王朝は？</p><div class="opts"><button type="button" class="opt" data-ok="1">明</button><button type="button" class="opt" data-ok="0">清</button><button type="button" class="opt" data-ok="0">元</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：問題文。</p><div class="expl-step" hidden>明。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>モンゴル民族が建てたのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">宋</button><button type="button" class="opt" data-ok="0">明</button><button type="button" class="opt" data-ok="1">元</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：フビライ。</p><div class="expl-step" hidden>元。だからXは誤り。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>明の貿易は？</p><div class="opts"><button type="button" class="opt" data-ok="1">朝貢してくる国に限った</button><button type="button" class="opt" data-ok="0">自由に貿易した</button><button type="button" class="opt" data-ok="0">貿易を全くしなかった</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：朝貢貿易。</p><div class="expl-step" hidden>Yは正しい。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">4番</button><button type="button" class="opt" data-ok="1">3番</button><button type="button" class="opt" data-ok="0">1番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：X誤・Y正。</p><div class="expl-step" hidden>3番。</div></div>
+</div></section>
+<section class="card" id="s8v" hidden data-field="歴史・中世" data-title="問3（ウ）明の正誤" data-final="X正・Y正"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（ウ）明の正誤・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>元について。X：モンゴル民族が建てた王朝である。Y：日本へ2度攻めてきた。正誤は？</p></div></div><div class="plain">['元寇を思い出す。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。王朝は？</p><div class="opts"><button type="button" class="opt" data-ok="1">元</button><button type="button" class="opt" data-ok="0">唐</button><button type="button" class="opt" data-ok="0">明</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：問題文。</p><div class="expl-step" hidden>元。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>XとYは？</p><div class="opts"><button type="button" class="opt" data-ok="0">X誤・Y正</button><button type="button" class="opt" data-ok="0">X正・Y誤</button><button type="button" class="opt" data-ok="1">X正・Y正</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：どちらも元のこと。</p><div class="expl-step" hidden>X正・Y正。</div></div>
+</div></section>
+<section class="card" id="s9" hidden data-field="歴史・近世" data-title="問3（オ）享保小判の人物" data-final="1番（徳川吉宗とa）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（オ）享保小判の人物</h2><span class="badge must">歴史・近世</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>享保小判がつくられたころに江戸幕府の政治を中心となって進めた人物X〜Zと政策a〜cの正しい組み合わせは？<br>人物 X：徳川吉宗　Y：松平定信　Z：田沼意次<br>a 豊作・凶作にかかわらず一定の年貢を納めさせるようにし、大名には参勤交代の負担を軽減する代わりに米を納めさせた<br>b 財政を立て直すために、長崎から銅や俵物をさかんに輸出して、金や銀の海外流出を抑えようとした<br>c 倹約令を出すとともに、旗本や御家人の生活難を救うため、町人からの借金を帳消しにした<br>1. Xとa　2. Xとb　3. Xとc　4. Yとa　5. Yとb　6. Yとc　7. Zとa　8. Zとb　9. Zとc</p></div></div><div class="plain">享保＝吉宗。政策の名前と結びつける。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。「享保」の将軍は？</p><div class="opts"><button type="button" class="opt" data-ok="0">松平定信</button><button type="button" class="opt" data-ok="1">徳川吉宗</button><button type="button" class="opt" data-ok="0">田沼意次</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：享保の改革。</p><div class="expl-step" hidden>徳川吉宗（X）。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>aの「参勤交代の代わりに米」は？</p><div class="opts"><button type="button" class="opt" data-ok="0">株仲間</button><button type="button" class="opt" data-ok="1">上米の制</button><button type="button" class="opt" data-ok="0">棄捐令</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：吉宗の政策。</p><div class="expl-step" hidden>上米の制。aは吉宗。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>cの借金帳消し（棄捐令）は誰？</p><div class="opts"><button type="button" class="opt" data-ok="0">田沼意次</button><button type="button" class="opt" data-ok="0">徳川吉宗</button><button type="button" class="opt" data-ok="1">松平定信</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：寛政の改革。</p><div class="expl-step" hidden>松平定信。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="1">1番</button><button type="button" class="opt" data-ok="0">5番</button><button type="button" class="opt" data-ok="0">8番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：Xとa。</p><div class="expl-step" hidden>1番。</div></div>
+</div></section>
+<section class="card" id="s9v" hidden data-field="歴史・近世" data-title="問3（オ）享保小判の人物" data-final="1番"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（オ）享保小判の人物・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>寛政の改革をおこなった人物と政策の組み合わせは？<br>1. 松平定信・棄捐令　2. 徳川吉宗・棄捐令　3. 田沼意次・上米の制</p></div></div><div class="plain">['改革名と人物。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。寛政の改革は誰？</p><div class="opts"><button type="button" class="opt" data-ok="0">田沼意次</button><button type="button" class="opt" data-ok="0">徳川吉宗</button><button type="button" class="opt" data-ok="1">松平定信</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：老中。</p><div class="expl-step" hidden>松平定信。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">2番</button><button type="button" class="opt" data-ok="1">1番</button><button type="button" class="opt" data-ok="0">3番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：棄捐令。</p><div class="expl-step" hidden>1番。</div></div>
+</div></section>
+<section class="card" id="s10" hidden data-field="歴史・古代〜中世" data-title="問3（カ）市と組合のカード" data-final="3番（X正・Y誤・Z正）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（カ）市と組合のカード</h2><span class="badge must">歴史・古代〜中世</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>カード1：平城京の東西に置かれた市では、各地から都に送られてきた産物が売買され、支払いには貨幣が使われることもあった。<br>カード2：寺社の門前や交通の便利なところで、定期市が開かれるようになった。当時の定期市の様子は、僧の一遍の生涯を描いた絵巻物に見られる。<br>カード3：商人の組合がつくられ、生産や販売を独占していたが、戦国大名の中には、城下町での税を免除して自由な取引を奨励するものもいた。<br>X カード1の「貨幣」は主に和同開珎などのことを指し、カード1は奈良時代の様子である。<br>Y カード2で定期市が開かれるようになったのは鎌倉・室町時代であり、カード2の「一遍」は浄土真宗を開いた僧である。<br>Z カード3の「商人の組合」は座で、城下町での税を免除して自由な取引を奨励するものの一人は織田信長である。<br>1. X正Y正Z正　2. X正Y正Z誤　3. X正Y誤Z正　4. X正Y誤Z誤　5. X誤Y正Z正　6. X誤Y正Z誤　7. X誤Y誤Z正　8. X誤Y誤Z誤</p></div></div><div class="plain">僧の宗派と、商人の組合を分ける。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。カード1の都は？</p><div class="opts"><button type="button" class="opt" data-ok="0">江戸</button><button type="button" class="opt" data-ok="0">平安京</button><button type="button" class="opt" data-ok="1">平城京</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：奈良時代。</p><div class="expl-step" hidden>平城京。Xは正しい。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>一遍が開いた宗派は？</p><div class="opts"><button type="button" class="opt" data-ok="0">真言宗</button><button type="button" class="opt" data-ok="0">浄土真宗</button><button type="button" class="opt" data-ok="1">時宗</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：踊念仏。</p><div class="expl-step" hidden>時宗。だからYは誤り。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>商人の組合と、税免除で自由な取引は？</p><div class="opts"><button type="button" class="opt" data-ok="1">座と楽市楽座</button><button type="button" class="opt" data-ok="0">株仲間と鎖国</button><button type="button" class="opt" data-ok="0">座と鎖国</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：織田信長。</p><div class="expl-step" hidden>座と楽市楽座。Zは正しい。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">7番</button><button type="button" class="opt" data-ok="1">3番</button><button type="button" class="opt" data-ok="0">4番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：X正・Y誤・Z正。</p><div class="expl-step" hidden>3番。</div></div>
+</div></section>
+<section class="card" id="s10v" hidden data-field="歴史・古代〜中世" data-title="問3（カ）市と組合のカード" data-final="2番"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問3（カ）市と組合のカード・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>一遍について正しいものは？<br>1. 浄土真宗を開いた　2. 時宗を開き踊念仏を広めた　3. 真言宗を開いた</p></div></div><div class="plain">['宗派名。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。聞かれている僧は？</p><div class="opts"><button type="button" class="opt" data-ok="1">一遍</button><button type="button" class="opt" data-ok="0">親鸞</button><button type="button" class="opt" data-ok="0">空海</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：問題文。</p><div class="expl-step" hidden>一遍。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">1番</button><button type="button" class="opt" data-ok="1">2番</button><button type="button" class="opt" data-ok="0">3番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：時宗。</p><div class="expl-step" hidden>2番。</div></div>
+</div></section>
+<section class="card" id="s11" hidden data-field="歴史・近代" data-title="問4（ア）明治の年代順" data-final="1番（I→II→III）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ア）明治の年代順</h2><span class="badge must">歴史・近代</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>次のできごとを年代の古い順に並べよ。<br>I 国民から国会開設の要求が高まる中で、政府は10年後に国会を開設することを約束した<br>II 内閣制度がつくられ、伊藤博文が初代の内閣総理大臣となった<br>III 天皇が国民に与えるかたちで、大日本帝国憲法が発布された<br>1. I→II→III　2. I→III→II　3. II→I→III　4. II→III→I　5. III→I→II　6. III→II→I</p></div></div><div class="plain">1880年代の順番を固定する。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。並べるのは何順？</p><div class="opts"><button type="button" class="opt" data-ok="0">重要順</button><button type="button" class="opt" data-ok="0">新しい順</button><button type="button" class="opt" data-ok="1">古い順</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：問題文。</p><div class="expl-step" hidden>古い順。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>国会開設の約束（I）は？</p><div class="opts"><button type="button" class="opt" data-ok="0">1871年</button><button type="button" class="opt" data-ok="0">1889年</button><button type="button" class="opt" data-ok="1">1881年</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：自由民権運動。</p><div class="expl-step" hidden>1881年。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>内閣制度（II）と憲法発布（III）は？</p><div class="opts"><button type="button" class="opt" data-ok="1">IIは1885年、IIIは1889年</button><button type="button" class="opt" data-ok="0">どちらも1881年</button><button type="button" class="opt" data-ok="0">IIは1889年、IIIは1885年</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：内閣が先。</p><div class="expl-step" hidden>II→III。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="1">1番</button><button type="button" class="opt" data-ok="0">3番</button><button type="button" class="opt" data-ok="0">5番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：I→II→III。</p><div class="expl-step" hidden>1番。</div></div>
+</div></section>
+<section class="card" id="s11v" hidden data-field="歴史・近代" data-title="問4（ア）明治の年代順" data-final="III→II→I"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ア）明治の年代順・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>古い順に並べよ。I 大日本帝国憲法発布（1889年）　II 内閣制度（1885年）　III 国会開設の約束（1881年）</p></div></div><div class="plain">['年を見る。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。一番古いのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">I</button><button type="button" class="opt" data-ok="1">III</button><button type="button" class="opt" data-ok="0">II</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1881年。</p><div class="expl-step" hidden>III。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>答えの順番は？</p><div class="opts"><button type="button" class="opt" data-ok="1">III→II→I</button><button type="button" class="opt" data-ok="0">II→III→I</button><button type="button" class="opt" data-ok="0">I→II→III</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1881→1885→1889。</p><div class="expl-step" hidden>III→II→I。</div></div>
+</div></section>
+<section class="card" id="s12" hidden data-field="歴史・近代〜現代" data-title="問4（イ）戦争と動員" data-final="3番（日清戦争・勤労動員・朝鮮戦争）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（イ）戦争と動員</h2><span class="badge must">歴史・近代〜現代</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>1901年には［あ］で得た賠償金をもとに建設された八幡製鉄所が操業を開始した。日中戦争が始まると生産の中心は軍需品となった。戦争の長期化で働き手が不足すると、［い］によって女学生や中学生などが軍需工場で働かされた。1950年に［う］が始まると工業生産が急速に回復した。<br>1. あ日清戦争・い学徒出陣・う朝鮮戦争　2. あ日清戦争・い学徒出陣・うベトナム戦争　3. あ日清戦争・い勤労動員・う朝鮮戦争　4. あ日清戦争・い勤労動員・うベトナム戦争　5. あ日露戦争・い学徒出陣・う朝鮮戦争　6. あ日露戦争・い学徒出陣・うベトナム戦争　7. あ日露戦争・い勤労動員・う朝鮮戦争　8. あ日露戦争・い勤労動員・うベトナム戦争</p></div></div><div class="plain">賠償金の有無と、工場で働く言葉を分ける。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。八幡製鉄所の資金は？</p><div class="opts"><button type="button" class="opt" data-ok="1">賠償金</button><button type="button" class="opt" data-ok="0">税金だけ</button><button type="button" class="opt" data-ok="0">寄付</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：問題文。</p><div class="expl-step" hidden>賠償金。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>賠償金を得た戦争は？</p><div class="opts"><button type="button" class="opt" data-ok="1">日清戦争</button><button type="button" class="opt" data-ok="0">第一次世界大戦</button><button type="button" class="opt" data-ok="0">日露戦争</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：下関条約。</p><div class="expl-step" hidden>日清戦争。日露戦争では賠償金は得られなかった。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>女学生や中学生が軍需工場で働かされたのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">学徒出陣</button><button type="button" class="opt" data-ok="0">徴兵</button><button type="button" class="opt" data-ok="1">勤労動員</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：工場で働く。</p><div class="expl-step" hidden>勤労動員。学徒出陣は学生が兵士になること。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>1950年に始まった戦争は？</p><div class="opts"><button type="button" class="opt" data-ok="0">日中戦争</button><button type="button" class="opt" data-ok="1">朝鮮戦争</button><button type="button" class="opt" data-ok="0">ベトナム戦争</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：特需。</p><div class="expl-step" hidden>朝鮮戦争。答えは3番。</div></div>
+</div></section>
+<section class="card" id="s12v" hidden data-field="歴史・近代〜現代" data-title="問4（イ）戦争と動員" data-final="1番"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（イ）戦争と動員・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>八幡製鉄所の建設資金と、1950年に始まった戦争の組み合わせは？<br>1. 日清戦争の賠償金・朝鮮戦争　2. 日露戦争の賠償金・ベトナム戦争　3. 日清戦争の賠償金・ベトナム戦争</p></div></div><div class="plain">['賠償金の有無。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。賠償金を得たのは？</p><div class="opts"><button type="button" class="opt" data-ok="1">日清戦争</button><button type="button" class="opt" data-ok="0">太平洋戦争</button><button type="button" class="opt" data-ok="0">日露戦争</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：下関条約。</p><div class="expl-step" hidden>日清戦争。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="1">1番</button><button type="button" class="opt" data-ok="0">2番</button><button type="button" class="opt" data-ok="0">3番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1950年は朝鮮戦争。</p><div class="expl-step" hidden>1番。</div></div>
+</div></section>
+<section class="card" id="s13" hidden data-field="歴史・近代" data-title="問4（ウ）第一次世界大戦後" data-final="2番（X正・Y誤）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ウ）第一次世界大戦後</h2><span class="badge must">歴史・近代</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>X 日本は戦勝国となり、第一次世界大戦後に設立された国際連盟の常任理事国となった。<br>Y 日本の植民地であった朝鮮では、第一次世界大戦中に三・一独立運動がおこった。<br>1. X正Y正　2. X正Y誤　3. X誤Y正　4. X誤Y誤</p></div></div><div class="plain">年で切る。大戦は1914〜1918年、三・一は1919年。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。国際連盟ができたのは大戦の？</p><div class="opts"><button type="button" class="opt" data-ok="1">後</button><button type="button" class="opt" data-ok="0">最中</button><button type="button" class="opt" data-ok="0">前</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：問題文。</p><div class="expl-step" hidden>大戦後。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>日本は常任理事国になった？</p><div class="opts"><button type="button" class="opt" data-ok="0">加盟しなかった</button><button type="button" class="opt" data-ok="1">なった</button><button type="button" class="opt" data-ok="0">ならなかった</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：五大国の一つ。</p><div class="expl-step" hidden>なった。Xは正しい。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>三・一独立運動は何年？</p><div class="opts"><button type="button" class="opt" data-ok="0">1931年</button><button type="button" class="opt" data-ok="1">1919年</button><button type="button" class="opt" data-ok="0">1914年</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：大戦が終わった翌年。</p><div class="expl-step" hidden>1919年。大戦中ではないのでYは誤り。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">3番</button><button type="button" class="opt" data-ok="1">2番</button><button type="button" class="opt" data-ok="0">1番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：X正・Y誤。</p><div class="expl-step" hidden>2番。</div></div>
+</div></section>
+<section class="card" id="s13v" hidden data-field="歴史・近代" data-title="問4（ウ）第一次世界大戦後" data-final="1番"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問4（ウ）第一次世界大戦後・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>三・一独立運動について正しいものは？<br>1. 1919年に朝鮮でおこった　2. 第一次世界大戦中の1915年におこった　3. 日本でおこった</p></div></div><div class="plain">['年と場所。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。運動の場所は？</p><div class="opts"><button type="button" class="opt" data-ok="1">朝鮮</button><button type="button" class="opt" data-ok="0">中国</button><button type="button" class="opt" data-ok="0">日本</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：独立運動。</p><div class="expl-step" hidden>朝鮮。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="1">1番</button><button type="button" class="opt" data-ok="0">2番</button><button type="button" class="opt" data-ok="0">3番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：1919年。</p><div class="expl-step" hidden>1番。</div></div>
+</div></section>
+<section class="card" id="s14" hidden data-field="公民・憲法" data-title="問5（ア）法の支配と憲法改正" data-final="6番（権力を法で制限・3分の2以上・過半数）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（ア）法の支配と憲法改正</h2><span class="badge must">公民・憲法</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>法の支配とは［あ］ことで、国民の自由と権利を守ろうという考え方である。日本国憲法の改正にあたっては、衆議院・参議院の各議院の総議員の［い］の賛成で国会が憲法改正の発議をし、国民投票で有効投票の［う］の賛成を得る必要がある。<br>1. あ国家に立法権をゆだねる・い3分の2以上・う3分の2以上　2. あ国家に立法権をゆだねる・い3分の2以上・う過半数　3. あ国家に立法権をゆだねる・い過半数・う3分の2以上　4. あ国家に立法権をゆだねる・い過半数・う過半数　5. あ権力を法で制限する・い3分の2以上・う3分の2以上　6. あ権力を法で制限する・い3分の2以上・う過半数　7. あ権力を法で制限する・い過半数・う3分の2以上　8. あ権力を法で制限する・い過半数・う過半数</p></div></div><div class="plain">国会と国民投票で条件が違う。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。法の支配で制限するのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">国民の権利</button><button type="button" class="opt" data-ok="0">裁判</button><button type="button" class="opt" data-ok="1">権力</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：自由と権利を守るため。</p><div class="expl-step" hidden>権力を法で制限する。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>国会の発議に必要な賛成は？</p><div class="opts"><button type="button" class="opt" data-ok="1">3分の2以上</button><button type="button" class="opt" data-ok="0">過半数</button><button type="button" class="opt" data-ok="0">全員</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：憲法改正は厳しい条件。</p><div class="expl-step" hidden>各議院の総議員の3分の2以上。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>国民投票で必要な賛成は？</p><div class="opts"><button type="button" class="opt" data-ok="1">過半数</button><button type="button" class="opt" data-ok="0">3分の2以上</button><button type="button" class="opt" data-ok="0">3分の1以上</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：有効投票。</p><div class="expl-step" hidden>過半数。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="1">6番</button><button type="button" class="opt" data-ok="0">8番</button><button type="button" class="opt" data-ok="0">2番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：権力を制限・3分の2・過半数。</p><div class="expl-step" hidden>6番。</div></div>
+</div></section>
+<section class="card" id="s14v" hidden data-field="公民・憲法" data-title="問5（ア）法の支配と憲法改正" data-final="1番"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（ア）法の支配と憲法改正・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>憲法改正の発議と国民投票の条件の組み合わせは？<br>1. 国会3分の2以上・国民投票過半数　2. 国会過半数・国民投票3分の2以上　3. どちらも過半数</p></div></div><div class="plain">['国会が厳しい。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。国会の条件は？</p><div class="opts"><button type="button" class="opt" data-ok="0">全員一致</button><button type="button" class="opt" data-ok="0">過半数</button><button type="button" class="opt" data-ok="1">3分の2以上</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：発議。</p><div class="expl-step" hidden>3分の2以上。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">2番</button><button type="button" class="opt" data-ok="0">3番</button><button type="button" class="opt" data-ok="1">1番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：国民投票は過半数。</p><div class="expl-step" hidden>1番。</div></div>
+</div></section>
+<section class="card" id="s15" hidden data-field="公民・国会" data-title="問5（ウ）国会議員の特権" data-final="2番（X正・Y正・Z誤）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（ウ）国会議員の特権</h2><span class="badge must">公民・国会</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>X 衆議院議員・参議院議員のどちらも、選挙権をもつ国民によって直接選挙で選ばれる。<br>Y 国会議員には、国会が開かれている期間は原則として逮捕されない特権が認められている。<br>Z 国会議員が不適切なおこないをした場合、弾劾裁判の結果によって辞めさせられることがある。<br>1. X正Y正Z正　2. X正Y正Z誤　3. X正Y誤Z正　4. X正Y誤Z誤　5. X誤Y正Z正　6. X誤Y正Z誤　7. X誤Y誤Z正　8. X誤Y誤Z誤</p></div></div><div class="plain">弾劾裁判の対象を思い出す。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。Xは選挙の話？</p><div class="opts"><button type="button" class="opt" data-ok="0">違う</button><button type="button" class="opt" data-ok="1">そう</button><button type="button" class="opt" data-ok="0">裁判の話</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：直接選挙。</p><div class="expl-step" hidden>Xは正しい。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>Yの不逮捕特権は？</p><div class="opts"><button type="button" class="opt" data-ok="0">裁判官だけ</button><button type="button" class="opt" data-ok="1">ある</button><button type="button" class="opt" data-ok="0">ない</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：会期中。</p><div class="expl-step" hidden>ある。Yは正しい。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>弾劾裁判で辞めさせられるのは？</p><div class="opts"><button type="button" class="opt" data-ok="1">裁判官</button><button type="button" class="opt" data-ok="0">内閣総理大臣</button><button type="button" class="opt" data-ok="0">国会議員</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：裁判官の身分。</p><div class="expl-step" hidden>裁判官。だからZは誤り。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">1番</button><button type="button" class="opt" data-ok="0">7番</button><button type="button" class="opt" data-ok="1">2番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：X正・Y正・Z誤。</p><div class="expl-step" hidden>2番。</div></div>
+</div></section>
+<section class="card" id="s15v" hidden data-field="公民・国会" data-title="問5（ウ）国会議員の特権" data-final="2番"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（ウ）国会議員の特権・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>弾劾裁判について正しいものは？<br>1. 国会議員を辞めさせる裁判　2. 裁判官を辞めさせるかどうか決める裁判　3. 内閣を辞めさせる裁判</p></div></div><div class="plain">['対象を思い出す。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。対象は誰か聞いている？</p><div class="opts"><button type="button" class="opt" data-ok="0">国会議員</button><button type="button" class="opt" data-ok="1">裁判官</button><button type="button" class="opt" data-ok="0">知事</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：弾劾。</p><div class="expl-step" hidden>裁判官。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">1番</button><button type="button" class="opt" data-ok="0">3番</button><button type="button" class="opt" data-ok="1">2番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：裁判官。</p><div class="expl-step" hidden>2番。</div></div>
+</div></section>
+<section class="card" id="s16" hidden data-field="公民・選挙・資料読み" data-title="問5（エ）選挙の表" data-final="2番（aとc）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（エ）選挙の表</h2><span class="badge must">公民・選挙・資料読み</span></div><p class="points">4点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>資料1 小選挙区の年齢層別候補者数と当選者数（2026年2月）<br><table><tr><th></th><th>東京都</th><th>神奈川県</th><th>大阪府</th><th>愛知県</th><th>埼玉県</th></tr><tr><td>候補者数合計</td><td>154</td><td>63</td><td>84</td><td>68</td><td>55</td></tr><tr><td>当選者数合計</td><td>30</td><td>20</td><td>19</td><td>16</td><td>16</td></tr><tr><td>60〜64歳 候補者/当選者</td><td>18/8</td><td>8/4</td><td>8/2</td><td>8/5</td><td>9/3</td></tr><tr><td>50歳以上 当選者</td><td>19</td><td>8</td><td>12</td><td>12</td><td>11</td></tr></table>資料2 有権者数と投票者数：東京都11,563,998人・6,840,808人、神奈川県7,696,401人・4,282,921人、大阪府7,242,307人・4,071,166人、愛知県6,064,724人・3,576,048人、埼玉県6,118,318人・3,268,612人。<br>a 5都府県すべてに共通して、候補者の4人に1人以上が当選している年齢層がある<br>b 5都府県すべてで、当選者数の合計の半分以上が50歳以上である<br>c 5都府県すべてで、投票率は6割を超えていない<br>d 当選者1人あたりの有権者数が最も多いのは神奈川県である<br>1. aとb　2. aとc　3. aとd　4. bとc　5. bとd　6. cとd</p></div></div><div class="plain">a〜dを1つずつ計算で潰す。「すべて」は1つでも外れたら誤り。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/5 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/5</p><p>まず読み取り。a〜dのうち正しいものを何個選ぶ？</p><div class="opts"><button type="button" class="opt" data-ok="1">2個</button><button type="button" class="opt" data-ok="0">1個</button><button type="button" class="opt" data-ok="0">4個</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：組み合わせ。</p><div class="expl-step" hidden>2個。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/5</p><p>a：60〜64歳は、どの都府県でも候補者の4人に1人以上が当選している？</p><div class="opts"><button type="button" class="opt" data-ok="1">している</button><button type="button" class="opt" data-ok="0">していない</button><button type="button" class="opt" data-ok="0">東京都だけ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：大阪府は8人中2人でちょうど4人に1人。</p><div class="expl-step" hidden>している。aは正しい。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/5</p><p>b：神奈川県は当選20人中50歳以上8人。半分以上？</p><div class="opts"><button type="button" class="opt" data-ok="0">半分以上</button><button type="button" class="opt" data-ok="0">ちょうど半分</button><button type="button" class="opt" data-ok="1">半分未満</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：半分は10人。</p><div class="expl-step" hidden>8人は半分未満。bは誤り。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/5</p><p>c：投票率が一番高い東京都でも約59％。6割を超えている？</p><div class="opts"><button type="button" class="opt" data-ok="0">ちょうど6割</button><button type="button" class="opt" data-ok="1">超えていない</button><button type="button" class="opt" data-ok="0">超えている</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：6,840,808÷11,563,998。</p><div class="expl-step" hidden>超えていない。cは正しい。</div></div>
+<div class="stepq" data-step="4" hidden><p class="step-no">ステップ5/5</p><p>d：当選1人あたり有権者は東京都約38.5万人、神奈川県約38.5万人で、わずかに多いのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">埼玉県</button><button type="button" class="opt" data-ok="0">神奈川県</button><button type="button" class="opt" data-ok="1">東京都</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：割り算する。</p><div class="expl-step" hidden>東京都。dは誤り。答えはaとcで2番。</div></div>
+</div></section>
+<section class="card" id="s16v" hidden data-field="公民・選挙・資料読み" data-title="問5（エ）選挙の表" data-final="55％で超えていない"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（エ）選挙の表・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>有権者1,000人・投票者550人の投票率は？また6割を超えている？</p></div></div><div class="plain">['割る。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。有権者は？</p><div class="opts"><button type="button" class="opt" data-ok="1">1,000人</button><button type="button" class="opt" data-ok="0">1,550人</button><button type="button" class="opt" data-ok="0">550人</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：分母。</p><div class="expl-step" hidden>1,000人。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>投票率は？</p><div class="opts"><button type="button" class="opt" data-ok="1">55％で6割を超えていない</button><button type="button" class="opt" data-ok="0">55％で6割を超えている</button><button type="button" class="opt" data-ok="0">45％</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：550÷1,000。</p><div class="expl-step" hidden>55％。</div></div>
+</div></section>
+<section class="card" id="s17" hidden data-field="公民・裁判" data-title="問5（カ）民事裁判と刑事裁判" data-final="4番（bとd）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（カ）民事裁判と刑事裁判</h2><span class="badge must">公民・裁判</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>a 三審制は、刑事裁判には適用されるが、民事裁判には適用されない<br>b 民事裁判では、当事者どうしが和解によって争いを解決し、裁判を終了させることがある<br>c 刑事裁判は、裁判官が被疑者を被告人として起訴することから始まる<br>d 刑事裁判で起訴された人が、経済的理由などで弁護人を依頼できないときは、国が弁護人を用意する<br>1. aとc　2. aとd　3. bとc　4. bとd</p></div></div><div class="plain">起訴するのは検察官。三審制は両方。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。a〜dのうち正しいものを何個選ぶ？</p><div class="opts"><button type="button" class="opt" data-ok="0">1個</button><button type="button" class="opt" data-ok="0">3個</button><button type="button" class="opt" data-ok="1">2個</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：組み合わせ。</p><div class="expl-step" hidden>2個。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>三審制は民事裁判にもある？</p><div class="opts"><button type="button" class="opt" data-ok="0">刑事だけ</button><button type="button" class="opt" data-ok="0">ない</button><button type="button" class="opt" data-ok="1">ある</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：控訴・上告。</p><div class="expl-step" hidden>ある。aは誤り。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>刑事裁判で起訴するのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">警察官</button><button type="button" class="opt" data-ok="1">検察官</button><button type="button" class="opt" data-ok="0">裁判官</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：公訴を提起する。</p><div class="expl-step" hidden>検察官。cは誤り。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>bの和解とdの国選弁護人は？</p><div class="opts"><button type="button" class="opt" data-ok="0">bだけ正しい</button><button type="button" class="opt" data-ok="1">どちらも正しい</button><button type="button" class="opt" data-ok="0">どちらも誤り</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：民事は和解、刑事は国選弁護人。</p><div class="expl-step" hidden>どちらも正しい。答えは4番。</div></div>
+</div></section>
+<section class="card" id="s17v" hidden data-field="公民・裁判" data-title="問5（カ）民事裁判と刑事裁判" data-final="2番"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問5（カ）民事裁判と刑事裁判・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>刑事裁判で起訴するのは誰？<br>1. 裁判官　2. 検察官　3. 弁護人</p></div></div><div class="plain">['役割を分ける。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。聞かれているのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">弁護する人</button><button type="button" class="opt" data-ok="1">起訴する人</button><button type="button" class="opt" data-ok="0">判決する人</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：起訴。</p><div class="expl-step" hidden>起訴する人。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="1">2番</button><button type="button" class="opt" data-ok="0">1番</button><button type="button" class="opt" data-ok="0">3番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：検察官。</p><div class="expl-step" hidden>2番。</div></div>
+</div></section>
+<section class="card" id="s18" hidden data-field="公民・消費者" data-title="問6（ア）契約の成立" data-final="1番（注文した時点・後払い）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（ア）契約の成立</h2><span class="badge must">公民・消費者</span></div><p class="points">2点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>資料1：私は、イタリア料理店で食事中に持ち帰りの商品を注文し、退店時に受け取った。代金の決済には、クレジットカードを利用した。<br>考察文：持ち帰りの商品の契約は、商品を［あ］時点で成立します。また、代金は［い］支払いとなります。<br>1. あ注文した・い後払いによる　2. あ注文した・い商品を受け取ったとき　3. あ受け取った・い後払いによる　4. あ受け取った・い商品を受け取ったとき</p></div></div><div class="plain">契約は申し込みと承諾で成立。クレジットカードは後払い。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/3 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/3</p><p>まず読み取り。商品を受け取ったのはいつ？</p><div class="opts"><button type="button" class="opt" data-ok="1">退店時</button><button type="button" class="opt" data-ok="0">食事の前</button><button type="button" class="opt" data-ok="0">注文したとき</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：資料1。</p><div class="expl-step" hidden>退店時。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/3</p><p>契約が成立するのは？</p><div class="opts"><button type="button" class="opt" data-ok="1">注文して店が受けたとき</button><button type="button" class="opt" data-ok="0">食べ終わったとき</button><button type="button" class="opt" data-ok="0">商品を受け取ったとき</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：申し込みと承諾。</p><div class="expl-step" hidden>注文した時点で成立。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/3</p><p>クレジットカードの支払いは？</p><div class="opts"><button type="button" class="opt" data-ok="0">その場で現金</button><button type="button" class="opt" data-ok="1">後払い</button><button type="button" class="opt" data-ok="0">前払い</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：あとで請求される。</p><div class="expl-step" hidden>後払い。答えは1番。</div></div>
+</div></section>
+<section class="card" id="s18v" hidden data-field="公民・消費者" data-title="問6（ア）契約の成立" data-final="2番"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（ア）契約の成立・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>ネットで商品を注文し、店が注文を受けた。契約が成立するのは？<br>1. 商品が届いたとき　2. 注文が受け付けられたとき　3. 代金を払ったとき</p></div></div><div class="plain">['申し込みと承諾。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。店が注文を受けたのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">配送</button><button type="button" class="opt" data-ok="0">申し込み</button><button type="button" class="opt" data-ok="1">承諾</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：受け付けた。</p><div class="expl-step" hidden>承諾。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">1番</button><button type="button" class="opt" data-ok="1">2番</button><button type="button" class="opt" data-ok="0">3番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：申し込みと承諾がそろったとき。</p><div class="expl-step" hidden>2番。</div></div>
+</div></section>
+<section class="card" id="s19" hidden data-field="公民・家計・資料読み" data-title="問6（イ）家計の表" data-final="1番（aとc）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（イ）家計の表</h2><span class="badge must">公民・家計・資料読み</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>資料2 二人以上世帯のうち勤労者世帯の家計収支（円）<br><div style='overflow-x:auto'><table style='font-size:10px;white-space:nowrap'><tr><th></th><th>実収入</th><th>消費支出</th><th>食料費</th><th>光熱・水道費</th><th>交通・通信費</th><th>教養娯楽費</th><th>非消費支出</th></tr><tr><td>2020年</td><td>609,535</td><td>305,811</td><td>79,496</td><td>21,696</td><td>49,469</td><td>26,824</td><td>110,896</td></tr><tr><td>2025年</td><td>653,901</td><td>346,297</td><td>93,789</td><td>24,182</td><td>56,917</td><td>34,058</td><td>121,493</td></tr></table></div>a 可処分所得の額は、2020年に比べて2025年は増加した<br>b 貯蓄にあてることができる金額は、2020年に比べて2025年は増加した<br>c 消費支出に占める食料費の割合は、2020年に比べて2025年は上昇した<br>d 消費支出の4項目のうち、2025年の額が2020年に比べて3割以上増加した項目がある<br>1. aとc　2. aとd　3. bとc　4. bとd</p></div></div><div class="plain">可処分所得＝実収入−非消費支出。貯蓄＝可処分所得−消費支出。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。可処分所得の求め方は？</p><div class="opts"><button type="button" class="opt" data-ok="0">消費支出−食料費</button><button type="button" class="opt" data-ok="0">実収入−消費支出</button><button type="button" class="opt" data-ok="1">実収入−非消費支出</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：税金などを引く。</p><div class="expl-step" hidden>実収入−非消費支出。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>可処分所得は2020年約49.9万円、2025年約53.2万円。aは？</p><div class="opts"><button type="button" class="opt" data-ok="0">誤り</button><button type="button" class="opt" data-ok="1">正しい</button><button type="button" class="opt" data-ok="0">同じ</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：増えている。</p><div class="expl-step" hidden>aは正しい。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>貯蓄にあてられる額は2020年約19.3万円、2025年約18.6万円。bは？</p><div class="opts"><button type="button" class="opt" data-ok="0">同じ</button><button type="button" class="opt" data-ok="0">正しい</button><button type="button" class="opt" data-ok="1">誤り</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：減っている。</p><div class="expl-step" hidden>bは誤り。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>食料費の割合は約26.0％から約27.1％。cは？</p><div class="opts"><button type="button" class="opt" data-ok="0">同じ</button><button type="button" class="opt" data-ok="1">正しい</button><button type="button" class="opt" data-ok="0">誤り</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：上がっている。</p><div class="expl-step" hidden>cは正しい。答えはaとcで1番。</div></div>
+</div></section>
+<section class="card" id="s19v" hidden data-field="公民・家計・資料読み" data-title="問6（イ）家計の表" data-final="可処分所得40万円・貯蓄10万円"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（イ）家計の表・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>実収入50万円、非消費支出10万円、消費支出30万円のとき、可処分所得と貯蓄にあてられる額は？</p></div></div><div class="plain">['順に引く。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。可処分所得は？</p><div class="opts"><button type="button" class="opt" data-ok="0">10万円</button><button type="button" class="opt" data-ok="1">40万円</button><button type="button" class="opt" data-ok="0">20万円</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：50−10。</p><div class="expl-step" hidden>40万円。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>貯蓄にあてられる額は？</p><div class="opts"><button type="button" class="opt" data-ok="1">10万円</button><button type="button" class="opt" data-ok="0">40万円</button><button type="button" class="opt" data-ok="0">30万円</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：40−30。</p><div class="expl-step" hidden>10万円。</div></div>
+</div></section>
+<section class="card" id="s20" hidden data-field="公民・消費者" data-title="問6（ウ）消費者保護の法律" data-final="3番（X誤・Y正）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（ウ）消費者保護の法律</h2><span class="badge must">公民・消費者</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>X 消費者が欠陥商品によって被害を受けた場合、企業等に対して損害賠償を求められることが、消費者契約法で初めて定められた。<br>Y 訪問販売などで商品を購入した後、クーリング・オフ制度を利用して売り手に契約の解除を申し出る際には、書面などを送付して解除を通知する。<br>1. X正Y正　2. X正Y誤　3. X誤Y正　4. X誤Y誤</p></div></div><div class="plain">欠陥商品の法律名を思い出す。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。Xは欠陥商品の話？</p><div class="opts"><button type="button" class="opt" data-ok="0">違う</button><button type="button" class="opt" data-ok="0">訪問販売の話</button><button type="button" class="opt" data-ok="1">そう</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：損害賠償。</p><div class="expl-step" hidden>欠陥商品の話。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>欠陥商品の損害賠償を定めた法律は？</p><div class="opts"><button type="button" class="opt" data-ok="0">独占禁止法</button><button type="button" class="opt" data-ok="0">消費者契約法</button><button type="button" class="opt" data-ok="1">PL法（製造物責任法）</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：製造物の責任。</p><div class="expl-step" hidden>PL法。だからXは誤り。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>クーリング・オフの申し出は？</p><div class="opts"><button type="button" class="opt" data-ok="1">書面などで通知する</button><button type="button" class="opt" data-ok="0">口頭だけでよい</button><button type="button" class="opt" data-ok="0">何もしなくてよい</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：記録を残す。</p><div class="expl-step" hidden>書面などで通知。Yは正しい。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">2番</button><button type="button" class="opt" data-ok="0">1番</button><button type="button" class="opt" data-ok="1">3番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：X誤・Y正。</p><div class="expl-step" hidden>3番。</div></div>
+</div></section>
+<section class="card" id="s20v" hidden data-field="公民・消費者" data-title="問6（ウ）消費者保護の法律" data-final="1番"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（ウ）消費者保護の法律・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>欠陥商品で被害を受けたときに損害賠償を求められる法律は？<br>1. PL法（製造物責任法）　2. 独占禁止法　3. 労働基準法</p></div></div><div class="plain">['製造物の責任。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。聞かれているのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">独占の法律</button><button type="button" class="opt" data-ok="0">労働の法律</button><button type="button" class="opt" data-ok="1">欠陥商品の法律</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：損害賠償。</p><div class="expl-step" hidden>欠陥商品の法律。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">3番</button><button type="button" class="opt" data-ok="0">2番</button><button type="button" class="opt" data-ok="1">1番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：PL法。</p><div class="expl-step" hidden>1番。</div></div>
+</div></section>
+<section class="card" id="s21" hidden data-field="公民・流通" data-title="問6（エ）流通経路" data-final="6番（うC・え小売業）"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（エ）流通経路</h2><span class="badge must">公民・流通</span></div><p class="points">3点</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>資料3 商品の主な流通経路：A 生産者→卸売業者→小売業者→消費者、B 生産者→小売業者→消費者、C 生産者→消費者。<br>資料4 ある業種の売上額の推移：大型スーパーマーケット、百貨店、コンビニエンスストアの売上額が示されている。<br>資料3のA〜Cのうち、消費者が同じ商品を最も安く買えるのは一般に［う］である。また、資料4は近年の日本における［え］の主な業態別の売上額の推移を示したものである。<br>1. うA・え卸売業　2. うA・え小売業　3. うB・え卸売業　4. うB・え小売業　5. うC・え卸売業　6. うC・え小売業</p></div></div><div class="plain">間に入る業者の数と、店の種類を見る。</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/4 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/4</p><p>まず読み取り。A〜Cで一番間に入る業者が多いのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">C</button><button type="button" class="opt" data-ok="1">A</button><button type="button" class="opt" data-ok="0">B</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：卸売と小売。</p><div class="expl-step" hidden>A。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/4</p><p>最も安く買えるのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">A</button><button type="button" class="opt" data-ok="0">B</button><button type="button" class="opt" data-ok="1">C</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：生産者から直接。</p><div class="expl-step" hidden>C。間に入る業者がいない。</div></div>
+<div class="stepq" data-step="2" hidden><p class="step-no">ステップ3/4</p><p>大型スーパー・百貨店・コンビニは？</p><div class="opts"><button type="button" class="opt" data-ok="0">製造業</button><button type="button" class="opt" data-ok="0">卸売業</button><button type="button" class="opt" data-ok="1">小売業</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：消費者に売る。</p><div class="expl-step" hidden>小売業。</div></div>
+<div class="stepq" data-step="3" hidden><p class="step-no">ステップ4/4</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="1">6番</button><button type="button" class="opt" data-ok="0">2番</button><button type="button" class="opt" data-ok="0">4番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：うC・え小売業。</p><div class="expl-step" hidden>6番。</div></div>
+</div></section>
+<section class="card" id="s21v" hidden data-field="公民・流通" data-title="問6（エ）流通経路" data-final="2番"><div class="topbar"><button type="button" class="back" data-back>← 一覧</button><div class="sec-head"><h2>問6（エ）流通経路・条件変え</h2><span class="badge" style="background:#f97316">条件変え</span></div><p class="points">挑戦</p></div><div class="side">
+<button type="button" class="prob-toggle" data-prob-toggle>問題文を閉じる</button><div class="prob-body"><div class="problem"><b>問題</b><p>生産者→小売業者→消費者と、生産者→消費者では、一般に安いのは？<br>1. 小売業者を通す方　2. 生産者から直接買う方　3. 同じ</p></div></div><div class="plain">['間の業者。']</div>
+<div class="progress-wrap"><p class="progress" data-progress>ステップ 0/2 完了</p><div class="bar"><i data-bar></i></div></div><div class="summary" data-summary></div>
+<div class="stepq" data-step="0" hidden><p class="step-no">ステップ1/2</p><p>まず読み取り。間に業者がいないのは？</p><div class="opts"><button type="button" class="opt" data-ok="0">どちらも</button><button type="button" class="opt" data-ok="0">小売業者を通す方</button><button type="button" class="opt" data-ok="1">直接買う方</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：生産者→消費者。</p><div class="expl-step" hidden>直接買う方。</div></div>
+<div class="stepq" data-step="1" hidden><p class="step-no">ステップ2/2</p><p>答えは？</p><div class="opts"><button type="button" class="opt" data-ok="0">1番</button><button type="button" class="opt" data-ok="0">3番</button><button type="button" class="opt" data-ok="1">2番</button></div><p class="feedback" aria-live="polite"></p><p class="hint" hidden>ヒント：直接。</p><div class="expl-step" hidden>2番。</div></div>
+</div></section>
+<section class="card" id="final-note"><h2>最後に</h2><p>全部終わったら、条件変えも全部✓にしよう。</p><p><a href="index.html">ホームに戻る</a></p></section>
+</div>
+<script>
+(function(){
+var order=["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21"];
+var doneState={}; var resets={};
+
+var REC_KEY="kurumi-shakai-dec-v1";
+function loadRec(){try{var d=JSON.parse(localStorage.getItem(REC_KEY)||'null');if(d&&typeof d==='object')return d;}catch(e){}return{cleared:{},variantCleared:{},paid:{},mistakes:{},totalAttempts:0,totalCorrect:0};}
+function saveRec(r){try{localStorage.setItem(REC_KEY,JSON.stringify(r));}catch(e){}}
+var rec=loadRec(); rec.cleared=rec.cleared||{};rec.variantCleared=rec.variantCleared||{};rec.paid=rec.paid||{};rec.mistakes=rec.mistakes||{};
+Object.keys(rec.cleared).forEach(function(id){if(!doneState[id])doneState[id]={};doneState[id].orig=true;});
+Object.keys(rec.variantCleared).forEach(function(id){if(!doneState[id])doneState[id]={};doneState[id].variant=true;});
+order.forEach(updatePick);
+function recordMistake(sec,stepIdx,stepEl){
+  var id=sec.id; var m=rec.mistakes[id]||{field:sec.dataset.field||'',group:sec.dataset.field||'',question:sec.dataset.title||id,answer:sec.dataset.final||'',count:0,cleared:false,at:null};
+  m.count=(m.count||0)+1; m.cleared=false; m.at=new Date().toISOString(); rec.mistakes[id]=m; saveRec(rec);
+}
+function recordClear(sec,isVariant){
+  var base=baseOf(sec.id);
+  if(isVariant){rec.variantCleared[base]=true;}
+  else{rec.cleared[base]=true; if(!rec.paid[base])rec.paid[base]=true;
+    if(rec.mistakes[sec.id])rec.mistakes[sec.id].cleared=true;}
+  rec.earnedYen=Object.keys(rec.paid).length; saveRec(rec);
+}
+
+function baseOf(id){return id.slice(-1)==='v'?id.slice(0,-1):id;}
+function updatePick(base){
+  var pick=document.querySelector('[data-open="'+base+'"]'); if(!pick)return;
+  var st=pick.querySelector('.status');
+  if(!st){st=document.createElement('span');st.className='status';pick.appendChild(st);}
+  var d=doneState[base]||{};
+  st.textContent=(d.orig?'✓ 元 ':'')+(d.variant?'✓ 条件変え':'');
+  if(d.orig)pick.classList.add('done');
+}
+var listView=document.getElementById('list-view');
+var finalNote=document.getElementById('final-note');
+var header=document.querySelector('header');
+var sections={};
+document.querySelectorAll('section.card[id^="s"]').forEach(function(sec){sections[sec.id]=sec;});
+
+function showList(){
+  Object.keys(sections).forEach(function(id){sections[id].hidden=true;});
+  listView.hidden=false; if(finalNote)finalNote.hidden=false; header.hidden=false;
+  window.scrollTo(0,0);
+}
+function openSection(id){
+  Object.keys(sections).forEach(function(k){sections[k].hidden=(k!==id);});
+  listView.hidden=true; if(finalNote)finalNote.hidden=true; header.hidden=true;
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-open]').forEach(function(btn){
+  btn.addEventListener('click',function(){openSection(btn.dataset.open);});
+});
+document.querySelectorAll('[data-back]').forEach(function(btn){
+  btn.addEventListener('click',showList);
+});
+document.querySelectorAll('[data-prob-toggle]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var body=btn.nextElementSibling;
+    body.hidden=!body.hidden;
+    btn.textContent=body.hidden?'問題文を見る':'問題文を閉じる';
+  });
+});
+
+Object.keys(sections).forEach(function(id){
+  var sec=sections[id];
+  var steps=[].slice.call(sec.querySelectorAll('.stepq'));
+  var prog=sec.querySelector('[data-progress]');
+  var bar=sec.querySelector('[data-bar]');
+  var summary=sec.querySelector('[data-summary]');
+  var current=0, doneCount=0;
+
+  function updateProgress(){
+    var shown=Math.min(current+1,steps.length);
+    prog.textContent='ステップ '+shown+'/'+steps.length;
+    bar.style.width=(doneCount/steps.length*100)+'%';
+  }
+  function showStep(idx){
+    steps.forEach(function(st,i){st.hidden=(i!==idx);});
+    current=idx; updateProgress();
+    window.scrollTo(0,0);
+  }
+  function addSummary(idx,answerText,explHTML){
+    var chip=document.createElement('button');
+    chip.type='button'; chip.className='sum-chip';
+    chip.textContent='✓ '+(idx+1)+'：'+answerText;
+    chip.addEventListener('click',function(){
+      var open=summary.querySelector('.sum-expl');
+      if(open){var was=open.dataset.for===String(idx); open.remove(); if(was)return;}
+      var d=document.createElement('div');
+      d.className='sum-expl'; d.dataset.for=String(idx); d.innerHTML=explHTML;
+      summary.appendChild(d);
+    });
+    summary.appendChild(chip);
+  }
+  function completeSection(lastAnswer){
+    steps.forEach(function(st){st.hidden=true;});
+    prog.textContent='ステップ '+steps.length+'/'+steps.length+' 完了';
+    bar.style.width='100%';
+    sec.classList.add('completed');
+    var base=baseOf(id), isVariant=(id!==base);
+    if(!doneState[base])doneState[base]={};
+    if(isVariant)doneState[base].variant=true; else doneState[base].orig=true;
+    updatePick(base); recordClear(sec,isVariant);
+    var card=document.createElement('div');
+    card.className='complete';
+    var nextId=order[order.indexOf(base)+1];
+    if(isVariant){
+      card.innerHTML='<div>条件を変えた問題も終わり</div><div class="final">答え：'+sec.dataset.final+'</div>'+
+        '<div class="row3">'+(nextId?'<button type="button" data-next-sec>次の問題へ</button>':'')+
+        '<button type="button" class="alt" data-retry>もう1回</button>'+
+        '<button type="button" class="alt" data-to-list>一覧に戻る</button></div>';
+    }else{
+      card.innerHTML='<div>この問題は終わり</div><div class="final">答え：'+sec.dataset.final+'</div>'+
+        '<button type="button" class="variant-btn" data-variant>条件を変えた問題に挑戦</button>'+
+        '<div class="row">'+(nextId?'<button type="button" data-next-sec>次の問題へ</button>':'')+
+        '<button type="button" class="alt" data-to-list>一覧に戻る</button></div>';
+    }
+    (sec.querySelector('.side')||sec).appendChild(card);
+    var nb=card.querySelector('[data-next-sec]');
+    if(nb)nb.addEventListener('click',function(){openSection(nextId);});
+    var vb=card.querySelector('[data-variant]');
+    if(vb)vb.addEventListener('click',function(){openSection(base+'v');});
+    var rb=card.querySelector('[data-retry]');
+    if(rb)rb.addEventListener('click',function(){card.remove(); resets[id]();});
+    card.querySelector('[data-to-list]').addEventListener('click',showList);
+    window.scrollTo(0,0);
+  }
+  resets[id]=function(){
+    summary.innerHTML=''; doneCount=0;
+    sec.classList.remove('answered'); sec.classList.remove('has-summary'); sec.classList.remove('completed');
+    steps.forEach(function(st){
+      st._state.wrong=0; st._state.finished=false; st.classList.remove('done');
+      st.querySelector('.feedback').textContent='';
+      st.querySelector('.hint').hidden=true;
+      st.querySelector('.expl-step').hidden=true;
+      var nb=st.querySelector('.next-btn'); if(nb)nb.remove();
+      st.querySelectorAll('.opt').forEach(function(b){b.disabled=false;b.classList.remove('correct');b.classList.remove('wrong');});
+    });
+    showStep(0);
+  };
+
+  steps.forEach(function(st,idx){
+    var state={wrong:0,finished:false}; st._state=state;
+    var fb=st.querySelector('.feedback'), hint=st.querySelector('.hint'), expl=st.querySelector('.expl-step');
+    var correctBtn=st.querySelector('.opt[data-ok="1"]');
+    st.querySelectorAll('.opt').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(state.finished)return;
+        if(btn.dataset.ok==='1'){
+          btn.classList.add('correct'); fb.textContent='正解。その調子。'; rec.totalAttempts=(rec.totalAttempts||0)+1; rec.totalCorrect=(rec.totalCorrect||0)+1; saveRec(rec); finish();
+        }else{
+          btn.classList.add('wrong'); btn.disabled=true; state.wrong++; recordMistake(sec,idx,st); rec.totalAttempts=(rec.totalAttempts||0)+1; saveRec(rec);
+          if(state.wrong>=2){
+            st.querySelectorAll('.opt').forEach(function(b){if(b.dataset.ok==='1')b.classList.add('correct'); b.disabled=true;});
+            fb.textContent='答えはこれ。解説を読んで次へ進もう。'; finish();
+          }else{
+            fb.textContent='ちがう。もう1回考えてみよう。'; hint.hidden=false;
+          }
+        }
+      });
+    });
+    function finish(){
+      if(state.finished)return; state.finished=true;
+      st.classList.add('done'); expl.hidden=false; hint.hidden=true;
+      st.querySelectorAll('.opt').forEach(function(b){b.disabled=true;});
+      doneCount++; updateProgress(); sec.classList.add('answered');
+      var nb=document.createElement('button');
+      nb.type='button'; nb.className='next-btn';
+      nb.textContent=(idx+1<steps.length)?'次へ':'答えを見る';
+      nb.addEventListener('click',function(){
+        addSummary(idx,correctBtn.textContent.trim(),expl.innerHTML); sec.classList.remove('answered'); sec.classList.add('has-summary');
+        if(idx+1<steps.length){showStep(idx+1);}
+        else{completeSection(correctBtn.textContent.trim());}
+      });
+      st.appendChild(nb);
+    }
+  });
+  showStep(0);
+});
+showList();
+})();
+</script>
+</body></html>
