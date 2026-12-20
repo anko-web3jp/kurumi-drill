@@ -830,7 +830,7 @@
         .home-group.important>summary{color:#b02a27;font-size:19px}
         </style>
         <details class="home-group important" open>
-          <summary>［重要］今やるのはこれ（4）</summary>
+          <summary>［重要］今やるのはこれ（5）</summary>
           <div class="card card-mock" id="seiki-game-card">
           <span class="corner-label label-mock">世紀・時代ゲーム</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">時代の始まりの年とお金を覚えて、タイムアタック</p>
@@ -841,6 +841,12 @@
           <span class="corner-label label-mock">社会 最終チェック</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">12月模試の前に、知識29問＋資料読み12問。間違えた問題は最後にもう一度出る</p>
           <a class="btn btn-primary" href="shakai-final.html" style="text-decoration:none">社会 最終チェックをはじめる</a>
+        </div>
+
+          <div class="card card-mock" id="rika-kata-card">
+          <span class="corner-label label-mock">理科 型徹底</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">実験の文章・表を最後まで読んで選択肢を潰す30問。間違えた問題は最後にもう一度出る</p>
+          <a class="btn btn-primary" href="rika-kata.html" style="text-decoration:none">理科 型徹底をはじめる</a>
         </div>
 
           <div class="card card-mock" id="rika-moshi-card">
@@ -6421,7 +6427,7 @@ sortMistakes(mistakes);
 return{cleared:d.cleared?Object.keys(d.cleared).length:0,variantCleared:d.variantCleared?Object.keys(d.variantCleared).length:0,total:total,earnedYen:earned,mistakes:mistakes,fieldMistakes:fieldMistakesFrom(mistakes),totalAttempts:d.totalAttempts||0,totalCorrect:d.totalCorrect||0};}
 function rikaMoshiSnapshot(){return stepMoshiSnapshot("kurumi-rika-moshi-v1",20,rikaMoshiEarned());}
 function shakaiMoshiSnapshot(){return stepMoshiSnapshot("kurumi-shakai-moshi-v1",23,shakaiMoshiEarned());} function mathDecSnapshot(){return stepMoshiSnapshot("kurumi-math-dec-v1",14,mathDecEarned());}
-function shakaiFinalSnapshot(){return stepMoshiSnapshot("kurumi-shakai-final-v1",41,0);}
+function shakaiFinalSnapshot(){return stepMoshiSnapshot("kurumi-shakai-final-v1",41,0);} function rikaKataSnapshot(){return stepMoshiSnapshot("kurumi-rika-kata-v1",30,0);}
 function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + mathMoshiEarned() + mathWeakEarned() + bunpoEarned() + kanji100Earned() + kanjiHardEarned() + chishikiEarned() + rikaMoshiEarned() + shakaiMoshiEarned() + mathDecEarned(); }
 function refreshTotal() {
 var el = $("total-yen");
@@ -6643,7 +6649,7 @@ core.chishiki = chishikiSnapshot();
 core.rikaMoshi = rikaMoshiSnapshot();
 core.shakaiMoshi = shakaiMoshiSnapshot();
 core.mathDec = mathDecSnapshot();
-core.shakaiFinal = shakaiFinalSnapshot();
+core.shakaiFinal = shakaiFinalSnapshot(); core.rikaKata = rikaKataSnapshot();
 core.keigoGame = keigoGameSnapshot();
 core.kobunGame = kobunGameSnapshot();
 core.elevator = elevatorSnapshot();
