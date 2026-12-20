@@ -79,10 +79,13 @@ function choices(ev){if(mode!=='seiki'){let eras2=["飛鳥","奈良","平安","�
  while(set.size<4){let cc=c+[-2,-1,1,2][Math.floor(Math.random()*4)];let ee=eras[Math.floor(Math.random()*eras.length)];if(cc>=6&&cc<=20)set.add(cc+'世紀・'+ee);}
  return [...set].sort(()=>Math.random()-0.5);}
 let curAns='';
+const MN={538:'ご・さん・ぱ（仏教が伝わった年）',710:'なんと（平城京）',794:'なくよ（平安京）',1185:'いいはこ（鎌倉幕府）',1338:'いざ・さ・や（室町幕府）',1573:'いこ・な・み',1603:'ヒーローおっさん（江戸幕府）',1868:'いや・む・や（明治）',1912:'大正のはじまり',1926:'昭和のはじまり'};
+function explainText(){const ev=mode==='coin'?COINS[queue[idx]%COINS.length]:EV[queue[idx]];if(mode==='coin')return ev[0]+'は'+ev[1]+'時代のお金。';return ev[0]+'年＝'+ev[1]+'時代のはじまり。'+(MN[ev[0]]||'');}
+
 function render(){
  if(idx>=queue.length||life<=0){let sec=((Date.now()-start)/1000+penalty).toFixed(1);let best=localStorage.getItem('seiki-best');let isBest=life>0&&(!best||parseFloat(sec)<parseFloat(best));if(isBest)localStorage.setItem('seiki-best',sec);
-  let rank=life<=0?'ゲームオーバー':score>=1800?'Sランク':score>=1400?'Aランク':score>=1000?'Bランク':'Cランク';
-  app.innerHTML='<div class="card"><div class="rank">'+rank+'</div><p>タイム '+sec+'秒'+(isBest?'<br>自己ベスト！':best?'<br>自己ベスト '+best+'秒':'')+'</p><button class="next" onclick="location.reload()">もう一度やる</button></div>';return;}
+  let rank=life<=0?'ゲームオーバー':parseFloat(sec)<=30?'Sランク':parseFloat(sec)<=45?'Aランク':parseFloat(sec)<=60?'Bランク':'Cランク';
+  if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}app.innerHTML='<div class="card"><div class="rank">'+rank+'</div><p>タイム '+sec+'秒'+(isBest?'<br>自己ベスト！':best?'<br>自己ベスト '+best+'秒':'')+'</p><button class="next" onclick="location.reload()">もう一度やる</button></div>';return;}
  const ev=mode==='coin'?COINS[queue[idx]%COINS.length]:EV[queue[idx]];answered=false;qStart=Date.now();limit=Math.max(3500,6000-idx*120);curAns=mode==='seiki'?century(ev[0])+'世紀・'+ev[1]:ev[1];
  app.innerHTML='<div class="card" id="card"><div>'+(idx+1)+' / 10</div>'+(mode==='coin'?'<img src="'+ev[2]+'" style="width:220px;height:220px;object-fit:contain"><div class="year" style="font-size:34px">'+ev[0]+'</div>':'<div id="facebox">'+faceSVG()+'</div>'+'<div class="year" style="margin-top:-70px;position:relative">'+ev[0]+'年</div><div style="height:30px"></div>')+'<div id="subtitle" style="font-size:24px;font-weight:900;color:#d9a441;min-height:30px">'+subtitle()+'</div><div class="grid" id="opts"></div></div>';
  choices(ev).forEach(o=>{let b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>answer(b);document.getElementById('opts').appendChild(b);});
@@ -90,7 +93,7 @@ function render(){
 function answer(btn){
  if(!btn)return;const ok=btn.textContent===curAns;se(ok);
  if(ok){mood=Math.min(8,mood+1);answered=true;btn.classList.add('ok');combo++;let gain=100+combo*10;score+=gain;document.getElementById('combo').textContent=combo>=2?combo+'コンボ！':'';refreshFace();
-  let ex=document.createElement('div');ex.style.cssText='background:#fff8df;border-radius:12px;padding:12px;margin-top:12px;line-height:1.6';ex.textContent='正解は '+curAns+'。';document.getElementById('card').appendChild(ex);let nb=document.createElement('button');nb.className='next';nb.textContent='次へ';nb.onclick=()=>{idx++;render();};document.getElementById('card').appendChild(nb);}
+  let ex=document.createElement('div');ex.style.cssText='background:#fff8df;border-radius:12px;padding:12px;margin-top:12px;line-height:1.6';ex.textContent='正解は '+curAns+'。'+explainText();document.getElementById('card').appendChild(ex);let nb=document.createElement('button');nb.className='next';nb.textContent='次へ';nb.onclick=()=>{idx++;render();};document.getElementById('card').appendChild(nb);}
  else{mood=Math.max(-10,mood-1);btn.classList.add('ng');btn.disabled=true;combo=0;penalty+=5;document.getElementById('combo').textContent='ミス！ +5秒　当たるまで押して';refreshFace();document.getElementById('card').classList.add('shake');setTimeout(()=>document.getElementById('card').classList.remove('shake'),400);}
 }
 app.innerHTML='<div class="card"><h2>まず覚えよう</h2><div style="text-align:left;line-height:1.9;font-size:14px">'
