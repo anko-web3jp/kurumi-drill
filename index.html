@@ -840,7 +840,7 @@
 
           <div class="card card-mock" id="rika-kata-card">
           <span class="corner-label label-mock">理科 型徹底</span>
-          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">実験の文章・表を最後まで読んで選択肢を潰す31問。間違えた問題は最後にもう一度出る</p>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">実験の文章・表を最後まで読んで選択肢を潰す32問。間違えた問題は最後にもう一度出る</p>
           <a class="btn btn-primary" href="rika-kata.html" style="text-decoration:none">理科 型徹底をはじめる</a>
         </div>
 
@@ -6391,7 +6391,7 @@ return{cleared:clearedN,clearedCount:clearedN,variantCleared:variantN,total:tota
 function seikiGameSnapshot(){return stepMoshiSnapshot("kurumi-seiki-game-v1",29,0);}
 function rikaMoshiSnapshot(){return stepMoshiSnapshot("kurumi-rika-moshi-v1",20,rikaMoshiEarned());}
 function shakaiMoshiSnapshot(){return stepMoshiSnapshot("kurumi-shakai-moshi-v1",23,shakaiMoshiEarned());} function mathDecSnapshot(){return stepMoshiSnapshot("kurumi-math-dec-v1",14,mathDecEarned());}
-function shakaiFinalSnapshot(){return stepMoshiSnapshot("kurumi-shakai-final-v1",41,0);} function rikaKataSnapshot(){return stepMoshiSnapshot("kurumi-rika-kata-v1",31,0);} function shakaiDecSnapshot(){return stepMoshiSnapshot("kurumi-shakai-dec-v1",21,shakaiDecEarned());}
+function shakaiFinalSnapshot(){return stepMoshiSnapshot("kurumi-shakai-final-v1",41,0);} function rikaKataSnapshot(){return stepMoshiSnapshot("kurumi-rika-kata-v1",32,0);} function shakaiDecSnapshot(){return stepMoshiSnapshot("kurumi-shakai-dec-v1",21,shakaiDecEarned());}
 function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + mathMoshiEarned() + mathWeakEarned() + bunpoEarned() + kanji100Earned() + kanjiHardEarned() + chishikiEarned() + rikaMoshiEarned() + shakaiMoshiEarned() + mathDecEarned() + shakaiDecEarned(); }
 function refreshTotal() {
 var el = $("total-yen");
