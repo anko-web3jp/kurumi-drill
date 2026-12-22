@@ -244,7 +244,7 @@ section.completed .summary{max-height:36px}
 <header><h1>問3・問4 徹底解説</h1><p>11月模試・数学。難しい言葉は使わない。1つずつ順番にやる。</p>
 <p><b>問3は25点、問4は15点。合わせて40点分。</b></p><p class="land-note">横向きがおすすめ。図と問題が並んで見える。</p><p><a class="home-link" href="index.html">← ホームに戻る</a></p></header>
 <section class="card" id="list-view"><h2>取る順番</h2><p class="small">番号の順が取る順番。難しい3つ（6〜8）は最後でいい。</p>
-<p>やりたい問題をタップ。1ステップずつ答えると、最後に答えに着く。終わったら、数字を変えた問題にも挑戦できる。間違えても大丈夫。ヒントが出る。</p>
+<p>やりたい問題をタップ。1ステップずつ答えると、最後に答えに着く。終わったら、数字を変えた問題にも挑戦できる。間違えても大丈夫。ヒントが出る。</p><p><b>1問クリアで1円（初回のみ・最大8円）</b></p>
 <p class="small" id="q34-progress"></p>
 <div class="picker">
 <button type="button" class="pick" data-open="s6">1. 問4（ア）aの値<small>4点・絶対取る</small></button>
@@ -867,13 +867,13 @@ var order=['s6','s5','s3','s7','s1','s2','s4','s8'];
 var doneState={}; var resets={};
 /* 間違い記録・進捗保存（2026-12-20追加。math-dec.html と同じ保存形式：
    kurumi-math-q34-v1 に cleared / variantCleared / mistakes / totalAttempts / totalCorrect。
-   mistakes はステップ単位（分野・問題・正解・回数・克服済み）。報酬なし（earnedYen は常に0）。
+   mistakes はステップ単位（分野・問題・正解・回数・克服済み）。報酬は1問クリア1円・初回のみ・最大8円（earnedYen＝クリア済み問題数）。
    index 側は stepMoshiSnapshot("kurumi-math-q34-v1",8,0) でそのまま同期に載せられる形式。 */
 var REC_KEY="kurumi-math-q34-v1";
 function loadRec(){try{var d=JSON.parse(localStorage.getItem(REC_KEY)||'null');if(d&&typeof d==='object')return d;}catch(e){}return{cleared:{},variantCleared:{},mistakes:{},totalAttempts:0,totalCorrect:0,earnedYen:0};}
 function saveRec(r){try{localStorage.setItem(REC_KEY,JSON.stringify(r));}catch(e){}}
 var rec=loadRec(); rec.cleared=rec.cleared||{};rec.variantCleared=rec.variantCleared||{};rec.mistakes=rec.mistakes||{};
-rec.totalAttempts=rec.totalAttempts||0;rec.totalCorrect=rec.totalCorrect||0;rec.earnedYen=0;
+rec.totalAttempts=rec.totalAttempts||0;rec.totalCorrect=rec.totalCorrect||0;rec.earnedYen=Math.min(8,Object.keys(rec.cleared).length);
 Object.keys(rec.cleared).forEach(function(id){if(!doneState[id])doneState[id]={};doneState[id].orig=true;});
 Object.keys(rec.variantCleared).forEach(function(id){if(!doneState[id])doneState[id]={};doneState[id].variant=true;});
 function summaryText(t){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>70?t.slice(0,70)+'…':t;}
@@ -893,9 +893,10 @@ function clearMistake(sec,stepIdx){
 function recordClear(sec,isVariant){
   var base=baseOf(sec.id);
   if(isVariant)rec.variantCleared[base]=true;else rec.cleared[base]=true;
-  rec.earnedYen=0;saveRec(rec);updateProgressSummary();
+  rec.earnedYen=Math.min(8,Object.keys(rec.cleared).length);saveRec(rec);updateProgressSummary();
 }
 function updateProgressSummary(){
+ rec.earnedYen=Math.min(8,Object.keys(rec.cleared).length);saveRec(rec);
   var el=document.getElementById('q34-progress');if(!el)return;
   el.textContent='進捗：元 '+Object.keys(rec.cleared).length+'／8　・　数字変え '+Object.keys(rec.variantCleared).length+'／8（間違えたステップは記録されて、同期で報告される）';
 }
