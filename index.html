@@ -902,12 +902,18 @@
         </details>
 
         <details class="home-group">
-          <summary>弱点・特訓（6）</summary>
+          <summary>弱点・特訓（7）</summary>
           <div class="card card-mock" id="math-weak-card">
           <span class="corner-label label-mock">数学弱点7分野</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">模試で止まった7分野×10問＝70問（式を立てる練習・正解1問1円、最大70円）</p>
           <a class="btn btn-primary" href="math-weak.html" style="text-decoration:none">数学弱点7分野をはじめる</a>
           <p class="note" id="mw-status" style="margin-top:10px"></p>
+        </div>
+
+          <div class="card card-mock" id="rika-ion-card">
+          <span class="corner-label label-mock">イオン・電子 専用</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">覚えるのは3つだけ。電子の出入り・電気分解・電池を実験の表で12問</p>
+          <a class="btn btn-primary" href="rika-ion.html" style="text-decoration:none">イオン・電子 専用をはじめる</a>
         </div>
 
           <div class="card card-mock" id="math-q34-card">
@@ -6391,7 +6397,7 @@ return{cleared:clearedN,clearedCount:clearedN,variantCleared:variantN,total:tota
 function seikiGameSnapshot(){return stepMoshiSnapshot("kurumi-seiki-game-v1",29,0);}
 function rikaMoshiSnapshot(){return stepMoshiSnapshot("kurumi-rika-moshi-v1",20,rikaMoshiEarned());}
 function shakaiMoshiSnapshot(){return stepMoshiSnapshot("kurumi-shakai-moshi-v1",23,shakaiMoshiEarned());} function mathDecSnapshot(){return stepMoshiSnapshot("kurumi-math-dec-v1",14,mathDecEarned());}
-function shakaiFinalSnapshot(){return stepMoshiSnapshot("kurumi-shakai-final-v1",41,0);} function rikaKataSnapshot(){return stepMoshiSnapshot("kurumi-rika-kata-v1",32,0);} function shakaiDecSnapshot(){return stepMoshiSnapshot("kurumi-shakai-dec-v1",21,shakaiDecEarned());}
+function shakaiFinalSnapshot(){return stepMoshiSnapshot("kurumi-shakai-final-v1",41,0);} function rikaKataSnapshot(){return stepMoshiSnapshot("kurumi-rika-kata-v1",32,0);} function rikaIonSnapshot(){return stepMoshiSnapshot("kurumi-rika-ion-v1",12,0);} function shakaiDecSnapshot(){return stepMoshiSnapshot("kurumi-shakai-dec-v1",21,shakaiDecEarned());}
 function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + mathMoshiEarned() + mathWeakEarned() + bunpoEarned() + kanji100Earned() + kanjiHardEarned() + chishikiEarned() + rikaMoshiEarned() + shakaiMoshiEarned() + mathDecEarned() + shakaiDecEarned(); }
 function refreshTotal() {
 var el = $("total-yen");
@@ -6617,7 +6623,7 @@ core.chishiki = chishikiSnapshot();
 core.rikaMoshi = rikaMoshiSnapshot();
 core.shakaiMoshi = shakaiMoshiSnapshot();
 core.mathDec = mathDecSnapshot();
-core.shakaiFinal = shakaiFinalSnapshot(); core.rikaKata = rikaKataSnapshot(); core.shakaiDec = shakaiDecSnapshot(); core.seikiGame = seikiGameSnapshot(); core.mathQ34 = stepMoshiSnapshot("kurumi-math-q34-v1",8,0);
+core.shakaiFinal = shakaiFinalSnapshot(); core.rikaKata = rikaKataSnapshot(); core.rikaIon = rikaIonSnapshot(); core.shakaiDec = shakaiDecSnapshot(); core.seikiGame = seikiGameSnapshot(); core.mathQ34 = stepMoshiSnapshot("kurumi-math-q34-v1",8,0);
 core.keigoGame = keigoGameSnapshot();
 core.kobunGame = kobunGameSnapshot();
 core.elevator = elevatorSnapshot();
