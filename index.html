@@ -829,40 +829,55 @@
         .home-group.important{border:3px solid #d9534f;border-radius:16px;padding:10px;background:#fff5f5}
         .home-group.important>summary{color:#b02a27;font-size:19px}
         </style>
+        <!-- 今はこれをやれ（あんこからの一言：文面はここを差し替える） -->
+        <div class="card" id="anko-advice" style="border:2px solid #b02a27;background:#fff5f5">
+          <span class="corner-label" style="background:#b02a27;color:#fff">今はこれをやれ</span>
+          <p class="note" style="margin:0;font-size:15px;font-weight:700;color:var(--ink)">あんこからの一言：今は国語34点と数学の符号ミス、社会問6が弱い。長文と符号ミス撲滅、社会問6頻出を強化すべし</p>
+          <p class="note" style="margin:6px 0 0;font-size:15px;font-weight:800;color:#b02a27">何からやればいいか分からなくなったら重要枠上から攻めろ</p>
+          <p class="note" style="margin:4px 0 0;font-size:12px;color:#888">2026-12-23</p>
+        </div>
         <details class="home-group important" open>
-          <summary>［重要］今やるのはこれ（5）</summary>
+          <summary>［重要］今やるのはこれ（6）</summary>
           <div class="card card-mock" id="moshi-dx-card">
           <span class="corner-label label-mock">模試復習DXハイパー</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">12月模試で間違えた問題を全教科集めた63問。毎回ランダムな順番でステップ式（1問クリアで1円、初回のみ・最大63円）</p>
           <a class="btn btn-primary" href="moshi-dx.html" style="text-decoration:none">模試復習DXハイパーをはじめる</a>
         </div>
-
-          <div class="card card-mock" id="shakai-dec-card">
-          <span class="corner-label label-mock">社会 12月模試ステップ式</span>
-          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">12月模試で間違えた社会21問を、問題文の読み取りから1つずつ解く（1問終わるごとに1円、最大21円）</p>
-          <a class="btn btn-primary" href="shakai-dec.html" style="text-decoration:none">社会12月模試の間違いステップ式をはじめる</a>
-          <p class="note" id="sd-status" style="margin-top:10px"></p>
+          <div class="card card-mock" id="chobun-card">
+          <span class="corner-label label-mock">長文ステップ</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">国語と英語の長文14問を、聞かれていること→本文のどこを見るか→答えの順で解く（1問クリアで1円、初回のみ・最大14円）</p>
+          <a class="btn btn-primary" href="chobun.html" style="text-decoration:none">長文ステップをはじめる</a>
         </div>
-
-          <div class="card card-mock" id="rika-kata-card">
-          <span class="corner-label label-mock">理科 型徹底</span>
-          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">実験の文章・表を最後まで読んで選択肢を潰す32問。間違えた問題は最後にもう一度出る（1問クリアで1円、初回のみ・最大32円）</p>
-          <a class="btn btn-primary" href="rika-kata.html" style="text-decoration:none">理科 型徹底をはじめる</a>
+          <div class="card card-mock" id="math-sign-card">
+          <span class="corner-label label-mock">符号ミス撲滅</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">12月模試で符号ミス7点損失。計算の前に符号を確認する18問（1問クリアで1円、初回のみ・最大18円）</p>
+          <a class="btn btn-primary" href="math-sign.html" style="text-decoration:none">符号ミス撲滅をはじめる</a>
         </div>
-
-          <div class="card card-mock" id="rika-moshi-card">
-          <span class="corner-label label-mock">理科 間違いステップ式</span>
-          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">11月模試で間違えた理科20問を、1つずつ解く（1問終わるごとに1円、最大20円）</p>
-          <a class="btn btn-primary" href="rika-moshi.html" style="text-decoration:none">理科の間違いステップ式をはじめる</a>
-          <p class="note" id="rk-status" style="margin-top:10px"></p>
+          <div class="card card-mock" id="shakai-q6-card">
+          <span class="corner-label label-mock">社会問6 頻出</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">12月模試で問6が0/11点。公民・経済の頻出を資料つきで18問（1問クリアで1円、初回のみ・最大18円）</p>
+          <a class="btn btn-primary" href="shakai-q6.html" style="text-decoration:none">社会問6 頻出をはじめる</a>
         </div>
-
           <div class="card card-mock" id="math-dec-card">
           <span class="corner-label label-mock">数学 12月模試ステップ式</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">12月模試で間違えた数学14問を、問題文の読み取りから1つずつ解く（1問終わるごとに1円、最大14円）</p>
           <a class="btn btn-primary" href="math-dec.html" style="text-decoration:none">数学12月模試の間違いステップ式をはじめる</a>
           <p class="note" id="md-status" style="margin-top:10px"></p>
         </div>
+          <div class="card card-mock" id="rika-kata-card">
+          <span class="corner-label label-mock">理科 型徹底</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">実験の文章・表を最後まで読んで選択肢を潰す32問。間違えた問題は最後にもう一度出る（1問クリアで1円、初回のみ・最大32円）</p>
+          <a class="btn btn-primary" href="rika-kata.html" style="text-decoration:none">理科 型徹底をはじめる</a>
+        </div>
+          
+
+          
+
+          
+
+          
+
+          
         </details>
 
         <div class="card card-daily hidden" id="today-card">
@@ -875,7 +890,7 @@
         </div>
 
         <details class="home-group">
-          <summary>模試対策（4）</summary>
+          <summary>模試対策（6）</summary>
           <div class="card card-past" id="pd-card">
           <div class="daily-head">
             <span class="corner-label label-past">今日の過去問30問</span>
@@ -905,10 +920,22 @@
           <div id="past-list"></div>
           <p class="mock-earned" id="past-earned"></p>
         </div>
+                  <div class="card card-mock" id="shakai-dec-card">
+          <span class="corner-label label-mock">社会 12月模試ステップ式</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">12月模試で間違えた社会21問を、問題文の読み取りから1つずつ解く（1問終わるごとに1円、最大21円）</p>
+          <a class="btn btn-primary" href="shakai-dec.html" style="text-decoration:none">社会12月模試の間違いステップ式をはじめる</a>
+          <p class="note" id="sd-status" style="margin-top:10px"></p>
+        </div>
+          <div class="card card-mock" id="rika-moshi-card">
+          <span class="corner-label label-mock">理科 間違いステップ式</span>
+          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">11月模試で間違えた理科20問を、1つずつ解く（1問終わるごとに1円、最大20円）</p>
+          <a class="btn btn-primary" href="rika-moshi.html" style="text-decoration:none">理科の間違いステップ式をはじめる</a>
+          <p class="note" id="rk-status" style="margin-top:10px"></p>
+        </div>
         </details>
 
         <details class="home-group">
-          <summary>弱点・特訓（8）</summary>
+          <summary>弱点・特訓（7）</summary>
           <div class="card card-mock" id="math-weak-card">
           <span class="corner-label label-mock">数学弱点7分野</span>
           <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">模試で止まった7分野×10問＝70問（式を立てる練習・正解1問1円、最大70円）</p>
@@ -916,11 +943,7 @@
           <p class="note" id="mw-status" style="margin-top:10px"></p>
         </div>
 
-          <div class="card card-mock" id="chobun-card">
-          <span class="corner-label label-mock">長文ステップ</span>
-          <p class="note" style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)">国語と英語の長文14問を、聞かれていること→本文のどこを見るか→答えの順で解く（1問クリアで1円、初回のみ・最大14円）</p>
-          <a class="btn btn-primary" href="chobun.html" style="text-decoration:none">長文ステップをはじめる</a>
-        </div>
+          
 
           <div class="card card-mock" id="rika-ion-card">
           <span class="corner-label label-mock">イオン・電子 専用</span>
@@ -6410,14 +6433,14 @@ return{cleared:clearedN,clearedCount:clearedN,variantCleared:variantN,total:tota
 function clearedEarned(key,cap){var d=stepMoshiRec(key);return Math.min(cap,stepCountOf(d.cleared));}
 function shakaiFinalEarned(){return clearedEarned("kurumi-shakai-final-v1",41);}
 function rikaKataEarned(){return clearedEarned("kurumi-rika-kata-v1",32);}
-function rikaIonEarned(){return clearedEarned("kurumi-rika-ion-v1",12);} function moshiDxEarned(){return clearedEarned("kurumi-moshi-dx-v1",63);} function chobunEarned(){return clearedEarned("kurumi-chobun-v1",14);}
+function rikaIonEarned(){return clearedEarned("kurumi-rika-ion-v1",12);} function moshiDxEarned(){return clearedEarned("kurumi-moshi-dx-v1",63);} function chobunEarned(){return clearedEarned("kurumi-chobun-v1",14);} function mathSignEarned(){return clearedEarned("kurumi-math-sign-v1",18);} function shakaiQ6Earned(){return clearedEarned("kurumi-shakai-q6-v1",18);}
 function seikiGameEarned(){return clearedEarned("kurumi-seiki-game-v1",29);}
 function mathQ34Earned(){return clearedEarned("kurumi-math-q34-v1",8);}
 function seikiGameSnapshot(){return stepMoshiSnapshot("kurumi-seiki-game-v1",29,seikiGameEarned());}
 function rikaMoshiSnapshot(){return stepMoshiSnapshot("kurumi-rika-moshi-v1",20,rikaMoshiEarned());}
 function shakaiMoshiSnapshot(){return stepMoshiSnapshot("kurumi-shakai-moshi-v1",23,shakaiMoshiEarned());} function mathDecSnapshot(){return stepMoshiSnapshot("kurumi-math-dec-v1",14,mathDecEarned());}
-function shakaiFinalSnapshot(){return stepMoshiSnapshot("kurumi-shakai-final-v1",41,shakaiFinalEarned());} function rikaKataSnapshot(){return stepMoshiSnapshot("kurumi-rika-kata-v1",32,rikaKataEarned());} function rikaIonSnapshot(){return stepMoshiSnapshot("kurumi-rika-ion-v1",12,rikaIonEarned());} function moshiDxSnapshot(){return stepMoshiSnapshot("kurumi-moshi-dx-v1",63,moshiDxEarned());} function chobunSnapshot(){return stepMoshiSnapshot("kurumi-chobun-v1",14,chobunEarned());} function shakaiDecSnapshot(){return stepMoshiSnapshot("kurumi-shakai-dec-v1",21,shakaiDecEarned());}
-function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + mathMoshiEarned() + mathWeakEarned() + bunpoEarned() + kanji100Earned() + kanjiHardEarned() + chishikiEarned() + rikaMoshiEarned() + shakaiMoshiEarned() + mathDecEarned() + shakaiDecEarned() + shakaiFinalEarned() + rikaKataEarned() + rikaIonEarned() + seikiGameEarned() + mathQ34Earned() + moshiDxEarned() + chobunEarned(); }
+function shakaiFinalSnapshot(){return stepMoshiSnapshot("kurumi-shakai-final-v1",41,shakaiFinalEarned());} function rikaKataSnapshot(){return stepMoshiSnapshot("kurumi-rika-kata-v1",32,rikaKataEarned());} function rikaIonSnapshot(){return stepMoshiSnapshot("kurumi-rika-ion-v1",12,rikaIonEarned());} function moshiDxSnapshot(){return stepMoshiSnapshot("kurumi-moshi-dx-v1",63,moshiDxEarned());} function chobunSnapshot(){return stepMoshiSnapshot("kurumi-chobun-v1",14,chobunEarned());} function mathSignSnapshot(){return stepMoshiSnapshot("kurumi-math-sign-v1",18,mathSignEarned());} function shakaiQ6Snapshot(){return stepMoshiSnapshot("kurumi-shakai-q6-v1",18,shakaiQ6Earned());} function shakaiDecSnapshot(){return stepMoshiSnapshot("kurumi-shakai-dec-v1",21,shakaiDecEarned());}
+function currentTotalYen() { return dailyTotalEarned() + bonusEarned() + kanjiSolvedCount() + mockTotalEarned() + oniEarned() + pastTotalEarned() + ((typeof pastDailyTotalEarned === "function") ? pastDailyTotalEarned() : 0) + ((typeof gameTotalEarned === "function") ? gameTotalEarned() : 0) + moshitaisakuEarned() + englishMoshiEarned() + kokugoMoshiEarned() + mathMoshiEarned() + mathWeakEarned() + bunpoEarned() + kanji100Earned() + kanjiHardEarned() + chishikiEarned() + rikaMoshiEarned() + shakaiMoshiEarned() + mathDecEarned() + shakaiDecEarned() + shakaiFinalEarned() + rikaKataEarned() + rikaIonEarned() + seikiGameEarned() + mathQ34Earned() + moshiDxEarned() + chobunEarned() + mathSignEarned() + shakaiQ6Earned(); }
 function refreshTotal() {
 var el = $("total-yen");
 if (!el) return;
@@ -6629,7 +6652,7 @@ core.study = { date: studyDate, min: Math.floor(studySec / 60), sec: Math.floor(
 core.gameTime = { date: (typeof gameDate !== "undefined" ? gameDate : studyDate), min: Math.floor(((typeof gameSec === "number") ? gameSec : 0) / 60), sec: Math.floor((typeof gameSec === "number") ? gameSec : 0) };
 core.studyTimeMin = core.study.min;
 core.gameTimeMin = core.gameTime.min;
-core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0, moshitaisaku: moshitaisakuEarned(), englishMoshi: englishMoshiEarned(), kokugoMoshi: kokugoMoshiEarned(), mathMoshi: mathMoshiEarned(), mathWeak: mathWeakEarned(), bunpo: bunpoEarned(), kanji100: kanji100Earned(), kanjiHard: kanjiHardEarned(), chishiki: chishikiEarned(), rikaMoshi: rikaMoshiEarned(), shakaiMoshi: shakaiMoshiEarned(), mathDec: mathDecEarned(), shakaiDec: shakaiDecEarned(), shakaiFinal: shakaiFinalEarned(), rikaKata: rikaKataEarned(), rikaIon: rikaIonEarned(), seikiGame: seikiGameEarned(), mathQ34: mathQ34Earned(), moshiDx: moshiDxEarned(), chobun: chobunEarned() };
+core.breakdown = { daily: dailyTotalEarned(), bonus: bonusEarned(), kanji: kanjiSolvedCount(), mock: mockTotalEarned(), oni: oniEarned(), past: (typeof pastTotalEarned === "function") ? pastTotalEarned() : 0, game: (typeof gameTotalEarned === "function") ? gameTotalEarned() : 0, moshitaisaku: moshitaisakuEarned(), englishMoshi: englishMoshiEarned(), kokugoMoshi: kokugoMoshiEarned(), mathMoshi: mathMoshiEarned(), mathWeak: mathWeakEarned(), bunpo: bunpoEarned(), kanji100: kanji100Earned(), kanjiHard: kanjiHardEarned(), chishiki: chishikiEarned(), rikaMoshi: rikaMoshiEarned(), shakaiMoshi: shakaiMoshiEarned(), mathDec: mathDecEarned(), shakaiDec: shakaiDecEarned(), shakaiFinal: shakaiFinalEarned(), rikaKata: rikaKataEarned(), rikaIon: rikaIonEarned(), seikiGame: seikiGameEarned(), mathQ34: mathQ34Earned(), moshiDx: moshiDxEarned(), chobun: chobunEarned(), mathSign: mathSignEarned(), shakaiQ6: shakaiQ6Earned() };
 core.moshitaisaku = moshitaisakuSnapshot();
 core.englishMoshi = englishMoshiSnapshot();
 core.kokugoMoshi = kokugoMoshiSnapshot();
@@ -6642,7 +6665,7 @@ core.chishiki = chishikiSnapshot();
 core.rikaMoshi = rikaMoshiSnapshot();
 core.shakaiMoshi = shakaiMoshiSnapshot();
 core.mathDec = mathDecSnapshot();
-core.shakaiFinal = shakaiFinalSnapshot(); core.rikaKata = rikaKataSnapshot(); core.rikaIon = rikaIonSnapshot(); core.shakaiDec = shakaiDecSnapshot(); core.seikiGame = seikiGameSnapshot(); core.mathQ34 = stepMoshiSnapshot("kurumi-math-q34-v1",8,mathQ34Earned()); core.moshiDx = moshiDxSnapshot(); core.chobun = chobunSnapshot();
+core.shakaiFinal = shakaiFinalSnapshot(); core.rikaKata = rikaKataSnapshot(); core.rikaIon = rikaIonSnapshot(); core.shakaiDec = shakaiDecSnapshot(); core.seikiGame = seikiGameSnapshot(); core.mathQ34 = stepMoshiSnapshot("kurumi-math-q34-v1",8,mathQ34Earned()); core.moshiDx = moshiDxSnapshot(); core.chobun = chobunSnapshot(); core.mathSign = mathSignSnapshot(); core.shakaiQ6 = shakaiQ6Snapshot();
 core.keigoGame = keigoGameSnapshot();
 core.kobunGame = kobunGameSnapshot();
 core.elevator = elevatorSnapshot();
