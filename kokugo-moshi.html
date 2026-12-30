@@ -175,11 +175,9 @@ function explainBox(q,idx,ok){
 var box=el("div","explain");
 function add(head,text){var p=el("p",null);p.appendChild(el("span","eh",head));p.appendChild(document.createTextNode(text));box.appendChild(p);}
 add("解説：",q.ex);
-if(!ok){
 add("本文の根拠：",q.evidence);
-if(q.wrong[idx])add("選んだ「"+q.choices[idx]+"」が違う理由：",q.wrong[idx]);
+if(!ok&&q.wrong[idx])add("選んだ「"+q.choices[idx]+"」が違う理由：",q.wrong[idx]);
 add("次に似た問題が出たら：",q.tip);
-}
 return box;
 }
 function answer(idx,box){

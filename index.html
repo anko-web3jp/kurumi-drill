@@ -1368,6 +1368,7 @@
         <div class="choices" id="o-choices"></div>
         <div id="o-feedback" class="hidden">
           <p class="verdict" id="o-verdict"></p>
+          <div class="exp" id="o-exp"></div>
           <div class="next-row">
             <button class="btn btn-primary" id="btn-o-next" type="button">つぎの問題へ</button>
           </div>
@@ -6964,6 +6965,7 @@ function oniAnswer(i) {
     earnPlayCredit(1);
     v.textContent = "正解！";
     v.className = "verdict ok";
+    $("o-exp").innerHTML = "<p class=\"ans\">正解は " + LETTERS[q.a] + "：" + mathHTML(q.choices[q.a]) + "</p>" + expHTML(q);
     $("btn-o-next").textContent = (oni.idx + 1 >= oni.list.length) ? "結果を見る" : "つぎの問題へ";
     $("btn-o-next").classList.remove("hidden");
     $("o-feedback").classList.remove("hidden");
@@ -6971,6 +6973,7 @@ function oniAnswer(i) {
     oni.miss = q;
     v.textContent = "不正解… ここで終了です";
     v.className = "verdict ng";
+    $("o-exp").innerHTML = "";
     $("btn-o-next").classList.add("hidden");
     $("o-feedback").classList.remove("hidden");
     oniTimer = setTimeout(function () { oniTimer = null; renderOniResult(); }, 1400);
